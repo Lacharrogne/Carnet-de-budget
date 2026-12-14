@@ -9,6 +9,7 @@ import AuthGate from './components/auth/AuthGate'
 import TrialGate from './components/auth/TrialGate'
 import { AuthProvider } from './context/AuthContext'
 import { BudgetProvider } from './context/BudgetContext'
+import { DemoModeProvider } from './context/DemoModeContext'
 import { SelectedMonthProvider } from './context/SelectedMonthContext'
 import { HolderFilterProvider } from './context/HolderFilterContext'
 import { TourProvider } from './context/TourContext'
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
+        <DemoModeProvider>
         <AuthGate>
           <TrialGate>
             <BudgetProvider>
@@ -31,6 +33,7 @@ createRoot(document.getElementById('root')!).render(
             </BudgetProvider>
           </TrialGate>
         </AuthGate>
+        </DemoModeProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

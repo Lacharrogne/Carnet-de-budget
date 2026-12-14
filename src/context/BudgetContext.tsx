@@ -64,6 +64,10 @@ import {
   type BudgetContextValue,
 } from './BudgetContextDefinition'
 import { useAuth } from './useAuth'
+import { useDemoMode } from './DemoModeContext'
+import * as demoData from '../data/budgetDemoData'
+import ConfirmActionModal from '../components/ui/ConfirmActionModal'
+import { Sparkles } from 'lucide-react'
 
 type BalanceUpdate = {
   accountId: string
@@ -358,6 +362,9 @@ function upsertMonthlyBudgetInList(
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
+  const { isDemo, exitDemo } = useDemoMode()
+  // Invitation affichée quand on tente d'enregistrer pendant la démo.
+  const [isDemoPromptOpen, setIsDemoPromptOpen] = useState(false)
 
   const [isBudgetLoading, setIsBudgetLoading] = useState(true)
   const [budgetError, setBudgetError] = useState('')
@@ -563,12 +570,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setBudgetError('')
 
       if (!user) {
-        setAccounts([])
-        setTransactions([])
-        setMonthlyBudgets([])
-        setRecurringPayments([])
-        setSavingGoals([])
-        setSinkingFunds([])
+        // Mode démo : un carnet d'exemple complet, chargé en mémoire seulement.
+        setAccounts(isDemo ? demoData.accounts : [])
+        setTransactions(isDemo ? demoData.transactions : [])
+        setMonthlyBudgets(isDemo ? demoData.monthlyBudgets : [])
+        setRecurringPayments(isDemo ? demoData.recurringPayments : [])
+        setSavingGoals(isDemo ? demoData.savingGoals : [])
+        setSinkingFunds(isDemo ? demoData.sinkingFunds : [])
         setDebts([])
         setInvestments([])
         setIsBudgetLoading(false)
@@ -633,7 +641,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     return () => {
       isMounted = false
     }
-  }, [user])
+  }, [user, isDemo])
 
   async function addAccount(account: Account) {
     if (!user) {
@@ -1975,7 +1983,38 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     resetAllDemoData,
   }
 
+  // En démo, aucune écriture ne part vers la base : chaque action
+  // d'enregistrement ouvre une invitation à créer son compte.
+  const exposed: BudgetContextValue = isDemo
+    ? (Object.fromEntries(
+        Object.entries(value).map(([key, entry]) => [
+          key,
+          typeof entry === 'function' && key !== 'clearBudgetError'
+            ? async () => setIsDemoPromptOpen(true)
+            : entry,
+        ]),
+      ) as BudgetContextValue)
+    : value
+
   return (
-    <BudgetContext.Provider value={value}>{children}</BudgetContext.Provider>
+    <BudgetContext.Provider value={exposed}>
+      {children}
+      {isDemoPromptOpen && (
+        <ConfirmActionModal
+          eyebrow="Mode démo"
+          title="Enregistrez votre propre carnet"
+          description="Dans la démo, rien n'est enregistré. Créez votre compte pour garder vos comptes et vos dépenses : 14 jours offerts, sans carte bancaire."
+          confirmLabel="Créer mon compte"
+          cancelLabel="Continuer la démo"
+          variant="warning"
+          icon={<Sparkles className="h-5 w-5" />}
+          onCancel={() => setIsDemoPromptOpen(false)}
+          onConfirm={() => {
+            setIsDemoPromptOpen(false)
+            exitDemo()
+          }}
+        />
+      )}
+    </BudgetContext.Provider>
   )
 }

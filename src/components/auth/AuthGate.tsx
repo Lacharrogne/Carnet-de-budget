@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
 
 import { useAuth } from '../../context/useAuth'
+import { useDemoMode } from '../../context/DemoModeContext'
+import DemoBanner from './DemoBanner'
 import AuthPage from '../../pages/AuthPage'
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const { user, isAuthLoading } = useAuth()
+  const { isDemo } = useDemoMode()
 
   if (isAuthLoading) {
     return (
@@ -17,7 +20,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           </h1>
 
           <p className="mt-2 text-sm text-slate-500">
-            Vérification de la session Supabase...
+            Ouverture de votre carnet…
           </p>
         </div>
       </main>
@@ -25,6 +28,14 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
+    if (isDemo) {
+      return (
+        <>
+          <DemoBanner />
+          {children}
+        </>
+      )
+    }
     return <AuthPage />
   }
 

@@ -13,5 +13,7 @@ export function formatCurrency(amount: number) {
     currency: code,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(amount)
+    // « −0,00 € » n'a pas de sens pour un lecteur : un montant nul, ou arrondi
+    // à zéro (−0,004 €), s'affiche toujours « 0,00 € ».
+  }).format(Math.abs(amount) < 0.005 ? 0 : amount)
 }

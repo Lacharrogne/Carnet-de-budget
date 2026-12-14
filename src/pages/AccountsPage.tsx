@@ -409,7 +409,7 @@ function AccountFormModal({
               value={formValues.holder}
               onChange={(event) => updateField('holder', event.target.value)}
               list="account-holders"
-              placeholder="Ex : Maxime, Chloé, Commun..."
+              placeholder="Ex : Alex, Sam, Commun…"
               className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
             />
 
@@ -420,7 +420,7 @@ function AccountFormModal({
             </datalist>
 
             <p className="mt-1.5 text-xs text-slate-500">
-              Pour séparer vos comptes par personne (ex. Maxime / Chloé /
+              Pour séparer vos comptes par personne (ex. Alex / Sam /
               Commun).
             </p>
           </label>

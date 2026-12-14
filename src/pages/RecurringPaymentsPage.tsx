@@ -1276,7 +1276,7 @@ export default function RecurringPaymentsPage() {
         <ConfirmActionModal
           eyebrow="Suppression"
           title="Supprimer cette charge fixe ?"
-          description={`Vous êtes sur le point de supprimer "${paymentToDelete.title}". Cette charge fixe sera supprimée de Supabase.`}
+          description={`Vous êtes sur le point de supprimer "${paymentToDelete.title}". Cette charge fixe sera définitivement supprimée.`}
           confirmLabel="Supprimer la charge fixe"
           cancelLabel="Annuler"
           icon={<Trash2 className="h-5 w-5" />}
