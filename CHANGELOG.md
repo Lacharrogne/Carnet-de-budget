@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-14
 
+### « −0,00 € » vraiment corrigé
+
+- **Ce qui change** : nouvelle fonction `formatOutflow` pour afficher une sortie d'argent ; un montant nul s'affiche « 0,00 € ». Elle remplace les cinq endroits où le signe moins était collé à la main devant le montant (tableau de bord, budgets, calendrier).
+- **Pourquoi** : la première correction (dans `formatCurrency`) ne suffisait pas — la carte « Charges fixes à venir » ajoutait elle-même un « - » devant le montant. Repéré en regardant la démo.
+- **À savoir** : ne plus écrire `` `-${formatCurrency(x)}` `` ; utiliser `formatOutflow(x)`. Couvert par 3 tests.
+
 ### On peut enfin essayer le carnet de budget sans compte
 
 - **Ce qui change** : la page d'accueil propose « Explorer un carnet d'exemple, sans compte ». L'application complète s'ouvre alors sur des chiffres d'exemple, avec un bandeau « Mode démo » et la visite guidée. Toute tentative d'enregistrement ouvre une invitation à créer son compte, qui mène directement à l'inscription.

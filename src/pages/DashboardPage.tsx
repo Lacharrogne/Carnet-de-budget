@@ -40,7 +40,7 @@ import {
   type FinancialTip,
 } from '../services/financialTipsService'
 import type { Transaction } from '../types/budget'
-import { formatCurrency } from '../utils/formatCurrency'
+import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
 
 type StatVariant = 'emerald' | 'blue' | 'rose' | 'amber' | 'violet'
 
@@ -321,7 +321,7 @@ function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
     },
     {
       label: 'Charges fixes à venir',
-      value: `-${formatCurrency(forecast.upcomingRecurring)}`,
+      value: formatOutflow(forecast.upcomingRecurring),
       hint: 'd’ici la fin du mois',
     },
     ...(forecast.upcomingRecurringIncome > 0
@@ -335,7 +335,7 @@ function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
       : []),
     {
       label: 'Dépenses restantes estimées',
-      value: `-${formatCurrency(forecast.projectedRemainingExpenses)}`,
+      value: formatOutflow(forecast.projectedRemainingExpenses),
       hint: 'rythme + charges fixes',
     },
     {
@@ -1276,7 +1276,7 @@ export default function DashboardPage() {
                     </div>
 
                     <p className="font-black text-rose-700">
-                      -{formatCurrency(payment.amount)}
+                      {formatOutflow(payment.amount)}
                     </p>
                   </div>
                 </div>

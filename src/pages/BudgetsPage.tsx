@@ -21,7 +21,7 @@ import { useSelectedMonth } from '../context/useSelectedMonth'
 import { budgetCategories } from '../data/budgetCategories'
 import { getBudgetUsages } from '../services/budgetStatsService'
 import type { BudgetCategoryId, MonthlyBudget } from '../types/budget'
-import { formatCurrency } from '../utils/formatCurrency'
+import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
 
 type BudgetFilter = 'all' | 'safe' | 'warning' | 'danger'
 
@@ -336,7 +336,7 @@ function BudgetCategoryCard({
           >
             {remaining >= 0
               ? formatCurrency(remaining)
-              : `-${formatCurrency(Math.abs(remaining))}`}
+              : formatOutflow(remaining)}
           </p>
         </div>
       </div>
