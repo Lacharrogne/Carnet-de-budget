@@ -10,6 +10,20 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-14
+
+### On peut enfin essayer le carnet de budget sans compte
+
+- **Ce qui change** : la page d'accueil propose « Explorer un carnet d'exemple, sans compte ». L'application complète s'ouvre alors sur des chiffres d'exemple, avec un bandeau « Mode démo » et la visite guidée. Toute tentative d'enregistrement ouvre une invitation à créer son compte, qui mène directement à l'inscription.
+- **Pourquoi** : un visiteur ne voyait qu'un formulaire de connexion, rien du produit. Le budget est le carnet qu'on a le plus de mal à « croire sur parole » ; les concurrents qui proposent une démo en font un argument.
+- **À savoir** : en démo, rien ne part vers la base — toutes les fonctions d'écriture du `BudgetContext` sont remplacées en un seul point par l'invitation. Le mode démo vit dans l'onglet (`sessionStorage`) et s'éteint dès qu'une personne est connectée : elle voit toujours ses vraies données.
+
+### Textes nettoyés et en-tête allégé
+
+- **Ce qui change** : plus aucune mention de « Supabase » visible (page d'accueil, confirmation d'inscription, chargement, calendrier, suppression d'une charge). La page d'accueil affiche la mascotte du carnet au lieu d'un cochon générique. Les exemples de titulaires (« Maxime / Chloé ») deviennent « Alex / Sam ». Un montant nul ne s'affiche plus « −0,00 € ». Dans l'en-tête, « Patrimoine & analyse » devient « Analyse » et le bouton « Les Carnets » se réduit à son icône sous 1 536 px, pour que le titre ne soit plus tronqué.
+- **Pourquoi** : le nom d'un fournisseur technique n'a rien à faire dans un argument de vente, et les exemples affichaient de vrais prénoms à tous les utilisateurs.
+- **À savoir** : `formatCurrency` arrondit à zéro tout montant inférieur à un demi-centime ; couvert par 3 tests.
+
 ## 2026-09-04
 
 ### Les erreurs rencontrées ne disparaissent plus dans le vide

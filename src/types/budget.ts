@@ -25,7 +25,7 @@ export type Account = {
   balance: number
   emoji: string
   colorClass: string
-  /** Titulaire du compte (ex. « Maxime », « Chloé », « Commun »). */
+  /** Titulaire du compte (ex. « Alex », « Sam », « Commun »). */
   holder: string
 }
 

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import {
+  Compass,
   Lock,
   LogIn,
   Mail,
@@ -10,13 +11,31 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../context/useAuth'
+import { useDemoMode } from '../context/DemoModeContext'
+import BrandLogo from '../components/layout/BrandLogo'
+
+/** Posé par le mode démo quand on clique « Créer mon compte ». */
+const AUTH_INTENT_KEY = 'budget-auth-intent'
+
+function readInitialMode(): AuthMode {
+  try {
+    if (sessionStorage.getItem(AUTH_INTENT_KEY) === 'sign-up') {
+      sessionStorage.removeItem(AUTH_INTENT_KEY)
+      return 'sign-up'
+    }
+  } catch {
+    /* stockage indisponible */
+  }
+  return 'sign-in'
+}
 
 type AuthMode = 'sign-in' | 'sign-up'
 
 export default function AuthPage() {
   const { signIn, signUp, authError, clearAuthError } = useAuth()
+  const { enterDemo } = useDemoMode()
 
-  const [mode, setMode] = useState<AuthMode>('sign-in')
+  const [mode, setMode] = useState<AuthMode>(readInitialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [formMessage, setFormMessage] = useState('')
@@ -56,7 +75,7 @@ export default function AuthPage() {
       } else {
         await signUp(cleanEmail, password)
         setFormMessage(
-          'Compte créé. Si Supabase demande une confirmation par email, vérifiez votre boîte mail avant de vous connecter.',
+          'Compte créé ! Un email de confirmation peut vous avoir été envoyé : pensez à vérifier votre boîte mail avant de vous connecter.',
         )
       }
     } catch {
@@ -75,9 +94,10 @@ export default function AuthPage() {
             <div className="absolute bottom-0 left-10 h-40 w-40 rounded-full bg-amber-100/40 blur-3xl" />
 
             <div className="relative">
-              <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-emerald-950 text-white shadow-md">
-                <PiggyBank className="h-8 w-8" />
-              </div>
+              <BrandLogo
+                className="h-16 w-16 rounded-full shadow-md"
+                fallbackTextClassName="text-xl"
+              />
 
               <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
                 Carnet de budget
@@ -88,11 +108,20 @@ export default function AuthPage() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
-                Connectez-vous à votre carnet financier pour sauvegarder vos
-                comptes, transactions, budgets, dettes, investissements et
-                objectifs dans Supabase. Vos données restent en sécurité et ne
-                disparaissent plus au rafraîchissement.
+                Comptes, dépenses, budgets du mois, dettes, épargne et
+                placements : tout votre argent au même endroit, sur téléphone
+                comme sur ordinateur. Vos données restent privées et vous
+                suivent partout.
               </p>
+
+              <button
+                type="button"
+                onClick={enterDemo}
+                className="mt-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-5 py-3 text-sm font-black text-emerald-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
+              >
+                <Compass className="h-4 w-4" />
+                Explorer un carnet d'exemple, sans compte
+              </button>
 
               <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div className="rounded-[1.5rem] bg-emerald-50 p-4 text-emerald-900">

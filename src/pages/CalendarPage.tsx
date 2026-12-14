@@ -637,7 +637,7 @@ export default function CalendarPage() {
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 Retrouvez vos revenus, vos dépenses, vos virements et vos charges
                 fixes par jour. Le calendrier est synchronisé avec les
-                transactions et les abonnements enregistrés dans Supabase.
+                transactions et les abonnements enregistrés dans votre carnet.
               </p>
             </div>
 

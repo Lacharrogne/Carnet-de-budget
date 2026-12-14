@@ -150,7 +150,9 @@ const MENUS: {
     ],
   },
   {
-    label: 'Patrimoine & analyse',
+    // Libellé court : l'en-tête doit tenir sur une ligne, même sur un
+    // écran d'ordinateur portable.
+    label: 'Analyse',
     hubPath: '/analyse',
     subtitle: 'Placements, bilan et statistiques',
     items: [
@@ -381,9 +383,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
               rel="noopener noreferrer"
               className="hidden items-center gap-2 rounded-full bg-white px-3.5 py-2.5 text-sm font-bold text-emerald-800 shadow-sm ring-1 ring-stone-200 transition hover:-translate-y-0.5 hover:bg-emerald-50 lg:inline-flex"
               title="Découvrir toute la suite Les Carnets"
+              aria-label="Les Carnets"
             >
               <LayoutGrid className="h-4 w-4" />
-              Les Carnets
+              <span className="hidden 2xl:inline">Les Carnets</span>
             </a>
 
             {/* Menu compte (desktop) */}

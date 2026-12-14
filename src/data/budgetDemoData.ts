@@ -35,7 +35,7 @@ export const accounts: Account[] = [
     balance: 3850,
     emoji: '🐷',
     colorClass: 'bg-teal-50 text-teal-800 border-teal-100',
-    holder: 'Maxime',
+    holder: 'Alex',
   },
   {
     id: 'account-cash',
@@ -44,7 +44,7 @@ export const accounts: Account[] = [
     balance: 85,
     emoji: '💶',
     colorClass: 'bg-amber-50 text-amber-800 border-amber-100',
-    holder: 'Chloé',
+    holder: 'Sam',
   },
 ]
 
