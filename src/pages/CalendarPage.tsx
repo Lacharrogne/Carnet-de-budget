@@ -27,7 +27,7 @@ import type {
   Transaction,
   TransactionType,
 } from '../types/budget'
-import { formatCurrency } from '../utils/formatCurrency'
+import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
 
 type CalendarDay = {
   date: Date
@@ -188,7 +188,7 @@ function getAmountLabel(item: CalendarItem) {
   }
 
   if (item.type === 'expense') {
-    return `-${formatCurrency(item.amount)}`
+    return formatOutflow(item.amount)
   }
 
   return `↔ ${formatCurrency(item.amount)}`
