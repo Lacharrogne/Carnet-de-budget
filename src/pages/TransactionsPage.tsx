@@ -13,6 +13,10 @@ import {
   loadFormDraft,
   saveFormDraft,
 } from '../lib/formDraft'
+import {
+  parseTransactionPrefill,
+  PREFILL_PARAM_KEYS,
+} from '../lib/transactionPrefill'
 import { Link, useSearchParams } from 'react-router'
 import {
   ArrowDownLeft,
@@ -836,6 +840,7 @@ export default function TransactionsPage() {
   const [isExportBlocked, setIsExportBlocked] = useState(false)
   const [showDraftNotice, setShowDraftNotice] = useState(false)
   const hasRestoredDraft = useRef(false)
+  const [searchParams, setSearchParams] = useSearchParams()
 
   // Restauration du brouillon au chargement (cas typique : on a quitté l'app
   // en pleine saisie puis on y revient → la page a été rechargée). On rouvre
@@ -845,15 +850,39 @@ export default function TransactionsPage() {
     if (accounts.length === 0) return
     hasRestoredDraft.current = true
 
+    // Un lien explicite (ex. « Enregistrer mes courses » depuis le Carnet de
+    // recettes) passe avant un vieux brouillon : c'est l'intention du moment.
+    const prefill = parseTransactionPrefill(searchParams)
+    if (prefill) {
+      const defaults = getDefaultFormValues(accounts)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Pré-remplissage (lien) ou restauration d'un brouillon : dépend des comptes chargés de façon asynchrone, donc impossible en état initial. Protégé par une ref pour ne s'exécuter qu'une fois.
+      setFormValues({
+        ...defaults,
+        type: 'expense',
+        title: prefill.title,
+        amount: prefill.amount,
+        category: prefill.category,
+        note: prefill.note,
+      })
+      setTransactionToEdit(null)
+      setShowDraftNotice(false)
+      setIsFormOpen(true)
+
+      const nextSearchParams = new URLSearchParams(searchParams)
+      PREFILL_PARAM_KEYS.forEach((key) => nextSearchParams.delete(key))
+      nextSearchParams.delete('action')
+      setSearchParams(nextSearchParams, { replace: true })
+      return
+    }
+
     const draft = loadFormDraft<TransactionFormValues>(TRANSACTION_DRAFT_KEY)
     if (draft && transactionDraftHasContent(draft)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restauration d'un brouillon : elle dépend de données chargées de façon asynchrone (comptes, dettes, objectifs), donc impossible en état initial. Protégée par une ref pour ne s'exécuter qu'une fois.
       setFormValues(normalizeFormValues(draft, accounts))
       setTransactionToEdit(null)
       setShowDraftNotice(true)
       setIsFormOpen(true)
     }
-  }, [accounts])
+  }, [accounts, searchParams, setSearchParams])
 
   // Sauvegarde continue du brouillon pendant la saisie d'un AJOUT (jamais en
   // édition d'une transaction existante).
@@ -882,7 +911,6 @@ export default function TransactionsPage() {
     [historyIndex],
   )
 
-  const [searchParams, setSearchParams] = useSearchParams()
   const action = searchParams.get('action')
   const hasAccounts = accounts.length > 0
   const shouldShowForm = hasAccounts && (isFormOpen || action === 'new')

@@ -10,6 +10,15 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-15
+
+### Une dépense peut arriver toute prête d'un autre carnet
+
+- **Ce qui change** : un lien `/transactions?action=new&titre=…&montant=…&categorie=…&note=…` ouvre le formulaire d'ajout déjà rempli. Le Carnet de recettes s'en sert pour « Courses faites ? Notez-les dans votre budget ». L'adresse est nettoyée aussitôt, et un lien explicite passe avant un ancien brouillon.
+- **Pourquoi** : premier pont entre les carnets (étape 2 du plan « Les Carnets 2027 ») — les courses de la semaine deviennent une dépense en deux gestes.
+- **À savoir** : rien n'est enregistré sans validation. Les autres carnets ne doivent **jamais** écrire dans `transactions` eux-mêmes : c'est le budget qui ajuste les soldes des comptes, dettes et objectifs. Les valeurs du lien sont filtrées (`src/lib/transactionPrefill.ts` : montant 0–100 000 €, catégories de dépense courantes seulement, textes tronqués).
+
+
 ## 2026-12-14
 
 ### « −0,00 € » vraiment corrigé
