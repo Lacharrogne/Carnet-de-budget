@@ -12,6 +12,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-15
 
+### Méthode des enveloppes : « À répartir » et reprise du mois précédent
+
+- **Ce qui change** : en haut de la page Budgets, une carte « Méthode des enveloppes » indique combien d'argent reste à répartir (revenus du mois − total des enveloppes), ou de combien les enveloppes dépassent les revenus, avec une barre de remplissage. Un bouton « Reprendre les N enveloppes de [mois précédent] » recrée en un geste les enveloppes du mois d'avant qui manquent ce mois-ci.
+- **Pourquoi** : étape 3 du plan « Les Carnets 2027 ». Les budgets par catégorie existaient, mais pas le principe des applis de référence : donner un rôle à chaque euro gagné. Et il fallait recréer ses budgets à la main chaque mois.
+- **À savoir** : revenus retenus = le plus grand entre les revenus encaissés du mois et les revenus récurrents prévus (sinon, en début de mois, un petit remboursement ferait croire à un énorme dépassement). Les virements internes ne comptent pas. Aucun changement de base : la reprise passe par la création de budget habituelle, qui affiche son propre bandeau en cas d'échec. Logique dans `src/lib/envelopes.ts` (testée). Le partage en couple, qui touche au socle (comptes partagés entre deux personnes, RLS), reste à décider.
+
+## 2026-12-15
+
 ### « Le vrai prix de vos séances » : un abonnement sportif divisé par vos séances
 
 - **Ce qui change** : sur la page Abonnements, quand une charge fixe ressemble à un abonnement sportif (salle, fitness, piscine, escalade, yoga…), une carte calcule son coût par séance à partir des séances notées ce mois-ci dans le Carnet de sport, et dit combien elle coûterait avec une séance de plus. Les données d'exemple de la démo gagnent un abonnement « Salle de sport ».

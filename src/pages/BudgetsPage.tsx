@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import EnvelopesCard from '../components/budgets/EnvelopesCard'
 import { useSearchParams } from 'react-router'
 import {
   AlertTriangle,
@@ -549,6 +550,7 @@ function BudgetFormModal({
 export default function BudgetsPage() {
   const {
     transactions,
+    recurringPayments,
     monthlyBudgets,
     addMonthlyBudget,
     updateMonthlyBudgetLimit,
@@ -769,6 +771,14 @@ export default function BudgetsPage() {
           </div>
         </div>
       </section>
+
+      <EnvelopesCard
+        transactions={transactions}
+        recurringPayments={recurringPayments}
+        monthlyBudgets={monthlyBudgets}
+        monthKey={monthKey}
+        onAddBudget={addMonthlyBudget}
+      />
 
       {!hasBudgets && <EmptyBudgetsGuide onCreateBudget={openBudgetForm} />}
 
