@@ -24,6 +24,7 @@ const GoalsPage = lazy(() => import('./pages/GoalsPage'))
 const CalendarPage = lazy(() => import('./pages/CalendarPage'))
 const StatsPage = lazy(() => import('./pages/StatsPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const FeedbackPage = lazy(() => import('./pages/FeedbackPage'))
 const SectionHubPage = lazy(() => import('./pages/SectionHubPage'))
 
 function PageLoader() {
@@ -64,6 +65,7 @@ export default function App() {
               <Route path="/statistiques" element={<StatsPage />} />
               <Route path="/stats" element={<StatsPage />} />
               <Route path="/reglages" element={<SettingsPage />} />
+              <Route path="/avis" element={<FeedbackPage />} />
             <Route path="/gerer" element={<SectionHubPage hub={GERER_HUB} />} />
             <Route
               path="/analyse"
