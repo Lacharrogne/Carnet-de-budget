@@ -12,6 +12,13 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-15
 
+### Nouvelle page « Avis »
+
+- **Ce qui change** : une page `/avis`, accessible par « Donner mon avis » dans le pied de page : nature du retour (problème, idée, j'aime bien, autre), note facultative de 1 à 5, message (brouillon gardé 12 h), e-mail facultatif pour obtenir une réponse. Fonctionne aussi en mode démo (avis anonyme).
+- **Pourquoi** : le suivi d'erreurs dit ce qui plante ; seuls les avis disent ce qui manque ou déçoit. Décision : une page par carnet plutôt qu'une seule sur la vitrine, pour qu'on puisse réagir là où on est.
+- **À savoir** : les avis vont dans la table partagée `feedback` — **la migration 0021 (dépôt vitrine-carnet) doit être exécutée dans Supabase**, sinon l'envoi échoue avec un message d'erreur (le texte saisi est conservé). Seul le chemin de la page d'origine est enregistré, jamais les paramètres d'URL. `src/lib/feedbackRules.ts` est identique dans les trois carnets : le modifier partout à la fois.
+
+
 ### Une dépense peut arriver toute prête d'un autre carnet
 
 - **Ce qui change** : un lien `/transactions?action=new&titre=…&montant=…&categorie=…&note=…` ouvre le formulaire d'ajout déjà rempli. Le Carnet de recettes s'en sert pour « Courses faites ? Notez-les dans votre budget ». L'adresse est nettoyée aussitôt, et un lien explicite passe avant un ancien brouillon.
