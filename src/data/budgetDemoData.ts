@@ -230,6 +230,16 @@ export const savingGoals: SavingGoal[] = [
 
 export const recurringPayments: RecurringPayment[] = [
   {
+    id: 'recurring-gym',
+    title: 'Salle de sport',
+    amount: 29.99,
+    category: 'leisure',
+    accountId: 'account-current',
+    dayOfMonth: 5,
+    isActive: true,
+    type: 'expense',
+  },
+  {
     id: 'recurring-1',
     title: 'Loyer',
     amount: 620,
