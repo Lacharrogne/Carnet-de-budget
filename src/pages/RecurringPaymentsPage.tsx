@@ -18,6 +18,7 @@ import {
 
 import BudgetErrorBanner from '../components/ui/BudgetErrorBanner'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
+import SessionCostCard from '../components/recurring/SessionCostCard'
 import DraftNotice from '../components/ui/DraftNotice'
 import { useFormDraft } from '../lib/useFormDraft'
 import { useDialogA11y } from '../hooks/useDialogA11y'
@@ -1191,6 +1192,8 @@ export default function RecurringPaymentsPage() {
           </div>
         </div>
       </section>
+
+      <SessionCostCard recurringPayments={recurringPayments} />
 
       <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

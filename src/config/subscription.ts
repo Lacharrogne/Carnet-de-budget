@@ -38,3 +38,6 @@ export const UPGRADE_URL: string | null = SUBSCRIPTION_HUB_URL
 
 /** Contact utilisé en repli tant qu'il n'y a pas de page de paiement. */
 export const CONTACT_EMAIL = 'maxi.charr@gmail.com'
+
+/** Carnet de sport : ses séances servent à calculer le coût d'un abonnement sportif. */
+export const SPORT_APP_URL = 'https://sport.lescarnets.app'

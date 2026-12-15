@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-15
 
+### « Le vrai prix de vos séances » : un abonnement sportif divisé par vos séances
+
+- **Ce qui change** : sur la page Abonnements, quand une charge fixe ressemble à un abonnement sportif (salle, fitness, piscine, escalade, yoga…), une carte calcule son coût par séance à partir des séances notées ce mois-ci dans le Carnet de sport, et dit combien elle coûterait avec une séance de plus. Les données d'exemple de la démo gagnent un abonnement « Salle de sport ».
+- **Pourquoi** : troisième pont entre les carnets (étape 2 du plan « Les Carnets 2027 ») — le budget motive le sport, et un abonnement qu'on n'utilise pas se voit.
+- **À savoir** : lecture seule de la table `workouts` (aucune écriture dans le sport). Si la lecture échoue, la carte ne s'affiche pas plutôt que d'afficher un chiffre faux. Repérage par mots-clés du nom et types de séances comptés dans `src/lib/sessionCost.ts` (testé) : une salle compte musculation, HIIT et « autre », pas la course.
+
 ### Nouvelle page « Avis »
 
 - **Ce qui change** : une page `/avis`, accessible par « Donner mon avis » dans le pied de page : nature du retour (problème, idée, j'aime bien, autre), note facultative de 1 à 5, message (brouillon gardé 12 h), e-mail facultatif pour obtenir une réponse. Fonctionne aussi en mode démo (avis anonyme).
