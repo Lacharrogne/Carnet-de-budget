@@ -62,6 +62,7 @@ import type {
   TransactionType,
 } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
+import { burstAtCenter } from '../lib/playful'
 
 type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest'
 
@@ -1223,6 +1224,13 @@ export default function TransactionsPage() {
       updateTransaction(nextTransaction)
     } else {
       addTransaction(nextTransaction)
+      burstAtCenter(
+        nextTransaction.type === 'income'
+          ? ['🪙', '💶', '✨']
+          : nextTransaction.type === 'transfer'
+            ? ['🔁', '🪙']
+            : ['💸', '🧾', '✨'],
+      )
     }
 
     closeForm()

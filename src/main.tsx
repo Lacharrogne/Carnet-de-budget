@@ -1,5 +1,6 @@
 import './lib/installPrompt'
 import './lib/errorReporting'
+import { installPlayful } from './lib/playful'
 import './lib/pendingInvite'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -16,6 +17,9 @@ import { SelectedMonthProvider } from './context/SelectedMonthContext'
 import { HolderFilterProvider } from './context/HolderFilterContext'
 import { TourProvider } from './context/TourContext'
 import './index.css'
+
+// Animations ludiques : explosions d'emoji déclaratives (data-burst).
+installPlayful()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

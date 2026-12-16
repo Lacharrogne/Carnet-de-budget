@@ -31,6 +31,7 @@ import { useDialogA11y } from '../hooks/useDialogA11y'
 import { useBudgetData } from '../context/useBudgetData'
 import type { Account, SavingGoal, SinkingFund } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
+import { burstAtCenter } from '../lib/playful'
 
 type GoalFormValues = {
   title: string
@@ -1468,6 +1469,7 @@ export default function GoalsPage() {
       )
     }
 
+    burstAtCenter(['🐷', '🪙', '✨'])
     closeSaveMoneyModal()
   }
 

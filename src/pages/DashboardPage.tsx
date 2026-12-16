@@ -41,6 +41,7 @@ import {
 } from '../services/financialTipsService'
 import type { Transaction } from '../types/budget'
 import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
+import ChloeBust from '../components/playful/ChloeBust'
 
 type StatVariant = 'emerald' | 'blue' | 'rose' | 'amber' | 'violet'
 
@@ -225,7 +226,10 @@ function HealthScoreCard({ health }: { health: FinancialHealth }) {
   const dash = (health.score / 100) * circumference
 
   return (
-    <div className="flex items-center gap-4 rounded-[1.5rem] bg-white p-4 shadow-md">
+    <div
+      data-burst="💚,🪙,✨"
+      className="flex items-center gap-4 rounded-[1.5rem] bg-white p-4 shadow-md"
+    >
       <div className="relative flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center">
         <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80">
           <circle
@@ -709,11 +713,9 @@ function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
       <section className="overflow-hidden rounded-[2rem] border border-slate-900 bg-emerald-500 shadow-lg">
         <div className="relative p-6 md:p-8">
           {/* Chloé accueille, tirelire sous le bras */}
-          <img
-            src="/chloe-buste.svg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-2 right-4 hidden h-52 w-auto select-none md:block lg:right-12 lg:h-60"
+          <ChloeBust
+            emojis={['💚', '🪙', '✨']}
+            className="absolute -bottom-2 right-4 hidden h-52 w-auto md:block lg:right-12 lg:h-60"
           />
 
           <div className="relative max-w-3xl md:pr-48">
@@ -1108,11 +1110,9 @@ export default function DashboardPage() {
 
             <div className="relative pt-24 sm:pt-28">
               {/* Chloé, tirelire sous le bras, veille sur le mois */}
-              <img
-                src="/chloe-buste.svg"
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute right-6 top-0 h-[8.5rem] w-auto select-none sm:right-10 sm:h-[10rem]"
+              <ChloeBust
+                emojis={['💚', '🪙', '✨']}
+                className="absolute right-6 top-0 h-[8.5rem] w-auto sm:right-10 sm:h-[10rem]"
               />
               <div className="relative z-10">
             {financialHealth ? (

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 
 import { tourSteps } from '../../data/tourSteps'
 import { useTour } from '../../context/useTour'
+import ChloeBust from '../playful/ChloeBust'
 
 /**
  * Visite guidée : une carte flottante qui accompagne le nouvel utilisateur et
@@ -49,11 +50,9 @@ export default function GuidedTour() {
 
         <div className="flex items-center gap-3">
           {/* Chloé fait la visite */}
-          <img
-            src="/chloe-buste.svg"
-            alt=""
-            aria-hidden="true"
-            className="h-16 w-auto shrink-0 select-none"
+          <ChloeBust
+            emojis={['💚', '✨']}
+            className="h-16 w-auto shrink-0"
           />
 
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
