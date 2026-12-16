@@ -64,6 +64,7 @@ import {
   type BudgetContextValue,
 } from './BudgetContextDefinition'
 import { useAuth } from './useAuth'
+import { useBudgetSpace } from './useBudgetSpace'
 import { useDemoMode } from './DemoModeContext'
 import * as demoData from '../data/budgetDemoData'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
@@ -363,6 +364,10 @@ function upsertMonthlyBudgetInList(
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const { isDemo, exitDemo } = useDemoMode()
+  // Budget à deux : le carnet ouvert peut être celui d'un proche. Tous les
+  // services reçoivent donc l'identifiant du propriétaire du carnet affiché.
+  const { activeOwnerId, isSpaceReady } = useBudgetSpace()
+  const budgetOwnerId = activeOwnerId ?? user?.id ?? ''
   // Invitation affichée quand on tente d'enregistrer pendant la démo.
   const [isDemoPromptOpen, setIsDemoPromptOpen] = useState(false)
 
@@ -583,6 +588,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      if (!isSpaceReady) {
+        // On attend de savoir quel carnet ouvrir (le sien ou un carnet partagé).
+        return
+      }
+
       try {
         const [
           supabaseAccounts,
@@ -594,14 +604,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           supabaseDebts,
           supabaseInvestments,
         ] = await Promise.all([
-          fetchAccounts(user.id),
-          fetchTransactions(user.id),
-          fetchMonthlyBudgets(user.id),
-          fetchRecurringPayments(user.id),
-          fetchSavingGoals(user.id),
-          fetchSinkingFunds(user.id),
-          fetchDebts(user.id),
-          fetchInvestments(user.id),
+          fetchAccounts(budgetOwnerId),
+          fetchTransactions(budgetOwnerId),
+          fetchMonthlyBudgets(budgetOwnerId),
+          fetchRecurringPayments(budgetOwnerId),
+          fetchSavingGoals(budgetOwnerId),
+          fetchSinkingFunds(budgetOwnerId),
+          fetchDebts(budgetOwnerId),
+          fetchInvestments(budgetOwnerId),
         ])
 
         if (!isMounted) {
@@ -641,7 +651,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     return () => {
       isMounted = false
     }
-  }, [user, isDemo])
+  }, [user, isDemo, budgetOwnerId, isSpaceReady])
 
   async function addAccount(account: Account) {
     if (!user) {
@@ -651,7 +661,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      const createdAccount = await createAccount(user.id, account)
+      const createdAccount = await createAccount(budgetOwnerId, account)
 
       setAccounts((currentAccounts) => [createdAccount, ...currentAccounts])
     } catch (error) {
@@ -736,7 +746,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      const createdTransaction = await createTransaction(user.id, transaction)
+      const createdTransaction = await createTransaction(budgetOwnerId, transaction)
 
       const transactionToStore = hydrateTransactionForBalance(
         createdTransaction,
@@ -942,7 +952,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     try {
       const savedBudget = await saveMonthlyBudget(
-        user.id,
+        budgetOwnerId,
         budget.category,
         budget.limit,
         budget.month,
@@ -988,7 +998,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     try {
       const savedBudget = await saveMonthlyBudget(
-        user.id,
+        budgetOwnerId,
         categoryId,
         limit,
         monthKey,
@@ -1017,7 +1027,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      await removeMonthlyBudgetsForUser(user.id)
+      await removeMonthlyBudgetsForUser(budgetOwnerId)
       setMonthlyBudgets([])
     } catch (error) {
       console.error(
@@ -1038,7 +1048,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      const createdPayment = await createRecurringPayment(user.id, payment)
+      const createdPayment = await createRecurringPayment(budgetOwnerId, payment)
 
       setRecurringPayments((currentPayments) => [
         createdPayment,
@@ -1152,7 +1162,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      const createdGoal = await createSavingGoal(user.id, goal)
+      const createdGoal = await createSavingGoal(budgetOwnerId, goal)
 
       setSavingGoals((currentGoals) => [createdGoal, ...currentGoals])
     } catch (error) {
@@ -1289,7 +1299,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     try {
       const createdTransaction = await createTransaction(
-        user.id,
+        budgetOwnerId,
         savingTransaction,
       )
 
@@ -1367,7 +1377,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      const createdFund = await createSinkingFund(user.id, fund)
+      const createdFund = await createSinkingFund(budgetOwnerId, fund)
 
       setSinkingFunds((currentFunds) => [createdFund, ...currentFunds])
     } catch (error) {
@@ -1495,7 +1505,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     try {
       const createdTransaction = await createTransaction(
-        user.id,
+        budgetOwnerId,
         savingTransaction,
       )
 
@@ -1570,7 +1580,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      const createdDebt = await createDebt(user.id, debt)
+      const createdDebt = await createDebt(budgetOwnerId, debt)
 
       setDebts((currentDebts) => [createdDebt, ...currentDebts])
     } catch (error) {
@@ -1700,7 +1710,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     try {
       const createdTransaction = await createTransaction(
-        user.id,
+        budgetOwnerId,
         repaymentTransaction,
       )
 
@@ -1776,7 +1786,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      const createdInvestment = await createInvestment(user.id, investment)
+      const createdInvestment = await createInvestment(budgetOwnerId, investment)
 
       setInvestments((currentInvestments) => [
         createdInvestment,
@@ -1896,8 +1906,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     try {
       await Promise.all([
-        removeSavingGoalsForUser(user.id),
-        removeSinkingFundsForUser(user.id),
+        removeSavingGoalsForUser(budgetOwnerId),
+        removeSinkingFundsForUser(budgetOwnerId),
       ])
 
       setSavingGoals([])
