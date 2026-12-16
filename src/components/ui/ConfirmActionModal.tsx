@@ -43,7 +43,7 @@ export default function ConfirmActionModal({
   const dialogRef = useDialogA11y<HTMLElement>(onCancel)
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm md:items-center">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-3 md:items-center">
       <button
         type="button"
         aria-label="Fermer la fenêtre de confirmation"

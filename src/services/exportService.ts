@@ -163,9 +163,9 @@ function escapeHtml(value: string | number) {
 }
 
 const AMOUNT_COLORS: Record<Transaction['type'], string> = {
-  income: '#31633a',
-  expense: '#a8552f',
-  transfer: '#3f6f9e',
+  income: '#1e7a50',
+  expense: '#c2381b',
+  transfer: '#2a40c2',
 }
 
 function amountSign(type: Transaction['type']) {
@@ -223,29 +223,31 @@ export function exportTransactionsToPdf({
 <head>
 <meta charset="utf-8" />
 <title>${escapeHtml(title)} — Export</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; }
   body {
-    font-family: "Mulish", "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: #221f1a;
+    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #22183a;
     margin: 32px;
     background: #fff;
   }
-  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #e8e0d1; padding-bottom: 16px; margin-bottom: 20px; }
-  h1 { font-family: Fraunces, Georgia, serif; font-size: 24px; margin: 0; color: #1e3623; }
-  .subtitle { color: #79736a; font-size: 13px; margin-top: 4px; }
-  .meta { text-align: right; color: #79736a; font-size: 12px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #22183a; padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; font-size: 24px; margin: 0; color: #22183a; }
+  .subtitle { color: #6e6482; font-size: 13px; margin-top: 4px; }
+  .meta { text-align: right; color: #6e6482; font-size: 12px; }
   .totals { display: flex; gap: 12px; margin-bottom: 22px; }
-  .total { flex: 1; border: 1px solid #e8e0d1; border-radius: 14px; padding: 12px 14px; }
-  .total .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #99896c; }
+  .total { flex: 1; border: 1.5px solid #22183a; border-radius: 14px; box-shadow: 3px 3px 0 #22183a; padding: 12px 14px; }
+  .total .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6482; }
   .total .value { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th { text-align: left; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; color: #99896c; border-bottom: 1px solid #e8e0d1; padding: 8px 10px; }
-  td { padding: 9px 10px; border-bottom: 1px solid #f3eee3; vertical-align: top; }
+  th { text-align: left; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; color: #6e6482; border-bottom: 1px solid #22183a; padding: 8px 10px; }
+  td { padding: 9px 10px; border-bottom: 1px solid #ece6f2; vertical-align: top; }
   td.amount { text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  td.muted { color: #79736a; }
-  .note { color: #99896c; font-size: 11px; margin-top: 2px; }
-  footer { margin-top: 24px; color: #99896c; font-size: 11px; text-align: center; }
+  td.muted { color: #6e6482; }
+  .note { color: #6e6482; font-size: 11px; margin-top: 2px; }
+  footer { margin-top: 24px; color: #6e6482; font-size: 11px; text-align: center; }
   @media print { body { margin: 12mm; } @page { margin: 12mm; } }
 </style>
 </head>
@@ -261,10 +263,10 @@ export function exportTransactionsToPdf({
   </header>
 
   <div class="totals">
-    <div class="total"><div class="label">Revenus</div><div class="value" style="color:#31633a">${escapeHtml(
+    <div class="total"><div class="label">Revenus</div><div class="value" style="color:#1e7a50">${escapeHtml(
       formatCurrency(totals.income),
     )}</div></div>
-    <div class="total"><div class="label">Dépenses</div><div class="value" style="color:#a8552f">${escapeHtml(
+    <div class="total"><div class="label">Dépenses</div><div class="value" style="color:#c2381b">${escapeHtml(
       formatCurrency(totals.expenses),
     )}</div></div>
     <div class="total"><div class="label">Solde net</div><div class="value">${escapeHtml(
@@ -391,10 +393,10 @@ export function exportMonthlyReportToPdf(
           <td><strong>${escapeHtml(row.emoji)} ${escapeHtml(
             row.categoryName,
           )}</strong></td>
-          <td class="amount" style="color:#31633a">${
+          <td class="amount" style="color:#1e7a50">${
             row.income > 0 ? escapeHtml(formatCurrency(row.income)) : '—'
           }</td>
-          <td class="amount" style="color:#a8552f">${
+          <td class="amount" style="color:#c2381b">${
             row.expenses > 0 ? escapeHtml(formatCurrency(row.expenses)) : '—'
           }</td>
           <td class="amount">${escapeHtml(formatCurrency(net))}</td>
@@ -410,29 +412,31 @@ export function exportMonthlyReportToPdf(
 <head>
 <meta charset="utf-8" />
 <title>Relevé mensuel — ${escapeHtml(monthLabel)}</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; }
   body {
-    font-family: "Mulish", "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: #221f1a;
+    font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #22183a;
     margin: 32px;
     background: #fff;
   }
-  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #e8e0d1; padding-bottom: 16px; margin-bottom: 20px; }
-  h1 { font-family: Fraunces, Georgia, serif; font-size: 24px; margin: 0; color: #1e3623; }
-  .subtitle { color: #79736a; font-size: 13px; margin-top: 4px; }
-  .meta { text-align: right; color: #79736a; font-size: 12px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #22183a; padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; font-size: 24px; margin: 0; color: #22183a; }
+  .subtitle { color: #6e6482; font-size: 13px; margin-top: 4px; }
+  .meta { text-align: right; color: #6e6482; font-size: 12px; }
   .totals { display: flex; gap: 12px; margin-bottom: 22px; }
-  .total { flex: 1; border: 1px solid #e8e0d1; border-radius: 14px; padding: 12px 14px; }
-  .total .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #99896c; }
+  .total { flex: 1; border: 1.5px solid #22183a; border-radius: 14px; box-shadow: 3px 3px 0 #22183a; padding: 12px 14px; }
+  .total .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6482; }
   .total .value { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th { text-align: left; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; color: #99896c; border-bottom: 1px solid #e8e0d1; padding: 8px 10px; }
-  td { padding: 9px 10px; border-bottom: 1px solid #f3eee3; vertical-align: top; }
+  th { text-align: left; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; color: #6e6482; border-bottom: 1px solid #22183a; padding: 8px 10px; }
+  td { padding: 9px 10px; border-bottom: 1px solid #ece6f2; vertical-align: top; }
   td.amount { text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  td.muted { color: #79736a; }
-  tfoot td { font-weight: 800; border-top: 2px solid #e8e0d1; border-bottom: none; }
-  footer { margin-top: 24px; color: #99896c; font-size: 11px; text-align: center; }
+  td.muted { color: #6e6482; }
+  tfoot td { font-weight: 800; border-top: 2px solid #22183a; border-bottom: none; }
+  footer { margin-top: 24px; color: #6e6482; font-size: 11px; text-align: center; }
   @media print { body { margin: 12mm; } @page { margin: 12mm; } }
 </style>
 </head>
@@ -446,10 +450,10 @@ export function exportMonthlyReportToPdf(
   </header>
 
   <div class="totals">
-    <div class="total"><div class="label">Revenus</div><div class="value" style="color:#31633a">${escapeHtml(
+    <div class="total"><div class="label">Revenus</div><div class="value" style="color:#1e7a50">${escapeHtml(
       formatCurrency(totals.income),
     )}</div></div>
-    <div class="total"><div class="label">Dépenses</div><div class="value" style="color:#a8552f">${escapeHtml(
+    <div class="total"><div class="label">Dépenses</div><div class="value" style="color:#c2381b">${escapeHtml(
       formatCurrency(totals.expenses),
     )}</div></div>
     <div class="total"><div class="label">Solde net</div><div class="value">${escapeHtml(
@@ -473,10 +477,10 @@ export function exportMonthlyReportToPdf(
     <tfoot>
       <tr>
         <td>Total</td>
-        <td class="amount" style="color:#31633a">${escapeHtml(
+        <td class="amount" style="color:#1e7a50">${escapeHtml(
           formatCurrency(totals.income),
         )}</td>
-        <td class="amount" style="color:#a8552f">${escapeHtml(
+        <td class="amount" style="color:#c2381b">${escapeHtml(
           formatCurrency(totals.expenses),
         )}</td>
         <td class="amount">${escapeHtml(formatCurrency(totals.net))}</td>

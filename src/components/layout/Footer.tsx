@@ -53,7 +53,7 @@ export default function Footer() {
   // La page « Avis » note d'où l'on vient, pour situer un « ça ne marche pas ».
   const { pathname } = useLocation()
   return (
-    <footer className="mt-16 border-t border-stone-200 bg-[#fffdf9] print:hidden">
+    <footer className="mt-16 border-t-2 border-slate-900 bg-stone-50 print:hidden">
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.2fr_2fr]">
         <div>
           <div className="flex items-center gap-3">

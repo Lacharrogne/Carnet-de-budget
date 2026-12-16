@@ -260,7 +260,7 @@ function SectionHeader({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-sm font-semibold text-emerald-600">{eyebrow}</p>
+        <p className="text-sm font-semibold text-emerald-700">{eyebrow}</p>
         <h2 className="mt-1 text-2xl font-black text-slate-950">{title}</h2>
       </div>
 
@@ -310,7 +310,7 @@ function EmptyStatsGuide({ hasAccounts }: { hasAccounts: boolean }) {
         <div className="flex flex-wrap gap-2">
           <Link
             to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-            className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-emerald-900"
+            className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
           >
             <Plus className="h-4 w-4" />
             {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
@@ -985,7 +985,7 @@ export default function StatsPage() {
 
               <Link
                 to="/patrimoine"
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
               >
                 Voir le patrimoine
               </Link>
@@ -1154,7 +1154,7 @@ export default function StatsPage() {
 
               <Link
                 to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
               >
                 {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
               </Link>
@@ -1247,7 +1247,7 @@ export default function StatsPage() {
 
               <Link
                 to="/budgets?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
               >
                 Créer un budget
               </Link>
@@ -1483,7 +1483,7 @@ export default function StatsPage() {
 
               <Link
                 to="/investissements?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
               >
                 Ajouter un placement
               </Link>
@@ -1540,7 +1540,7 @@ export default function StatsPage() {
 
               <Link
                 to="/objectifs?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
               >
                 Créer un objectif
               </Link>

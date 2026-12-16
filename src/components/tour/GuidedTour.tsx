@@ -106,7 +106,7 @@ export default function GuidedTour() {
             <button
               type="button"
               onClick={next}
-              className="flex items-center gap-1.5 rounded-full bg-emerald-950 px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+              className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
             >
               {isLast ? 'Terminer' : 'Suivant'}
               {!isLast && <ArrowRight className="h-4 w-4" />}

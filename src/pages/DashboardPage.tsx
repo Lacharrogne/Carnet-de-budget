@@ -189,7 +189,7 @@ const healthTierStyles: Record<
   { ring: string; track: string; bar: string; chip: string; dot: string }
 > = {
   confortable: {
-    ring: 'text-emerald-500',
+    ring: 'text-emerald-700',
     track: 'text-emerald-100',
     bar: 'bg-emerald-500',
     chip: 'bg-emerald-50 text-emerald-800',
@@ -662,7 +662,7 @@ function SetupProgressSection({
     <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p className="text-sm font-semibold text-emerald-600">
+          <p className="text-sm font-semibold text-emerald-700">
             Démarrage du carnet
           </p>
 
@@ -1233,7 +1233,7 @@ export default function DashboardPage() {
 
                 <Link
                   to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                  className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
                 >
                   {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
                 </Link>
@@ -1383,7 +1383,7 @@ export default function DashboardPage() {
 
               <Link
                 to="/budgets?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
               >
                 Créer un budget
               </Link>
@@ -1459,7 +1459,7 @@ export default function DashboardPage() {
 
                 <Link
                   to="/objectifs?action=new"
-                  className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
                 >
                   Créer un objectif
                 </Link>

@@ -157,15 +157,15 @@ function getInvestmentTypeClasses(type: InvestmentType) {
 /** Couleur pleine (hex) du type d'actif — identité utilisée par le donut. */
 function getInvestmentTypeColor(type: InvestmentType): string {
   const colors: Record<InvestmentType, string> = {
-    etf: '#3b82f6',
-    stock: '#10b981',
-    crypto: '#f59e0b',
-    real_estate: '#8b5cf6',
-    cash: '#64748b',
-    other: '#f43f5e',
+    etf: '#4361ff',
+    stock: '#2bc07e',
+    crypto: '#ffcc33',
+    real_estate: '#b9a3ff',
+    cash: '#6e6482',
+    other: '#ff8ac8',
   }
 
-  return colors[type] ?? '#f43f5e'
+  return colors[type] ?? '#ff8ac8'
 }
 
 function getInvestmentGain(investment: Investment) {
@@ -262,7 +262,7 @@ function InvestmentFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm md:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 md:items-center">
       <div
         ref={dialogRef}
         role="dialog"
@@ -271,10 +271,10 @@ function InvestmentFormModal({
         tabIndex={-1}
         className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white/95 p-5 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 {isEditing ? 'Modification' : 'Nouvel investissement'}
               </p>
 
@@ -324,7 +324,7 @@ function InvestmentFormModal({
                 value={formValues.title}
                 onChange={(event) => updateField('title', event.target.value)}
                 placeholder="Ex : MSCI World, Bitcoin, Apple..."
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -340,7 +340,7 @@ function InvestmentFormModal({
                 onChange={(event) =>
                   updateField('type', event.target.value as InvestmentType)
                 }
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-bold text-slate-700 outline-none transition focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
               >
                 <option value="etf">ETF</option>
                 <option value="stock">Action</option>
@@ -362,7 +362,7 @@ function InvestmentFormModal({
                   updateField('platform', event.target.value)
                 }
                 placeholder="Ex : PEA, Trade Republic, CTO..."
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -380,7 +380,7 @@ function InvestmentFormModal({
                 }
                 placeholder="Ex : 1200"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
 
@@ -396,7 +396,7 @@ function InvestmentFormModal({
                 }
                 placeholder="Ex : 1260"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -411,7 +411,7 @@ function InvestmentFormModal({
               onChange={(event) => updateField('note', event.target.value)}
               placeholder="Ex : stratégie long terme, DCA mensuel, placement risqué..."
               rows={3}
-              className="mt-2 w-full resize-none rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+              className="mt-2 w-full resize-none rounded-2xl border-2 border-slate-900 bg-white px-4 py-3 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
             />
           </label>
 
@@ -432,7 +432,7 @@ function InvestmentFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
             >
               {isEditing ? 'Enregistrer les modifications' : 'Ajouter le placement'}
             </button>
@@ -663,7 +663,7 @@ function AllocationDonut({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#f1ece3"
+            stroke="#ece6f2"
             strokeWidth={strokeWidth}
           />
 
@@ -936,7 +936,7 @@ export default function InvestmentsPage() {
             <button
               type="button"
               onClick={openForm}
-              className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+              className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
             >
               <Plus className="h-4 w-4" />
               Nouvel investissement
@@ -991,7 +991,7 @@ export default function InvestmentsPage() {
         <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 Répartition
               </p>
 
@@ -1048,7 +1048,7 @@ export default function InvestmentsPage() {
         <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 Portefeuille
               </p>
 
@@ -1061,7 +1061,7 @@ export default function InvestmentsPage() {
             <button
               type="button"
               onClick={openForm}
-              className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+              className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
             >
               <Plus className="h-4 w-4" />
               Ajouter

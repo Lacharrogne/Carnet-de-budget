@@ -317,7 +317,7 @@ function EmptyCalendarGuide({ hasAccounts }: { hasAccounts: boolean }) {
         <div className="flex flex-wrap gap-2">
           <Link
             to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-            className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-emerald-900"
+            className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
           >
             <Plus className="h-4 w-4" />
             {hasAccounts ? 'Nouvelle transaction' : 'Créer un compte'}
@@ -652,7 +652,7 @@ export default function CalendarPage() {
 
               <Link
                 to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
               >
                 <Plus className="h-4 w-4" />
                 {hasAccounts ? 'Nouvelle transaction' : 'Créer un compte'}
@@ -702,7 +702,7 @@ export default function CalendarPage() {
         <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 Vue mensuelle
               </p>
 
@@ -781,7 +781,7 @@ export default function CalendarPage() {
           <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-emerald-600">
+                <p className="text-sm font-semibold text-emerald-700">
                   Jour sélectionné
                 </p>
 
@@ -816,7 +816,7 @@ export default function CalendarPage() {
 
                   <Link
                     to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                    className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                    className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
                   >
                     {hasAccounts ? 'Ajouter un mouvement' : 'Créer un compte'}
                   </Link>
@@ -828,7 +828,7 @@ export default function CalendarPage() {
           <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-emerald-600">
+                <p className="text-sm font-semibold text-emerald-700">
                   À venir
                 </p>
 

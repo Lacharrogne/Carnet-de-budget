@@ -190,7 +190,7 @@ export default function FeedbackPage() {
               rows={6}
               maxLength={FEEDBACK_MESSAGE_MAX}
               placeholder={currentKind.placeholder}
-              className="w-full rounded-2xl bg-stone-50 px-4 py-3.5 font-semibold text-stone-900 ring-1 ring-stone-200 outline-none transition placeholder:text-stone-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/40 mt-2 resize-y"
+              className="w-full rounded-2xl bg-white px-4 py-3.5 font-semibold text-stone-900 ring-2 ring-slate-900 outline-none transition placeholder:text-stone-400 focus:bg-white focus:shadow-md mt-2 resize-y"
             />
             <span className="text-sm font-semibold text-stone-500 mt-1 block text-right">
               {message.length} / {FEEDBACK_MESSAGE_MAX}
@@ -218,7 +218,7 @@ export default function FeedbackPage() {
                 autoComplete="email"
                 aria-label="Adresse e-mail pour la réponse"
                 placeholder="prenom@exemple.fr"
-                className="w-full rounded-2xl bg-stone-50 px-4 py-3.5 font-semibold text-stone-900 ring-1 ring-stone-200 outline-none transition placeholder:text-stone-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/40 mt-3"
+                className="w-full rounded-2xl bg-white px-4 py-3.5 font-semibold text-stone-900 ring-2 ring-slate-900 outline-none transition placeholder:text-stone-400 focus:bg-white focus:shadow-md mt-3"
               />
             )}
           </div>

@@ -141,7 +141,7 @@ export default function SettingsPage() {
           href={SUBSCRIPTION_HUB_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
+          className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-amber-300 px-5 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:scale-[1.01]"
         >
           {entitlement.status === 'premium'
             ? 'Gérer mon abonnement'
@@ -196,7 +196,7 @@ export default function SettingsPage() {
                 </span>
 
                 {isActive && (
-                  <BadgeCheck className="h-5 w-5 shrink-0 text-emerald-600" />
+                  <BadgeCheck className="h-5 w-5 shrink-0 text-emerald-700" />
                 )}
               </button>
             )

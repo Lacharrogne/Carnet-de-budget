@@ -294,7 +294,7 @@ function SaveMoneyModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm md:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 md:items-center">
       <button
         type="button"
         aria-label="Fermer la fenêtre"
@@ -310,10 +310,10 @@ function SaveMoneyModal({
         tabIndex={-1}
         className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white/95 p-5 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 Mise de côté
               </p>
 
@@ -382,7 +382,7 @@ function SaveMoneyModal({
             <select
               value={formValues.accountId}
               onChange={(event) => updateField('accountId', event.target.value)}
-              className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-bold text-slate-700 outline-none transition focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
             >
               <option value="">Choisir un compte</option>
 
@@ -455,7 +455,7 @@ function SaveMoneyModal({
             <button
               type="submit"
               disabled={accounts.length === 0 || remainingAmount <= 0}
-              className="rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Mettre de côté
             </button>
@@ -498,7 +498,7 @@ function GoalFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm md:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 md:items-center">
       <button
         type="button"
         aria-label="Fermer la fenêtre"
@@ -514,10 +514,10 @@ function GoalFormModal({
         tabIndex={-1}
         className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white/95 p-5 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 {isEditing ? 'Modification' : 'Nouvel objectif'}
               </p>
 
@@ -567,7 +567,7 @@ function GoalFormModal({
                 value={formValues.title}
                 onChange={(event) => updateField('title', event.target.value)}
                 placeholder="Ex : Appareil photo, vacances, fonds de sécurité..."
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -585,7 +585,7 @@ function GoalFormModal({
                 }
                 placeholder="Ex : 1000"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
 
@@ -601,7 +601,7 @@ function GoalFormModal({
                 }
                 placeholder="Ex : 150"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -615,7 +615,7 @@ function GoalFormModal({
               type="date"
               value={formValues.deadline}
               onChange={(event) => updateField('deadline', event.target.value)}
-              className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-bold text-slate-700 outline-none transition focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
             />
           </label>
 
@@ -636,7 +636,7 @@ function GoalFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
             >
               {isEditing
                 ? 'Enregistrer les modifications'
@@ -681,7 +681,7 @@ function SinkingFundFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm md:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 md:items-center">
       <button
         type="button"
         aria-label="Fermer la fenêtre"
@@ -697,10 +697,10 @@ function SinkingFundFormModal({
         tabIndex={-1}
         className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white/95 p-5 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 {isEditing ? 'Modification' : 'Nouveau fonds'}
               </p>
 
@@ -749,7 +749,7 @@ function SinkingFundFormModal({
                 value={formValues.title}
                 onChange={(event) => updateField('title', event.target.value)}
                 placeholder="Ex : Noël, voiture, impôts, vacances..."
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -767,7 +767,7 @@ function SinkingFundFormModal({
                 }
                 placeholder="Ex : 600"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
 
@@ -783,7 +783,7 @@ function SinkingFundFormModal({
                 }
                 placeholder="Ex : 100"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -800,7 +800,7 @@ function SinkingFundFormModal({
               }
               placeholder="Ex : 50"
               inputMode="decimal"
-              className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
             />
           </label>
 
@@ -821,7 +821,7 @@ function SinkingFundFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
             >
               {isEditing ? 'Enregistrer les modifications' : 'Ajouter le fonds'}
             </button>
@@ -1682,7 +1682,7 @@ export default function GoalsPage() {
         <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 Vue globale
               </p>
 
@@ -1719,7 +1719,7 @@ export default function GoalsPage() {
         <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 Défi du mois
               </p>
 
@@ -1761,7 +1761,7 @@ export default function GoalsPage() {
       <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-600">
+            <p className="text-sm font-semibold text-emerald-700">
               Objectifs d’épargne
             </p>
 
@@ -1773,7 +1773,7 @@ export default function GoalsPage() {
           <button
             type="button"
             onClick={openGoalForm}
-            className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+            className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
           >
             <Plus className="h-4 w-4" />
             Nouvel objectif
@@ -1811,7 +1811,7 @@ export default function GoalsPage() {
       <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-600">
+            <p className="text-sm font-semibold text-emerald-700">
               Fonds d’amortissement
             </p>
 
@@ -1823,7 +1823,7 @@ export default function GoalsPage() {
           <button
             type="button"
             onClick={openFundForm}
-            className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+            className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
           >
             <Plus className="h-4 w-4" />
             Nouveau fonds

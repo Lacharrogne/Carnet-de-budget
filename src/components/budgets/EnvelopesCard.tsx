@@ -94,7 +94,7 @@ export default function EnvelopesCard({
             type="button"
             onClick={() => void copyPreviousEnvelopes()}
             disabled={copying}
-            className="flex w-fit shrink-0 items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900 disabled:opacity-60"
+            className="flex w-fit shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400 disabled:opacity-60"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
             {copying ? 'Reprise…' : `Reprendre les ${toCopy.length} enveloppe${toCopy.length > 1 ? 's' : ''} de ${previousLabel}`}

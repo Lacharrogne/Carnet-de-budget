@@ -39,7 +39,7 @@ export default function SectionHubPage({ hub }: SectionHubPageProps) {
               className="group flex flex-col rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
             >
               <span
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl ${card.iconClass}`}
+                className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-[1.5px] ring-slate-900 ${card.iconClass}`}
               >
                 <Icon className="h-5 w-5" />
               </span>

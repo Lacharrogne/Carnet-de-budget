@@ -165,7 +165,7 @@ function EmptyBudgetsGuide({
         <button
           type="button"
           onClick={onCreateBudget}
-          className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-emerald-900"
+          className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
         >
           <Plus className="h-4 w-4" />
           Créer un budget
@@ -320,7 +320,7 @@ function BudgetCategoryCard({
               onChange={(event) => setLimitInput(event.target.value)}
               onBlur={handleLimitBlur}
               inputMode="decimal"
-              className="w-32 rounded-2xl border border-stone-200 bg-white px-4 py-3 text-lg font-black text-slate-950 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
+              className="w-32 rounded-2xl border-2 border-slate-900 bg-white px-4 py-3 text-lg font-black text-slate-950 outline-none transition focus:shadow-md"
             />
 
             <span className="font-black text-slate-500">€</span>
@@ -396,7 +396,7 @@ function BudgetFormModal({
   const dialogRef = useDialogA11y<HTMLFormElement>(onClose)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm md:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 md:items-center">
       <form
         ref={dialogRef}
         role="dialog"
@@ -406,7 +406,7 @@ function BudgetFormModal({
         onSubmit={onSubmit}
         className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white/95 p-5 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
@@ -471,7 +471,7 @@ function BudgetFormModal({
                       category: event.target.value as BudgetCategoryId,
                     })
                   }
-                  className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-bold text-slate-700 outline-none transition focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                  className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
                 >
                   {availableCategories.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -537,7 +537,7 @@ function BudgetFormModal({
           <button
             type="submit"
             disabled={availableCategories.length === 0}
-            className="rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:bg-stone-300"
+            className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-stone-300"
           >
             Ajouter le budget
           </button>
@@ -753,7 +753,7 @@ export default function BudgetsPage() {
               <button
                 type="button"
                 onClick={openBudgetForm}
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
               >
                 <Plus className="h-4 w-4" />
                 Nouveau budget
@@ -887,7 +887,7 @@ export default function BudgetsPage() {
               <button
                 type="button"
                 onClick={openBudgetForm}
-                className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
               >
                 Créer un budget
               </button>
@@ -997,7 +997,7 @@ export default function BudgetsPage() {
                 <button
                   type="button"
                   onClick={openBudgetForm}
-                  className="mt-5 inline-flex rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900"
+                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
                 >
                   Créer un budget
                 </button>
