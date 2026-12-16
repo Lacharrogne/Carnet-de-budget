@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { makeBurstParticles, parseBurstEmojis } from './playful'
+import {
+  crossedThreshold,
+  makeBurstParticles,
+  parseBurstEmojis,
+  reachedMilestone,
+} from './playful'
 
 describe('parseBurstEmojis', () => {
   it('accepte virgules et espaces', () => {
@@ -40,5 +45,39 @@ describe('makeBurstParticles', () => {
       expect(p.scale).toBeGreaterThanOrEqual(0.8)
       expect(p.scale).toBeLessThanOrEqual(1.4)
     }
+  })
+})
+
+describe('crossedThreshold', () => {
+  it('détecte le franchissement exact', () => {
+    expect(crossedThreshold(80, 100, 100)).toBe(true)
+    expect(crossedThreshold(80, 120, 100)).toBe(true)
+  })
+
+  it('ignore une cible déjà atteinte ou pas encore atteinte', () => {
+    expect(crossedThreshold(100, 120, 100)).toBe(false)
+    expect(crossedThreshold(10, 90, 100)).toBe(false)
+  })
+
+  it('ignore une cible nulle', () => {
+    expect(crossedThreshold(0, 10, 0)).toBe(false)
+  })
+})
+
+describe('reachedMilestone', () => {
+  const steps = [1, 5, 10, 25]
+
+  it('renvoie le palier franchi', () => {
+    expect(reachedMilestone(0, 1, steps)).toBe(1)
+    expect(reachedMilestone(9, 10, steps)).toBe(10)
+  })
+
+  it('renvoie le plus haut palier si plusieurs sont franchis', () => {
+    expect(reachedMilestone(3, 12, steps)).toBe(10)
+  })
+
+  it('renvoie null sans franchissement', () => {
+    expect(reachedMilestone(10, 11, steps)).toBeNull()
+    expect(reachedMilestone(25, 25, steps)).toBeNull()
   })
 })

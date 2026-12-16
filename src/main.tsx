@@ -1,6 +1,7 @@
 import './lib/installPrompt'
 import './lib/errorReporting'
 import { installPlayful } from './lib/playful'
+import CelebrationHost from './components/playful/CelebrationHost'
 import { initCursor } from './lib/cursorPreference'
 import './lib/pendingInvite'
 import { StrictMode } from 'react'
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')!).render(
                   <HolderFilterProvider>
                     <TourProvider>
                       <App />
+                      <CelebrationHost />
                     </TourProvider>
                   </HolderFilterProvider>
                 </SelectedMonthProvider>

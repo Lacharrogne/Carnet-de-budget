@@ -207,3 +207,51 @@ export function installPlayful() {
     { passive: true },
   )
 }
+
+// ---------------------------------------------------------------------------
+// Célébrations : Chloé fête les vraies réussites
+// ---------------------------------------------------------------------------
+
+export type Celebration = {
+  /** Titre court, affiché en gros (« Objectif atteint ! »). */
+  title: string
+  /** Détail facultatif (« Vacances au soleil est complet. »). */
+  message?: string
+  /** Emoji qui jaillissent autour de Chloé. */
+  emojis?: string[]
+}
+
+const CELEBRATE_EVENT = 'lescarnets-celebrate'
+
+/**
+ * Demande à Chloé de fêter une réussite (affichée par `CelebrationHost`).
+ * Rien ne s'affiche si l'utilisateur a coupé les animations ludiques.
+ */
+export function celebrate(celebration: Celebration) {
+  if (typeof window === 'undefined' || readPlayfulSetting() === 'off') return
+  window.dispatchEvent(
+    new CustomEvent<Celebration>(CELEBRATE_EVENT, { detail: celebration }),
+  )
+}
+
+export function onCelebrate(callback: (celebration: Celebration) => void) {
+  const listener = (event: Event) =>
+    callback((event as CustomEvent<Celebration>).detail)
+  window.addEventListener(CELEBRATE_EVENT, listener)
+  return () => window.removeEventListener(CELEBRATE_EVENT, listener)
+}
+
+/** Vrai quand une valeur franchit la cible à l'instant (avant < cible <= après). */
+export function crossedThreshold(before: number, after: number, target: number) {
+  return target > 0 && before < target && after >= target
+}
+
+/** Plus grand palier franchi entre `before` (exclu) et `after` (inclus), sinon null. */
+export function reachedMilestone(
+  before: number,
+  after: number,
+  milestones: number[],
+): number | null {
+  const reached = milestones.filter((step) => step > before && step <= after)
+  return reached.length > 0 ? Math.max(...reached) : null
+}

@@ -31,7 +31,7 @@ import { useDialogA11y } from '../hooks/useDialogA11y'
 import { useBudgetData } from '../context/useBudgetData'
 import type { Account, SavingGoal, SinkingFund } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
-import { burstAtCenter } from '../lib/playful'
+import { burstAtCenter, celebrate, crossedThreshold } from '../lib/playful'
 
 type GoalFormValues = {
   title: string
@@ -1469,7 +1469,17 @@ export default function GoalsPage() {
       )
     }
 
-    burstAtCenter(['🐷', '🪙', '✨'])
+    if (crossedThreshold(currentAmount, currentAmount + amount, targetAmount)) {
+      // L'objectif vient d'être complété : Chloé le fête.
+      const emoji = getSaveMoneyTargetEmoji(saveMoneyTarget)
+      celebrate({
+        title: 'Objectif atteint !',
+        message: `${emoji ? `${emoji} ` : ''}« ${getSaveMoneyTargetTitle(saveMoneyTarget)} » est complet. Bravo !`,
+        emojis: ['🐷', '🪙', '🎉', '💚'],
+      })
+    } else {
+      burstAtCenter(['🐷', '🪙', '✨'])
+    }
     closeSaveMoneyModal()
   }
 

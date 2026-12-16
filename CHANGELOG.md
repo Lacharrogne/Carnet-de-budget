@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Chloé fête les objectifs d'épargne atteints
+
+- **Ce qui change** : quand un versement complète un objectif ou une enveloppe d'épargne, Chloé surgit en bas de l'écran avec une bulle « Objectif atteint ! » et une pluie de cochons et de pièces. Les versements ordinaires gardent la petite explosion habituelle.
+- **Pourquoi** : fêter les vraies réussites, pas seulement les clics, pour rendre le carnet plus motivant.
+- **À savoir** : la fête passe par `celebrate()` (`src/lib/playful.ts`) et `CelebrationHost` ; elle se déclenche uniquement au franchissement de la cible (`crossedThreshold`), jamais deux fois. Rien ne s'affiche si « Animations ludiques » est coupé.
+
 ### Curseur « pièce d'or »
 
 - **Ce qui change** : nouveau curseur signature, une flèche Pomme accompagnée
