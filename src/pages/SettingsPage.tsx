@@ -8,6 +8,7 @@ import {
   UserCircle,
 } from 'lucide-react'
 
+import BudgetSharingCard from '../components/settings/BudgetSharingCard'
 import { useAuth } from '../context/useAuth'
 import { useEntitlement } from '../hooks/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
@@ -103,6 +104,9 @@ export default function SettingsPage() {
           </div>
         </dl>
       </section>
+
+      {/* Budget à deux */}
+      <BudgetSharingCard />
 
       {/* Abonnement */}
       <section className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">

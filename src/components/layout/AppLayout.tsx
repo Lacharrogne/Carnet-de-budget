@@ -33,6 +33,7 @@ import Footer from './Footer'
 import BrandLogo from './BrandLogo'
 import GlobalSearch from '../search/GlobalSearch'
 import InstallPrompt from '../InstallPrompt'
+import SharedBudgetBar from './SharedBudgetBar'
 
 type AppLayoutProps = {
   children: ReactNode
@@ -484,7 +485,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 md:px-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 md:px-8">
+        <SharedBudgetBar />
+        {children}
+      </main>
 
       <Footer />
 

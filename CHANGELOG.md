@@ -10,6 +10,27 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-16
+
+### Budget à deux : inviter son ou sa partenaire
+
+- **Ce qui change** : dans les Réglages, « Budget à deux » crée un lien
+  d'invitation (7 jours, usage unique) à copier ou envoyer. La personne qui
+  l'ouvre — connectée ou après connexion — rejoint le carnet : elle voit et
+  modifie les mêmes comptes, dépenses, budgets et objectifs, avec son propre
+  compte. Un bandeau rappelle quand on consulte le carnet d'un proche
+  (« Revenir au mien »), et chacun peut retirer un membre ou quitter un carnet.
+- **Pourquoi** : le budget de couple est la fonction qui départage les apps de
+  budget ; on ne pouvait jusqu'ici que noter le « titulaire » d'un compte.
+- **À savoir** : dépend de la migration `0022` (dépôt vitrine-carnet). Sans
+  elle, tout fonctionne comme avant (lecture des partages en échec → carnet
+  personnel). Un seul point décide du carnet ouvert : `BudgetSpaceProvider`
+  (`activeOwnerId`) ; les services reçoivent cet identifiant — ne jamais y
+  repasser `user.id`, sauf pour ce qui est propre à la personne (abonnement,
+  séances de sport, avis). Le lien `/rejoindre/<code>` est capté au chargement
+  du module (`src/lib/pendingInvite.ts`), car l'écran de connexion masque les
+  routes.
+
 ## 2026-12-15
 
 ### Méthode des enveloppes : « À répartir » et reprise du mois précédent

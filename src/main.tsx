@@ -1,5 +1,6 @@
 import './lib/installPrompt'
 import './lib/errorReporting'
+import './lib/pendingInvite'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
@@ -9,6 +10,7 @@ import AuthGate from './components/auth/AuthGate'
 import TrialGate from './components/auth/TrialGate'
 import { AuthProvider } from './context/AuthContext'
 import { BudgetProvider } from './context/BudgetContext'
+import { BudgetSpaceProvider } from './context/BudgetSpaceContext'
 import { DemoModeProvider } from './context/DemoModeContext'
 import { SelectedMonthProvider } from './context/SelectedMonthContext'
 import { HolderFilterProvider } from './context/HolderFilterContext'
@@ -22,15 +24,17 @@ createRoot(document.getElementById('root')!).render(
         <DemoModeProvider>
         <AuthGate>
           <TrialGate>
-            <BudgetProvider>
-              <SelectedMonthProvider>
-                <HolderFilterProvider>
-                  <TourProvider>
-                    <App />
-                  </TourProvider>
-                </HolderFilterProvider>
-              </SelectedMonthProvider>
-            </BudgetProvider>
+            <BudgetSpaceProvider>
+              <BudgetProvider>
+                <SelectedMonthProvider>
+                  <HolderFilterProvider>
+                    <TourProvider>
+                      <App />
+                    </TourProvider>
+                  </HolderFilterProvider>
+                </SelectedMonthProvider>
+              </BudgetProvider>
+            </BudgetSpaceProvider>
           </TrialGate>
         </AuthGate>
         </DemoModeProvider>
