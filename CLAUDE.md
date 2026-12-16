@@ -59,6 +59,29 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 
 ---
 
+## Carte du code
+
+- **Point d'entrée** : `src/main.tsx` (fournisseurs, de l'extérieur vers
+  l'intérieur : Auth → Démo → `AuthGate` → `TrialGate` → `BudgetSpace` →
+  `Budget` → Mois → Titulaire → Visite guidée), routes dans `src/App.tsx`
+  (pages chargées à la demande).
+- **Données** : `src/context/BudgetContext.tsx` tient tout l'état du carnet
+  (comptes, transactions, budgets, récurrents, objectifs, dettes,
+  investissements) et appelle les services `src/services/*SupabaseService.ts`.
+  Lecture côté composants : `useBudgetData()`.
+- **Quel carnet est ouvert** : `src/context/BudgetSpaceContext.tsx`
+  (`activeOwnerId`, Budget à deux). Les services reçoivent **toujours**
+  `budgetOwnerId`, jamais `user.id` — sauf pour ce qui est personnel
+  (abonnement, séances de sport, avis).
+- **Logique pure et testée** : `src/lib/*` (enveloppes, partage, préremplissage,
+  coût par séance, filtres titulaire, import CSV…) et `src/services/*Service.ts`
+  sans Supabase (statistiques, export, catégorisation). Les tests sont à côté
+  (`*.test.ts`).
+- **Mode démo** : `src/data/budgetDemoData.ts`, en mémoire seulement.
+- **Passerelles** : lit `workouts` (sport) en lecture seule ; reçoit
+  `?action=new&…` depuis les recettes. Ne jamais écrire dans les tables d'un
+  autre carnet.
+
 ## Méthode de travail
 
 1. Développer sur une branche, jamais directement sur `main`.
