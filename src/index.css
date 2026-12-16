@@ -290,3 +290,26 @@ html[data-playful='off'] .chloe-peek-bubble {
     transition: none;
   }
 }
+
+/* Curseur « Pièce d’or » : actif uniquement quand l'utilisateur l'a choisi
+   (html[data-cursor='coin'], par défaut). Voir src/lib/cursorPreference.ts. */
+html[data-cursor='coin'],
+html[data-cursor='coin'] body,
+html[data-cursor='coin'] a,
+html[data-cursor='coin'] button,
+html[data-cursor='coin'] select,
+html[data-cursor='coin'] summary,
+html[data-cursor='coin'] label,
+html[data-cursor='coin'] [role='button'] {
+  cursor: url('/cursor-piece.png') 3 3, pointer !important;
+}
+
+html[data-cursor='coin'] * {
+  cursor: url('/cursor-piece.png') 3 3, auto;
+}
+
+html[data-cursor='coin'] input,
+html[data-cursor='coin'] textarea,
+html[data-cursor='coin'] [contenteditable='true'] {
+  cursor: text !important;
+}

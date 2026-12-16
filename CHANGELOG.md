@@ -12,6 +12,19 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Curseur « pièce d'or »
+
+- **Ce qui change** : nouveau curseur signature, une flèche Pomme accompagnée
+  d'une pièce d'or €. Il est actif par défaut, comme le gant de cuisine du
+  Carnet de recettes. On peut revenir au curseur normal dans les Réglages
+  (« Curseur de la souris »).
+- **Pourquoi** : donner au budget son petit clin d'œil, comme le gant de
+  cuisine des recettes.
+- **À savoir** : le choix est enregistré sur l'appareil (clé locale
+  `cb-cursor`) et n'est pas synchronisé sur le compte : ça aurait demandé une
+  migration. L'image est `public/cursor-piece.png` (32 px, point actif à
+  3 px × 3 px). Les champs de saisie gardent le curseur texte.
+
 ### Animations ludiques : Chloé vivante et explosions d'emoji
 
 - **Ce qui change** : Chloé sautille et laisse échapper cœurs verts et pièces

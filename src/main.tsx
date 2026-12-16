@@ -1,6 +1,7 @@
 import './lib/installPrompt'
 import './lib/errorReporting'
 import { installPlayful } from './lib/playful'
+import { initCursor } from './lib/cursorPreference'
 import './lib/pendingInvite'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -20,6 +21,8 @@ import './index.css'
 
 // Animations ludiques : explosions d'emoji déclaratives (data-burst).
 installPlayful()
+// Curseur signature (ou curseur système selon la préférence enregistrée).
+initCursor()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

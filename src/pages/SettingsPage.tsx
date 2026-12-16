@@ -14,6 +14,7 @@ import { useEntitlement } from '../hooks/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 import { CURRENCIES, useCurrency } from '../lib/currencyPreference'
 import PlayfulToggle from '../components/playful/PlayfulToggle'
+import CursorSelector from '../components/settings/CursorSelector'
 
 function formatDate(value: string | undefined): string {
   if (!value) return '—'
@@ -150,6 +151,8 @@ export default function SettingsPage() {
           <ExternalLink className="h-4 w-4" />
         </a>
       </section>
+
+      <CursorSelector />
 
       <PlayfulToggle />
 
