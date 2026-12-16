@@ -1,8 +1,8 @@
 import { CURSOR_OPTIONS, useCursorPreference } from '../../lib/cursorPreference'
 
 /**
- * Sélecteur du curseur : garder le curseur signature « Pièce d’or » ou revenir
- * au curseur normal. Enregistré sur cet appareil, appliqué immédiatement.
+ * Sélecteur du curseur : le curseur signature « Gant doré », la « Pièce d’or »
+ * ou le curseur normal. Enregistré sur cet appareil, appliqué immédiatement.
  */
 export default function CursorSelector() {
   const { cursor, setCursor } = useCursorPreference()
@@ -20,13 +20,13 @@ export default function CursorSelector() {
         Curseur de la souris
       </h2>
       <p className="mt-1 text-sm text-slate-600">
-        Gardez le curseur « pièce d’or » ou revenez au curseur normal.
+        Choisissez le gant doré, la pièce d’or ou le curseur normal.
       </p>
 
       <div
         role="radiogroup"
         aria-label="Choix du curseur"
-        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"
+        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
         {CURSOR_OPTIONS.map((option) => {
           const selected = cursor === option.id

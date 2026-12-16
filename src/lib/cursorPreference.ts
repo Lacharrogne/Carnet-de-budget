@@ -3,14 +3,15 @@ import { useCallback, useState } from 'react'
 /**
  * Préférence de curseur du Carnet de budget.
  *
- * Le curseur « Pièce d’or » fait partie de l'identité de l'app (comme le gant
- * de cuisine du Carnet de recettes), mais certains préfèrent le curseur
- * système. La préférence est stockée en local (par appareil) et appliquée via
- * l'attribut `data-cursor` sur <html> : le CSS (index.css) n'affiche le
- * curseur personnalisé que pour `html[data-cursor='coin']`.
+ * Le curseur « Gant doré » (gant d'armure doré, une pièce sertie sur le dos
+ * de la main) fait partie de l'identité de l'app, comme le gant de cuisine du
+ * Carnet de recettes. La « Pièce d’or » reste au choix, et certains préfèrent
+ * le curseur système. La préférence est stockée en local (par appareil) et
+ * appliquée via l'attribut `data-cursor` sur <html> : le CSS (index.css)
+ * n'affiche un curseur personnalisé que pour `gauntlet` ou `coin`.
  */
 
-export type CursorId = 'coin' | 'default'
+export type CursorId = 'gauntlet' | 'coin' | 'default'
 
 export interface CursorOption {
   id: CursorId
@@ -22,9 +23,15 @@ export interface CursorOption {
 
 export const CURSOR_OPTIONS: CursorOption[] = [
   {
+    id: 'gauntlet',
+    label: 'Gant doré',
+    description: 'Le curseur signature du carnet.',
+    previewSrc: '/cursor-gant.png',
+  },
+  {
     id: 'coin',
     label: 'Pièce d’or',
-    description: 'Le curseur signature du carnet.',
+    description: 'Une petite pièce qui brille.',
     previewSrc: '/cursor-piece.png',
   },
   {
@@ -36,10 +43,12 @@ export const CURSOR_OPTIONS: CursorOption[] = [
 ]
 
 const STORAGE_KEY = 'cb-cursor'
-const DEFAULT_CURSOR: CursorId = 'coin'
+const DEFAULT_CURSOR: CursorId = 'gauntlet'
 
 export function toCursorId(value: string | null | undefined): CursorId | null {
-  return value === 'coin' || value === 'default' ? value : null
+  return value === 'gauntlet' || value === 'coin' || value === 'default'
+    ? value
+    : null
 }
 
 /** Lit la préférence enregistrée (curseur signature par défaut). */
