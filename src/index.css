@@ -313,3 +313,82 @@ html[data-cursor='coin'] textarea,
 html[data-cursor='coin'] [contenteditable='true'] {
   cursor: text !important;
 }
+
+/* Célébrations (CelebrationHost) : Chloé surgit en bas de l'écran. */
+.celebration-layer {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 9998;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 1rem;
+}
+
+.celebration-card {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 22rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: celebration-rise 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.celebration-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: 0.4rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 0 0 2px #22183a, 4px 4px 0 0 #22183a;
+  color: #22183a;
+  padding: 0.7rem 1.1rem;
+  text-align: center;
+  animation: celebration-bubble 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.35s both;
+}
+
+.celebration-title {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.celebration-message {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  opacity: 0.8;
+}
+
+.celebration-chloe {
+  display: block;
+  height: 7.5rem;
+  width: auto;
+  margin-bottom: -0.6rem;
+  transform-origin: 50% 100%;
+  animation: chloe-hop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s;
+}
+
+@keyframes celebration-rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes celebration-bubble {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration-card,
+  .celebration-bubble,
+  .celebration-chloe {
+    animation: none;
+  }
+}
