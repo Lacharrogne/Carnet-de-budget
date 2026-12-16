@@ -41,7 +41,7 @@ export default function TrialExpiredScreen() {
             {...(hasUpgrade
               ? { target: '_blank', rel: 'noopener noreferrer' }
               : {})}
-            className="w-full rounded-full bg-emerald-950 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+            className="w-full rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
           >
             {hasUpgrade ? 'Passer à l’abonnement' : 'Nous contacter'}
           </a>

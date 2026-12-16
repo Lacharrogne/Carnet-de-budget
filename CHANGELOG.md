@@ -12,6 +12,25 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Chasse aux derniers restes de l'ancienne identité
+
+- **Ce qui change** : les boutons principaux (« Ajouter », « Nouvelle
+  transaction », « Enregistrer »…) passent de l'encre foncée au **Pomme**, avec
+  un texte encre. Le bouton « S'abonner » passe en Soleil. Les barres de
+  recherche, les listes déroulantes et les champs sont blancs, avec un contour
+  encre de 2 px et un relief « autocollant » au focus, à la place du fond gris et
+  du halo vert. L'en-tête, le menu mobile et le pied de page abandonnent le beige
+  translucide flouté pour un aplat crème bordé d'encre. Le bandeau « Mode démo »
+  passe en Soleil. Le donut des investissements prend les couleurs de la marque.
+  Les exports PDF (liste et relevé mensuel) utilisent Fredoka/Nunito, l'encre et
+  le Pomme, à la place de Fraunces/Mulish et des anciens bruns. Les textes verts
+  passent en `emerald-700` pour rester lisibles.
+- **Pourquoi** : après la refonte, ces détails gardaient l'ancien style (boutons
+  vert sapin, champs gris, flous, polices d'avant), ce qui cassait la cohérence de
+  la marque.
+- **À savoir** : l'invitation à installer l'app affiche désormais le badge
+  `favicon.svg`, sans cadre carré autour du rond.
+
 ### Nouvelle identité « Pop autocollant » et nouvelle Chloé
 
 - **Ce qui change** : le carnet change de look. Fond crème à petits points,

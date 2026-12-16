@@ -39,7 +39,7 @@ type Props = {
 }
 
 const SELECT_CLASS =
-  'h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100'
+  'h-11 w-full rounded-xl border-2 border-slate-900 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:bg-white focus:shadow-md'
 
 export default function ImportTransactionsModal({
   accounts,
@@ -170,7 +170,7 @@ export default function ImportTransactionsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
     >
@@ -211,7 +211,7 @@ export default function ImportTransactionsModal({
             /* Étape 1 : dépôt du fichier */
             <div>
               <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.5rem] border-2 border-dashed border-stone-300 bg-stone-50 px-6 py-12 text-center transition hover:border-emerald-300 hover:bg-emerald-50/40">
-                <Upload className="h-8 w-8 text-emerald-600" />
+                <Upload className="h-8 w-8 text-emerald-700" />
                 <span className="font-display text-lg font-semibold text-slate-950">
                   Choisir un fichier CSV
                 </span>

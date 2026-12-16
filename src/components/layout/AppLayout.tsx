@@ -223,7 +223,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className="min-h-screen text-slate-900">
-      <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#fffdf9]/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b-2 border-slate-900 bg-stone-50 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-6 lg:px-8">
           {/* Marque */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -438,7 +438,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpenMenu(null)}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-amber-300 px-4 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:scale-[1.01]"
                 >
                   <Sparkles className="h-4 w-4" />
                   Mon abonnement
@@ -499,15 +499,15 @@ export default function AppLayout({ children }: AppLayoutProps) {
             type="button"
             aria-label="Fermer le menu"
             onClick={() => setIsMobileNavOpen(false)}
-            className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-slate-950/40"
           />
 
-          <div className="animate-rise absolute left-0 top-0 flex h-full w-[18rem] max-w-[85%] flex-col overflow-y-auto border-r border-stone-200 bg-[#fffdf9] p-4 shadow-2xl">
+          <div className="animate-rise absolute left-0 top-0 flex h-full w-[18rem] max-w-[85%] flex-col overflow-y-auto border-r-2 border-slate-900 bg-stone-50 p-4 shadow-2xl">
             {/* Fondu épinglé : le contenu défilé se fond dans le fond au lieu
                 d'être coupé net en haut du panneau. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none sticky top-0 z-10 -mx-4 -mt-4 h-6 shrink-0 bg-gradient-to-b from-[#fffdf9] to-transparent"
+              className="pointer-events-none sticky top-0 z-10 -mx-4 -mt-4 h-6 shrink-0 bg-stone-50"
             />
             <div className="flex items-center justify-between gap-3">
               <Link
@@ -600,7 +600,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsMobileNavOpen(false)}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-amber-300 px-4 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:scale-[1.01]"
             >
               <Sparkles className="h-4 w-4" />
               Mon abonnement

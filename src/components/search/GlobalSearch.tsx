@@ -59,7 +59,7 @@ export default function GlobalSearch({ onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/40 p-4 backdrop-blur-sm sm:pt-24"
+      className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/40 p-4 sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Recherche"

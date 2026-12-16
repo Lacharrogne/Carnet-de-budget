@@ -160,8 +160,8 @@ export default function QuickAddMenu({ variant = 'header' }: QuickAddMenuProps) 
         onClick={() => setIsOpen((currentValue) => !currentValue)}
         className={
           isBottomVariant
-            ? 'flex h-16 w-16 -translate-y-5 items-center justify-center rounded-full border-4 border-white bg-emerald-950 text-white shadow-2xl transition hover:bg-emerald-900'
-            : 'flex items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900'
+            ? 'flex h-16 w-16 -translate-y-5 items-center justify-center rounded-full border-2 border-slate-900 bg-emerald-500 text-slate-900 shadow-md transition hover:bg-emerald-400'
+            : 'flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400'
         }
         aria-label="Ouvrir le menu d’ajout rapide"
       >
@@ -182,7 +182,7 @@ export default function QuickAddMenu({ variant = 'header' }: QuickAddMenuProps) 
             <div className="border-b border-stone-100 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-emerald-600">
+                  <p className="text-sm font-semibold text-emerald-700">
                     Ajout rapide
                   </p>
 

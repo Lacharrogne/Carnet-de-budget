@@ -253,7 +253,7 @@ function EmptyAccountsCard({ onCreateAccount }: { onCreateAccount: () => void })
       <button
         type="button"
         onClick={onCreateAccount}
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+        className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
       >
         <Plus className="h-4 w-4" />
         Créer mon premier compte
@@ -296,7 +296,7 @@ function AccountFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 backdrop-blur-sm md:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-3 md:items-center">
       <div
         ref={dialogRef}
         role="dialog"
@@ -305,10 +305,10 @@ function AccountFormModal({
         tabIndex={-1}
         className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
       >
-        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white/95 p-5 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 {isEditing ? 'Modification' : 'Nouveau compte'}
               </p>
 
@@ -360,7 +360,7 @@ function AccountFormModal({
                 value={formValues.name}
                 onChange={(event) => updateField('name', event.target.value)}
                 placeholder="Ex : Compte courant, Livret A, PEA..."
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -376,7 +376,7 @@ function AccountFormModal({
                 onChange={(event) =>
                   updateField('type', event.target.value as AccountType)
                 }
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-bold text-slate-700 outline-none transition focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
               >
                 <option value="current">Compte courant</option>
                 <option value="savings">Épargne</option>
@@ -395,7 +395,7 @@ function AccountFormModal({
                 onChange={(event) => updateField('balance', event.target.value)}
                 placeholder="Ex : 1250"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
               />
             </label>
           </div>
@@ -410,7 +410,7 @@ function AccountFormModal({
               onChange={(event) => updateField('holder', event.target.value)}
               list="account-holders"
               placeholder="Ex : Alex, Sam, Commun…"
-              className="mt-2 h-12 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
             />
 
             <datalist id="account-holders">
@@ -449,7 +449,7 @@ function AccountFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
             >
               {isEditing ? 'Enregistrer les modifications' : 'Ajouter le compte'}
             </button>
@@ -934,7 +934,7 @@ export default function AccountsPage() {
             <button
               type="button"
               onClick={openAccountForm}
-              className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+              className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
             >
               <Plus className="h-4 w-4" />
               Nouveau compte
@@ -981,7 +981,7 @@ export default function AccountsPage() {
         <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-600">
+              <p className="text-sm font-semibold text-emerald-700">
                 Liste des comptes
               </p>
 
@@ -1033,7 +1033,7 @@ export default function AccountsPage() {
           <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-emerald-600">
+                <p className="text-sm font-semibold text-emerald-700">
                   Lecture rapide
                 </p>
 
@@ -1097,7 +1097,7 @@ export default function AccountsPage() {
           <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-emerald-600">
+                <p className="text-sm font-semibold text-emerald-700">
                   Activité récente
                 </p>
 

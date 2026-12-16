@@ -119,7 +119,7 @@ export function EmojiPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-labelledby={labelId}
-        className="mt-2 flex h-12 w-full items-center justify-center rounded-2xl border border-stone-200 bg-stone-50 px-4 text-xl font-medium outline-none transition hover:border-emerald-300 hover:bg-white focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+        className="mt-2 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-slate-900 bg-white px-4 text-xl font-medium outline-none transition hover:bg-white focus:bg-white focus:shadow-md"
       >
         {value ? (
           <span>{value}</span>
@@ -141,7 +141,7 @@ export function EmojiPicker({
             placeholder="Rechercher (banque, maison, voiture...)"
             aria-label="Rechercher un emoji"
             autoFocus
-            className="mb-3 h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+            className="mb-3 h-10 w-full rounded-xl border-2 border-slate-900 bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
           />
 
           <div className="max-h-60 overflow-y-auto pr-1">
