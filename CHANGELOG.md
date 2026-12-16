@@ -12,6 +12,23 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Nouvelle identité « Pop autocollant » et nouvelle Chloé
+
+- **Ce qui change** : le carnet change de look. Fond crème à petits points,
+  texte et contours encre (#22183A), couleur reine Pomme (#2BC07E), titres en
+  Fredoka et montants en Nunito, cartes façon autocollant (contour encre +
+  ombre pleine décalée), plus aucun dégradé. Chloé est redessinée (version
+  vectorielle, avec sa tirelire) : nouveau logo, nouvelles icônes d'app. Elle
+  veille sur le tableau de bord (au-dessus du score de santé financière),
+  accueille les nouveaux et fait la visite guidée.
+- **Pourquoi** : donner aux Carnets une vraie identité commune, reconnaissable
+  au premier coup d'œil, avec une couleur vive par carnet.
+- **À savoir** : tout passe par les jetons de `src/index.css` (rampes
+  `emerald`, `stone`, `slate` remappées ; `emerald-950` vaut l'encre). Sur
+  fond Pomme (`emerald-400` à `600`), le texte est **encre** : le blanc n'est
+  pas assez contrasté. Texte vert sur fond clair : `emerald-700`. Les halos
+  flous décoratifs sont masqués en CSS.
+
 ### Grand ménage du code
 
 - **Ce qui change** : suppression du code jamais utilisé (bannière d'essai

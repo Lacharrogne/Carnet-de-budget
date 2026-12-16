@@ -438,7 +438,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpenMenu(null)}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-emerald-950 to-teal-900 px-4 py-2.5 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
                 >
                   <Sparkles className="h-4 w-4" />
                   Mon abonnement
@@ -600,7 +600,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsMobileNavOpen(false)}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-emerald-950 to-teal-900 px-4 py-3 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
             >
               <Sparkles className="h-4 w-4" />
               Mon abonnement

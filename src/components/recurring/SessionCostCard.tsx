@@ -68,7 +68,7 @@ export default function SessionCostCard({ recurringPayments }: SessionCostCardPr
   if (!hasMembership || sports === null) return null
 
   return (
-    <section className="rounded-[2rem] border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-6 shadow-sm">
+    <section className="rounded-[2rem] border border-sky-100 bg-white p-6 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
           <Dumbbell className="h-5 w-5" aria-hidden="true" />
