@@ -204,3 +204,89 @@ h3 {
     animation: none;
   }
 }
+
+/* -------------------------------------------------------------------------
+   Animations ludiques (src/lib/playful.ts) : Chloé qui sautille, Chloé qui
+   surgit au défilement. Coupées par le réglage (html[data-playful='off']) ou
+   par « réduire les animations » du système.
+   ------------------------------------------------------------------------- */
+.chloe-kawaii {
+  transform-origin: 50% 100%;
+  cursor: pointer;
+}
+
+.chloe-kawaii.is-cheering {
+  animation: chloe-hop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes chloe-hop {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  25% { transform: translateY(-14px) rotate(-6deg) scale(1.05); }
+  50% { transform: translateY(-4px) rotate(5deg) scale(1.02); }
+  75% { transform: translateY(-9px) rotate(-3deg) scale(1.03); }
+  100% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+.chloe-peek-frame {
+  display: block;
+  overflow: hidden;
+  height: 5.5rem;
+  width: 6rem;
+}
+
+.chloe-peek-bust {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(105%);
+  transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s;
+}
+
+.chloe-peek.is-shown .chloe-peek-bust {
+  transform: translateY(8%);
+}
+
+.chloe-peek-bubble {
+  margin-bottom: 3.2rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #22183a, 2px 2px 0 0 #22183a;
+  color: #22183a;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  padding: 0.4rem 0.65rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.6) translateY(6px);
+  transform-origin: 100% 100%;
+  transition:
+    opacity 0.25s ease 0.6s,
+    transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.6s;
+}
+
+.chloe-peek.is-shown .chloe-peek-bubble {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+html[data-playful='off'] .chloe-kawaii.is-cheering {
+  animation: none;
+}
+
+html[data-playful='off'] .chloe-peek-bust,
+html[data-playful='off'] .chloe-peek-bubble {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chloe-kawaii.is-cheering {
+    animation: none;
+  }
+
+  .chloe-peek-bust,
+  .chloe-peek-bubble {
+    transition: none;
+  }
+}

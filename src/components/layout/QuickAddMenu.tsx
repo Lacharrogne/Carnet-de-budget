@@ -157,6 +157,8 @@ export default function QuickAddMenu({ variant = 'header' }: QuickAddMenuProps) 
     <div className="relative">
       <button
         type="button"
+        data-burst="🪙,✨"
+        data-burst-count="8"
         onClick={() => setIsOpen((currentValue) => !currentValue)}
         className={
           isBottomVariant
