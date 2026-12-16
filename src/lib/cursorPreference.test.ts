@@ -4,6 +4,7 @@ import { CURSOR_OPTIONS, toCursorId } from './cursorPreference'
 
 describe('toCursorId', () => {
   it('accepte les identifiants connus', () => {
+    expect(toCursorId('gauntlet')).toBe('gauntlet')
     expect(toCursorId('coin')).toBe('coin')
     expect(toCursorId('default')).toBe('default')
   })
@@ -15,6 +16,6 @@ describe('toCursorId', () => {
   })
 
   it('propose le curseur signature en premier', () => {
-    expect(CURSOR_OPTIONS[0]?.id).toBe('coin')
+    expect(CURSOR_OPTIONS[0]?.id).toBe('gauntlet')
   })
 })

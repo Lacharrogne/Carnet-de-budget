@@ -291,8 +291,23 @@ html[data-playful='off'] .chloe-peek-bubble {
   }
 }
 
-/* Curseur « Pièce d’or » : actif uniquement quand l'utilisateur l'a choisi
-   (html[data-cursor='coin'], par défaut). Voir src/lib/cursorPreference.ts. */
+/* Curseurs du carnet : « Gant doré » (signature, par défaut) ou « Pièce d’or ».
+   Actifs uniquement via html[data-cursor]. Voir src/lib/cursorPreference.ts. */
+html[data-cursor='gauntlet'],
+html[data-cursor='gauntlet'] body,
+html[data-cursor='gauntlet'] a,
+html[data-cursor='gauntlet'] button,
+html[data-cursor='gauntlet'] select,
+html[data-cursor='gauntlet'] summary,
+html[data-cursor='gauntlet'] label,
+html[data-cursor='gauntlet'] [role='button'] {
+  cursor: url('/cursor-gant.png') 12 2, pointer !important;
+}
+
+html[data-cursor='gauntlet'] * {
+  cursor: url('/cursor-gant.png') 12 2, auto;
+}
+
 html[data-cursor='coin'],
 html[data-cursor='coin'] body,
 html[data-cursor='coin'] a,
@@ -308,6 +323,9 @@ html[data-cursor='coin'] * {
   cursor: url('/cursor-piece.png') 3 3, auto;
 }
 
+html[data-cursor='gauntlet'] input,
+html[data-cursor='gauntlet'] textarea,
+html[data-cursor='gauntlet'] [contenteditable='true'],
 html[data-cursor='coin'] input,
 html[data-cursor='coin'] textarea,
 html[data-cursor='coin'] [contenteditable='true'] {

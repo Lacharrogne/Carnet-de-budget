@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Nouveau curseur signature : le gant doré
+
+- **Ce qui change** : le curseur par défaut devient un gant d'armure doré qui pointe du doigt, avec une pièce sertie sur le dos de la main (`public/cursor-gant.png`). La « Pièce d'or » et le curseur normal restent au choix dans les Réglages.
+- **Pourquoi** : demande d'un curseur « gant tout-puissant ». Le dessin est original, dans le style Pop autocollant (contour encre, jaune Soleil) ; il ne reprend aucun gant de film ou de bande dessinée pour éviter tout risque de droits.
+- **À savoir** : les personnes qui avaient déjà choisi la pièce la gardent (préférence locale `cb-cursor`) ; seules les autres voient le gant. Point actif du curseur : le bout de l'index (12, 2).
+
 ### Chloé fête les objectifs d'épargne atteints
 
 - **Ce qui change** : quand un versement complète un objectif ou une enveloppe d'épargne, Chloé surgit en bas de l'écran avec une bulle « Objectif atteint ! » et une pluie de cochons et de pièces. Les versements ordinaires gardent la petite explosion habituelle.
