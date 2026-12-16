@@ -1,6 +1,5 @@
 import { budgetCategories } from '../data/budgetCategories'
 import type {
-  Account,
   BudgetCategory,
   BudgetCategoryId,
   MonthlyBudget,
@@ -54,58 +53,6 @@ export function getTransactionsForMonth(
   return transactions.filter((transaction) => transaction.date.startsWith(monthKey))
 }
 
-export function getTotalBalance(accounts: Account[]) {
-  return accounts.reduce((total, account) => total + account.balance, 0)
-}
-
-export function getMonthIncome(
-  transactions: Transaction[],
-  monthKey = getCurrentMonthKey(),
-) {
-  return getTransactionsForMonth(transactions, monthKey)
-    .filter((transaction) => transaction.type === 'income')
-    .reduce((total, transaction) => total + transaction.amount, 0)
-}
-
-export function getMonthExpenses(
-  transactions: Transaction[],
-  monthKey = getCurrentMonthKey(),
-) {
-  return getTransactionsForMonth(transactions, monthKey)
-    .filter((transaction) => transaction.type === 'expense')
-    .reduce((total, transaction) => total + transaction.amount, 0)
-}
-
-export function getBudgetLimitForMonth(
-  budgets: MonthlyBudget[],
-  monthKey = getCurrentMonthKey(),
-) {
-  return budgets
-    .filter((budget) => budget.month === monthKey)
-    .reduce((total, budget) => total + budget.limit, 0)
-}
-
-export function getCurrentMonthSummary(
-  accounts: Account[],
-  transactions: Transaction[],
-  budgets: MonthlyBudget[],
-  monthKey = getCurrentMonthKey(),
-) {
-  const totalBalance = getTotalBalance(accounts)
-  const monthIncome = getMonthIncome(transactions, monthKey)
-  const monthExpenses = getMonthExpenses(transactions, monthKey)
-  const monthBudgetLimit = getBudgetLimitForMonth(budgets, monthKey)
-
-  return {
-    totalBalance,
-    monthIncome,
-    monthExpenses,
-    remainingFromIncome: monthIncome - monthExpenses,
-    monthBudgetLimit,
-    remainingBudget: monthBudgetLimit - monthExpenses,
-  }
-}
-
 export function getBudgetUsages(
   transactions: Transaction[],
   budgets: MonthlyBudget[],
@@ -145,12 +92,6 @@ export function getBudgetUsages(
       }
     })
     .sort((a, b) => b.percentage - a.percentage)
-}
-
-export function getRecentTransactions(transactions: Transaction[], limit = 5) {
-  return [...transactions]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, limit)
 }
 
 export type ForecastTone = 'serein' | 'juste' | 'risque'

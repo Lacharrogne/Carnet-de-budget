@@ -12,6 +12,18 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-16
 
+### Grand ménage du code
+
+- **Ce qui change** : suppression du code jamais utilisé (bannière d'essai
+  `TrialBanner`, 6 fonctions de statistiques, `APP_NAME`, images du modèle
+  Vite, deux captures d'écran ajoutées par erreur à la racine), dépendances
+  `clsx` et `react-router-dom` retirées au profit de `react-router`, réellement
+  importé et désormais déclaré. Ajout d'une « Carte du code » dans `CLAUDE.md`.
+- **Pourquoi** : rendre le dépôt plus lisible — moins de fausses pistes en
+  cherchant où vit une fonctionnalité.
+- **À savoir** : aucun changement visible pour l'utilisateur. `react-router`
+  n'était installé que par ricochet : ne pas le retirer.
+
 ### Budget à deux : inviter son ou sa partenaire
 
 - **Ce qui change** : dans les Réglages, « Budget à deux » crée un lien
