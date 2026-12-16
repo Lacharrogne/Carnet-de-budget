@@ -35,7 +35,7 @@ export default function BrandLogo({
 
   return (
     <span
-      className={`flex items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-950 to-teal-900 font-display font-bold text-amber-200 ring-1 ring-white/10 ${className} ${fallbackTextClassName}`}
+      className={`flex items-center justify-center rounded-2xl bg-slate-900 font-display font-bold text-amber-200 ring-1 ring-white/10 ${className} ${fallbackTextClassName}`}
     >
       CB
     </span>

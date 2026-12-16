@@ -48,11 +48,16 @@ export default function GuidedTour() {
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-            <Icon className="h-6 w-6" />
-          </div>
+          {/* Chloé fait la visite */}
+          <img
+            src="/chloe-buste.svg"
+            alt=""
+            aria-hidden="true"
+            className="h-16 w-auto shrink-0 select-none"
+          />
 
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+            <Icon className="h-4 w-4" />
             Visite guidée · {stepIndex + 1}/{stepCount}
           </p>
         </div>

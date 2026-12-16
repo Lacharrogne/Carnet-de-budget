@@ -54,7 +54,7 @@ export default function EnvelopesCard({
   const isBalanced = Math.abs(summary.toAssign) < 0.005
 
   return (
-    <section className="rounded-[2rem] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 shadow-sm">
+    <section className="rounded-[2rem] border border-emerald-100 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">

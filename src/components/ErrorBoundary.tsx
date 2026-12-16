@@ -66,7 +66,7 @@ export default class ErrorBoundary extends Component<
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-700"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 font-bold text-slate-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-400"
           >
             Recharger la page
           </button>

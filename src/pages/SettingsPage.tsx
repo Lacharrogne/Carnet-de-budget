@@ -141,7 +141,7 @@ export default function SettingsPage() {
           href={SUBSCRIPTION_HUB_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-emerald-950 to-teal-900 px-5 py-2.5 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
+          className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-black text-amber-100 shadow-sm transition hover:scale-[1.01]"
         >
           {entitlement.status === 'premium'
             ? 'Gérer mon abonnement'

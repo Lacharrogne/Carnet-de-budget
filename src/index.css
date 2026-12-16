@@ -10,66 +10,72 @@
    ========================================================================== */
 
 @theme {
-  /* Typographies premium */
+  /* Identité « Pop autocollant » des Carnets (2027) : fond Crème #FFF6E9,
+     Encre #22183A pour le texte, les contours et les ombres décalées,
+     couleur reine du carnet : Pomme #2BC07E. Les rampes Tailwind sont
+     remappées : tout le produit suit sans toucher à chaque page. */
+
+  /* Polices : Fredoka (titres) + Nunito (texte et montants) */
   --font-sans:
-    "Mulish", ui-sans-serif, system-ui, -apple-system,
+    "Nunito", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display:
-    "Fraunces", "Mulish", ui-serif, Georgia, serif;
+    "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
 
-  /* Blanc cassé chaleureux : toutes les cartes "bg-white" gagnent en chaleur. */
-  --color-white: #fdfbf6;
+  /* Cartes blanches nettes sur fond crème */
+  --color-white: #ffffff;
 
-  /* Neutres chauds — papier crème / sable (remplace le "stone" Tailwind) */
-  --color-stone-50: #faf7f1;
-  --color-stone-100: #f3eee3;
-  --color-stone-200: #e8e0d1;
-  --color-stone-300: #d8ccb6;
-  --color-stone-400: #b9aa8c;
-  --color-stone-500: #99896c;
-  --color-stone-600: #7b6d54;
-  --color-stone-700: #615645;
-  --color-stone-800: #463f33;
-  --color-stone-900: #2f2a22;
-  --color-stone-950: #1d1a14;
+  /* Neutres encre (stone et slate) */
+  --color-stone-50: #fbf7f0;
+  --color-stone-100: #f3ede6;
+  --color-stone-200: #e4dce6;
+  --color-stone-300: #c9bfd0;
+  --color-stone-400: #9a8fa8;
+  --color-stone-500: #6e6482;
+  --color-stone-600: #554b6a;
+  --color-stone-700: #3f3556;
+  --color-stone-800: #2e2546;
+  --color-stone-900: #22183a;
+  --color-stone-950: #170f2a;
 
-  /* Marque & positif — vert sauge profond, calme et premium (remplace emerald) */
-  --color-emerald-50: #e7f5ec;
-  --color-emerald-100: #cdebd6;
-  --color-emerald-200: #a6dcb4;
-  --color-emerald-300: #8bb78e;
-  --color-emerald-400: #5d9665;
-  --color-emerald-500: #3f7a49;
-  --color-emerald-600: #31633a;
-  --color-emerald-700: #294f30;
-  --color-emerald-800: #234028;
-  --color-emerald-900: #1e3623;
-  --color-emerald-950: #102117;
+  --color-slate-50: #fbf7f0;
+  --color-slate-100: #f3ede6;
+  --color-slate-200: #e4dce6;
+  --color-slate-300: #c9bfd0;
+  --color-slate-400: #9a8fa8;
+  --color-slate-500: #6e6482;
+  --color-slate-600: #554b6a;
+  --color-slate-700: #3f3556;
+  --color-slate-800: #2e2546;
+  --color-slate-900: #22183a;
+  --color-slate-950: #170f2a;
 
-  /* Texte — graphite chaud (remplace le slate froid de Tailwind) */
-  --color-slate-50: #f7f6f3;
-  --color-slate-100: #eeece6;
-  --color-slate-200: #e0ddd4;
-  --color-slate-300: #c8c3b6;
-  --color-slate-400: #9d978a;
-  --color-slate-500: #79736a;
-  --color-slate-600: #5b564e;
-  --color-slate-700: #463f37;
-  --color-slate-800: #322d27;
-  --color-slate-900: #221f1a;
-  --color-slate-950: #161310;
+  /* Marque & positif : Pomme (remplace emerald). Texte vert sur fond clair :
+     emerald-700 (Pomme profonde #1E7A50). */
+  --color-emerald-50: #effbf5;
+  --color-emerald-100: #d5f3e4;
+  --color-emerald-200: #aee8cb;
+  --color-emerald-300: #7dd9ad;
+  --color-emerald-400: #4fcb91;
+  --color-emerald-500: #2bc07e;
+  --color-emerald-600: #22a86c;
+  --color-emerald-700: #1e7a50;
+  --color-emerald-800: #185f3f;
+  --color-emerald-900: #134b32;
+  /* Le vert le plus sombre devient l'encre : boutons pleins « encre ». */
+  --color-emerald-950: #22183a;
 
-  /* Ombres douces et premium */
-  --shadow-sm: 0 1px 2px 0 rgb(45 42 34 / 0.05);
-  --shadow:
-    0 1px 3px 0 rgb(45 42 34 / 0.07), 0 1px 2px -1px rgb(45 42 34 / 0.05);
-  --shadow-md:
-    0 8px 24px -12px rgb(45 42 34 / 0.18), 0 2px 6px -2px rgb(45 42 34 / 0.08);
-  --shadow-lg:
-    0 22px 48px -24px rgb(45 42 34 / 0.25), 0 6px 14px -8px rgb(45 42 34 / 0.1);
-  --shadow-xl:
-    0 32px 64px -28px rgb(28 30 24 / 0.3), 0 10px 22px -12px rgb(45 42 34 / 0.12);
-  --shadow-2xl: 0 40px 80px -32px rgb(28 30 24 / 0.35);
+  /* Soleil (réussites, badges) */
+  --color-amber-300: #ffcc33;
+
+  /* Ombres « autocollant » : contour encre + ombre pleine décalée */
+  --shadow-xs: 0 0 0 1.5px #22183a, 1px 1px 0 0 #22183a;
+  --shadow-sm: 0 0 0 1.5px #22183a, 2px 2px 0 0 #22183a;
+  --shadow: 0 0 0 1.5px #22183a, 3px 3px 0 0 #22183a;
+  --shadow-md: 0 0 0 1.5px #22183a, 4px 4px 0 0 #22183a;
+  --shadow-lg: 0 0 0 1.5px #22183a, 5px 5px 0 0 #22183a;
+  --shadow-xl: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
+  --shadow-2xl: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
 }
 
 @layer base {
@@ -82,36 +88,19 @@
   }
 
   body {
-    /* Fond crème vivant : plusieurs halos colorés (sauge, doré, azur,
-       terracotta) pour donner de la vie sans écraser le côté premium. */
-    background-color: #f6f1e8;
-    background-image:
-      radial-gradient(
-        58rem 58rem at 8% -10%,
-        rgba(63, 122, 73, 0.16),
-        transparent 60%
-      ),
-      radial-gradient(
-        50rem 50rem at 104% 2%,
-        rgba(214, 160, 66, 0.16),
-        transparent 58%
-      ),
-      radial-gradient(
-        52rem 52rem at -6% 108%,
-        rgba(79, 140, 187, 0.13),
-        transparent 58%
-      ),
-      radial-gradient(
-        46rem 46rem at 110% 104%,
-        rgba(203, 111, 72, 0.13),
-        transparent 56%
-      ),
-      linear-gradient(180deg, #faf7f1 0%, #f4eee3 100%);
+    /* Fond crème à petits points verts (jamais de dégradé). */
+    background-color: #fff6e9;
+    background-image: radial-gradient(
+      circle,
+      rgba(43, 192, 126, 0.22) 1.5px,
+      transparent 1.6px
+    );
+    background-size: 28px 28px;
     background-attachment: fixed;
+    color: #22183a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "ss01", "cv05", "cv11";
-    text-rendering: optimizeLegibility;
+        text-rendering: optimizeLegibility;
   }
 
   /* Les montants restent parfaitement lisibles et alignés */
@@ -122,8 +111,8 @@
   }
 
   ::selection {
-    background-color: rgba(63, 122, 73, 0.18);
-    color: #102117;
+    background-color: #ffcc33;
+    color: #22183a;
   }
 
   /* Focus visible cohérent et accessible sur tout le produit */
@@ -136,7 +125,7 @@
   /* Scrollbars discrètes et chaleureuses */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #d8ccb6 transparent;
+    scrollbar-color: #c9bfd0 transparent;
   }
 
   *::-webkit-scrollbar {
@@ -149,30 +138,29 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: #d8ccb6;
+    background-color: #c9bfd0;
     border-radius: 9999px;
     border: 3px solid transparent;
     background-clip: content-box;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: #b9aa8c;
+    background-color: #9a8fa8;
   }
 }
 
 @layer components {
-  /* Police éditoriale pour les grands titres / le wordmark "carnet". */
+  /* Fredoka pour les grands titres / le wordmark « carnet ». */
   .font-display {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
-  /* Carte premium réutilisable : blanc cassé, bord chaud, ombre douce. */
+  /* Carte réutilisable : blanche, contour encre, ombre décalée. */
   .card-premium {
     border-radius: 1.75rem;
-    border: 1px solid var(--color-stone-200);
-    background-color: #fffdf9;
+    border: 1px solid #22183a;
+    background-color: #ffffff;
     box-shadow: var(--shadow-md);
   }
 
@@ -180,6 +168,19 @@
   .animate-rise {
     animation: cb-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+}
+
+/* Titres en Fredoka partout */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* Identité « Pop autocollant » : pas de halo flou décoratif. */
+.rounded-full.blur-2xl,
+.rounded-full.blur-3xl {
+  display: none;
 }
 
 @keyframes cb-rise {

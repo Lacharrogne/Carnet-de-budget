@@ -305,14 +305,14 @@ export default function ImportTransactionsModal({
                   <button
                     type="button"
                     onClick={() => setAmountMode('single')}
-                    className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${amountMode === 'single' ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-slate-600 hover:bg-stone-200'}`}
+                    className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${amountMode === 'single' ? 'bg-emerald-600 text-slate-900' : 'bg-stone-100 text-slate-600 hover:bg-stone-200'}`}
                   >
                     Une colonne (±)
                   </button>
                   <button
                     type="button"
                     onClick={() => setAmountMode('split')}
-                    className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${amountMode === 'split' ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-slate-600 hover:bg-stone-200'}`}
+                    className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${amountMode === 'split' ? 'bg-emerald-600 text-slate-900' : 'bg-stone-100 text-slate-600 hover:bg-stone-200'}`}
                   >
                     Débit / Crédit
                   </button>
@@ -483,7 +483,7 @@ export default function ImportTransactionsModal({
               type="button"
               onClick={handleImport}
               disabled={importing || included.length === 0 || !accountId}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-black text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {importing
                 ? `Import… ${progress}/${included.length}`

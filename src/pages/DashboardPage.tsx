@@ -225,7 +225,7 @@ function HealthScoreCard({ health }: { health: FinancialHealth }) {
   const dash = (health.score / 100) * circumference
 
   return (
-    <div className="flex items-center gap-4 rounded-[1.5rem] border border-stone-200/70 bg-white/70 p-4 backdrop-blur">
+    <div className="flex items-center gap-4 rounded-[1.5rem] bg-white p-4 shadow-md">
       <div className="relative flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center">
         <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80">
           <circle
@@ -503,11 +503,11 @@ function PageStatCard({
   variant: StatVariant
 }) {
   const variants = {
-    emerald: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100/70 text-emerald-900',
-    blue: 'border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/70 text-blue-900',
-    rose: 'border-rose-200 bg-gradient-to-br from-rose-50 to-rose-100/70 text-rose-900',
-    amber: 'border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100/70 text-amber-900',
-    violet: 'border-violet-200 bg-gradient-to-br from-violet-50 to-violet-100/70 text-violet-900',
+    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
+    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
+    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
+    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
+    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
   }
 
   const iconVariants = {
@@ -584,11 +584,11 @@ function QuickLinkCard({
   variant: StatVariant
 }) {
   const variants = {
-    emerald: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100/70 text-emerald-900',
-    blue: 'border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/70 text-blue-900',
-    rose: 'border-rose-200 bg-gradient-to-br from-rose-50 to-rose-100/70 text-rose-900',
-    amber: 'border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100/70 text-amber-900',
-    violet: 'border-violet-200 bg-gradient-to-br from-violet-50 to-violet-100/70 text-violet-900',
+    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
+    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
+    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
+    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
+    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
   }
 
   return (
@@ -610,11 +610,11 @@ function QuickLinkCard({
 
 function SetupStepCard({ step }: { step: SetupStep }) {
   const variants = {
-    emerald: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100/70 text-emerald-900',
-    blue: 'border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/70 text-blue-900',
-    rose: 'border-rose-200 bg-gradient-to-br from-rose-50 to-rose-100/70 text-rose-900',
-    amber: 'border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100/70 text-amber-900',
-    violet: 'border-violet-200 bg-gradient-to-br from-violet-50 to-violet-100/70 text-violet-900',
+    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
+    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
+    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
+    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
+    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
   }
 
   return (
@@ -706,21 +706,26 @@ function SetupProgressSection({
 function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-[2rem] border border-stone-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-[2rem] border border-slate-900 bg-emerald-500 shadow-lg">
         <div className="relative p-6 md:p-8">
-          <div className="absolute right-0 top-0 h-44 w-44 rounded-full bg-emerald-100/70 blur-3xl" />
-          <div className="absolute bottom-0 right-24 h-36 w-36 rounded-full bg-amber-100/70 blur-3xl" />
+          {/* Chloé accueille, tirelire sous le bras */}
+          <img
+            src="/chloe-buste.svg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-2 right-4 hidden h-52 w-auto select-none md:block lg:right-12 lg:h-60"
+          />
 
-          <div className="relative max-w-3xl">
-            <p className="text-sm font-semibold text-emerald-600">
+          <div className="relative max-w-3xl md:pr-48">
+            <p className="inline-flex -rotate-2 rounded-full bg-amber-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-900 shadow-sm">
               Bienvenue dans Carnet de budget
             </p>
 
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-5xl">
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 md:text-5xl">
               Construisez votre cockpit financier
             </h1>
 
-            <p className="mt-4 text-sm leading-6 text-slate-600 md:text-base">
+            <p className="mt-4 text-sm font-semibold leading-6 text-slate-900 md:text-base">
               Commencez par créer votre premier compte. Ensuite, votre accueil
               deviendra une vraie page de pilotage avec vos priorités, vos
               alertes, vos prochaines charges et vos dernières transactions.
@@ -729,7 +734,7 @@ function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/comptes"
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"
+                className="flex w-fit items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-display text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5"
               >
                 <Plus className="h-4 w-4" />
                 Créer mon premier compte
@@ -737,7 +742,7 @@ function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
 
               <Link
                 to="/budgets"
-                className="flex w-fit items-center gap-2 rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+                className="flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 font-display text-sm font-semibold text-slate-900 shadow-md transition hover:-translate-y-0.5"
               >
                 Voir les budgets
               </Link>
@@ -1059,7 +1064,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-emerald-100 bg-gradient-to-br from-emerald-50 via-[#fffdf9] to-amber-50 shadow-md">
+      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-slate-900 bg-emerald-500 shadow-lg">
         <div className="relative p-6 md:p-8">
           <div className="absolute -right-6 -top-8 h-52 w-52 rounded-full bg-emerald-300/40 blur-3xl" />
           <div className="absolute bottom-0 right-24 h-36 w-36 rounded-full bg-amber-300/45 blur-3xl" />
@@ -1067,15 +1072,15 @@ export default function DashboardPage() {
 
           <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-center">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="inline-flex -rotate-2 rounded-full bg-amber-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-900 shadow-sm">
                 {getMonthLabel(monthKey)}
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.6rem] md:leading-[1.1]">
+              <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 md:text-[2.6rem] md:leading-[1.1]">
                 Voilà où en est votre argent
               </h1>
 
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+              <p className="mt-3 max-w-2xl text-sm font-semibold leading-6 text-slate-900">
                 Une vue calme et complète pour{' '}
                 <span className="font-bold text-slate-950">{monthLabel}</span> :
                 ce qui rentre, ce qui sort, ce qu’il reste et ce qui mérite votre
@@ -1085,7 +1090,7 @@ export default function DashboardPage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                  className="flex w-fit items-center gap-2 rounded-full bg-emerald-950 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-900"
+                  className="flex w-fit items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-display text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5"
                 >
                   <Plus className="h-4 w-4" />
                   {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
@@ -1093,7 +1098,7 @@ export default function DashboardPage() {
 
                 <Link
                   to="/calendrier"
-                  className="flex w-fit items-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:-translate-y-0.5 hover:border-stone-300"
+                  className="flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 font-display text-sm font-semibold text-slate-900 shadow-md transition hover:-translate-y-0.5"
                 >
                   <CalendarDays className="h-4 w-4" />
                   Voir le calendrier
@@ -1101,10 +1106,19 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            <div className="relative pt-24 sm:pt-28">
+              {/* Chloé, tirelire sous le bras, veille sur le mois */}
+              <img
+                src="/chloe-buste.svg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute right-6 top-0 h-[8.5rem] w-auto select-none sm:right-10 sm:h-[10rem]"
+              />
+              <div className="relative z-10">
             {financialHealth ? (
               <HealthScoreCard health={financialHealth} />
             ) : (
-              <div className="flex items-center gap-4 rounded-[1.5rem] border border-stone-200/70 bg-white/70 p-5 backdrop-blur">
+              <div className="flex items-center gap-4 rounded-[1.5rem] bg-white p-5 shadow-md">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
                   <ShieldCheck className="h-6 w-6" />
                 </div>
@@ -1117,6 +1131,8 @@ export default function DashboardPage() {
                 </p>
               </div>
             )}
+              </div>
+            </div>
           </div>
         </div>
       </section>

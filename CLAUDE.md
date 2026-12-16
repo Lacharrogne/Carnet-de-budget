@@ -54,6 +54,10 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Brouillons de formulaires** : hook `useFormDraft` (`localStorage`, 12 h),
   mini-formulaires compris.
 - **Chiffres d'argent** : toute logique de calcul doit rester testable et pure.
+- **Identité « Pop autocollant »** : couleurs, polices et ombres passent par
+  les jetons de `src/index.css`. Sur fond Pomme, texte encre ; texte vert sur
+  fond clair = `emerald-700`. Pas de dégradé ni de halo flou. Chloé :
+  `public/chloe-buste.svg` (buste) et `public/favicon.svg` / `logo.png`.
 - **Prix** : la seule source de vérité est `src/config.ts` du dépôt
   **vitrine-carnet**. Ne jamais réintroduire de config de prix ici.
 

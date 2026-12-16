@@ -214,11 +214,11 @@ function PageStatCard({
   variant: StatVariant
 }) {
   const variants = {
-    emerald: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100/70 text-emerald-900',
-    blue: 'border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/70 text-blue-900',
-    rose: 'border-rose-200 bg-gradient-to-br from-rose-50 to-rose-100/70 text-rose-900',
-    amber: 'border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100/70 text-amber-900',
-    violet: 'border-violet-200 bg-gradient-to-br from-violet-50 to-violet-100/70 text-violet-900',
+    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
+    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
+    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
+    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
+    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
   }
 
   const iconVariants = {
@@ -367,11 +367,11 @@ function ProgressRow({
 
 function InsightCard({ insight }: { insight: Insight }) {
   const variants = {
-    emerald: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100/70 text-emerald-900',
-    blue: 'border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/70 text-blue-900',
-    rose: 'border-rose-200 bg-gradient-to-br from-rose-50 to-rose-100/70 text-rose-900',
-    amber: 'border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100/70 text-amber-900',
-    violet: 'border-violet-200 bg-gradient-to-br from-violet-50 to-violet-100/70 text-violet-900',
+    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
+    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
+    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
+    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
+    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
   }
 
   return (
@@ -927,7 +927,7 @@ export default function StatsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-sky-200 bg-gradient-to-br from-sky-100 via-sky-50 to-[#fffef9] shadow-md">
+      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-sky-200 bg-sky-100 shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="absolute right-0 top-0 h-44 w-44 rounded-full bg-violet-200/40 blur-3xl" />
           <div className="absolute bottom-0 right-24 h-32 w-32 rounded-full bg-emerald-200/40 blur-3xl" />
