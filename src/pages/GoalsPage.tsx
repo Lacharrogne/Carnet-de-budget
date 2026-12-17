@@ -358,7 +358,7 @@ function SaveMoneyModal({
 
                 <p className="tabular mt-1 text-sm text-slate-500">
                   {formatCurrency(currentAmount)} / {formatCurrency(targetAmount)} ·{' '}
-                  {progress} %
+                  {progress}&nbsp;%
                 </p>
               </div>
             </div>
@@ -884,7 +884,7 @@ function GoalCard({
               : 'bg-violet-50 text-violet-700'
           }`}
         >
-          {isCompleted ? 'Terminé' : `${progress} %`}
+          {isCompleted ? 'Terminé' : `${progress}\u00a0%`}
         </span>
       </div>
 
@@ -923,7 +923,7 @@ function GoalCard({
       <div className="mt-5">
         <div className="mb-2 flex items-center justify-between">
           <p className="text-sm font-bold text-slate-700">Progression</p>
-          <p className="text-sm font-black text-slate-500">{progress} %</p>
+          <p className="text-sm font-black text-slate-500">{progress}&nbsp;%</p>
         </div>
 
         <div className="h-4 overflow-hidden rounded-full bg-stone-100">
@@ -1048,7 +1048,7 @@ function SinkingFundCard({
               : 'bg-emerald-50 text-emerald-700'
           }`}
         >
-          {isCompleted ? 'Complet' : `${progress} %`}
+          {isCompleted ? 'Complet' : `${progress}\u00a0%`}
         </span>
       </div>
 
@@ -1090,7 +1090,7 @@ function SinkingFundCard({
             Progression du fonds
           </p>
 
-          <p className="text-sm font-black text-slate-500">{progress} %</p>
+          <p className="text-sm font-black text-slate-500">{progress}&nbsp;%</p>
         </div>
 
         <div className="h-4 overflow-hidden rounded-full bg-stone-100">
@@ -1675,7 +1675,7 @@ export default function GoalsPage() {
 
         <PageStatCard
           title="Progression"
-          value={`${globalProgress} %`}
+          value={`${globalProgress}\u00a0%`}
           description="Avancement général"
           icon={<TrendingUp className="h-5 w-5" />}
           variant="blue"
@@ -1699,7 +1699,7 @@ export default function GoalsPage() {
               </p>
 
               <h2 className="mt-1 text-2xl font-black text-slate-950">
-                Épargne réalisée à {globalProgress} %
+                Épargne réalisée à {globalProgress}&nbsp;%
               </h2>
             </div>
 

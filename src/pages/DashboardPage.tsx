@@ -156,7 +156,7 @@ function getFinancialHealth({
       label: 'Mois confortable',
       message:
         ratePercent > 0
-          ? `Vous mettez de côté environ ${ratePercent} % de vos revenus. Belle marge, vous gardez le contrôle.`
+          ? `Vous mettez de côté environ ${ratePercent}\u00a0% de vos revenus. Belle marge, vous gardez le contrôle.`
           : 'Vos finances sont bien tenues ce mois-ci. Vous gardez le contrôle.',
     },
     equilibre: {
@@ -671,7 +671,7 @@ function SetupProgressSection({
           </p>
 
           <h2 className="mt-1 text-2xl font-black text-slate-950">
-            Configuration à {setupProgress} %
+            Configuration à {setupProgress}&nbsp;%
           </h2>
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -1432,7 +1432,7 @@ export default function DashboardPage() {
                       </div>
 
                       <p className="font-black text-violet-700">
-                        {progress} %
+                        {progress}&nbsp;%
                       </p>
                     </div>
 

@@ -535,7 +535,7 @@ function InvestmentCard({
             }`}
           >
             {isPositive ? '+' : ''}
-            {returnPercentage} %
+            {returnPercentage}&nbsp;%
           </p>
         </div>
       </div>
@@ -580,7 +580,7 @@ function InvestmentCard({
             }`}
           >
             {isPositive ? '+' : ''}
-            {returnPercentage} %
+            {returnPercentage}&nbsp;%
           </p>
         </div>
       </div>
@@ -980,7 +980,7 @@ export default function InvestmentsPage() {
 
         <PageStatCard
           title="Rendement"
-          value={`${totalReturn >= 0 ? '+' : ''}${totalReturn} %`}
+          value={`${totalReturn >= 0 ? '+' : ''}${totalReturn}\u00a0%`}
           description="Performance globale"
           icon={<Percent className="h-5 w-5" />}
           variant={totalReturn >= 0 ? 'amber' : 'rose'}
@@ -1039,7 +1039,7 @@ export default function InvestmentsPage() {
                 }`}
               >
                 {getInvestmentReturn(bestInvestment) >= 0 ? '+' : ''}
-                {getInvestmentReturn(bestInvestment)} %
+                {getInvestmentReturn(bestInvestment)}&nbsp;%
               </span>
             </div>
           )}

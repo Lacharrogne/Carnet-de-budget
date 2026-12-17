@@ -12,6 +12,17 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Vérification mobile : petits défauts corrigés
+
+- **Ce qui change** :
+  - **Menu mobile** : en ouvrant le menu, une bande censée adoucir le défilement recouvrait le haut du contenu (le nom du carnet). Elle se place maintenant au-dessus, sans rien masquer.
+  - **Nouvelle transaction** : le choix Dépense / Revenu / Virement tient sur une ligne au lieu de trois.
+  - **Comptes** : le nom d'un compte passe sur deux lignes au lieu d'être coupé (« Compte co… »).
+  - **Pourcentages** : une espace insécable empêche le « % » de se retrouver seul à la ligne (« Épargne réalisée à 37 / % »).
+  - **Réglages** : le choix du curseur est masqué sur les écrans tactiles, où il n'y a pas de curseur.
+- **Pourquoi** : revue complète du carnet en taille téléphone (360 et 390 px). Aucune page ne déborde en largeur ; ces défauts étaient les seuls relevés.
+- **À savoir** : pour un nouveau texte avec un pourcentage, écrire `{valeur}&nbsp;%` en JSX ou `\u00a0%` dans une chaîne.
+
 ### Les erreurs de sauvegarde remontent enfin au suivi d'erreurs
 
 - **Ce qui change** : en production, chaque `console.error` (sauvegarde ratée, synchro en échec, lecture refusée…) est désormais envoyé dans `client_errors`, avec son contexte (« Erreur lors de la sauvegarde — Failed to fetch »). Les erreurs Supabase (objets `{ message, code }`) sont lues correctement. Une même erreur vue deux fois (ErrorBoundary puis console) ne part qu'une fois.

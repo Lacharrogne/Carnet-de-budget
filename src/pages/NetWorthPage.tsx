@@ -218,7 +218,7 @@ function AccountLine({
             </p>
 
             <p className="mt-1 text-sm text-slate-500">
-              {getAccountTypeLabel(account.type)} · {percentage} %
+              {getAccountTypeLabel(account.type)} · {percentage}&nbsp;%
             </p>
           </div>
         </div>
@@ -261,7 +261,7 @@ function InvestmentLine({
             </p>
 
             <p className="mt-1 text-sm text-slate-500">
-              {getInvestmentTypeLabel(investment.type)} · {percentage} % du
+              {getInvestmentTypeLabel(investment.type)} · {percentage}&nbsp;% du
               portefeuille
             </p>
           </div>
@@ -278,7 +278,7 @@ function InvestmentLine({
             }`}
           >
             {isPositive ? '+' : ''}
-            {returnPercentage} %
+            {returnPercentage}&nbsp;%
           </p>
         </div>
       </div>
@@ -305,7 +305,7 @@ function CompositionBar({
         <p className="font-black text-slate-800">{label}</p>
 
         <p className="tabular font-black text-slate-500">
-          {formatCurrency(value)} · {percentage} %
+          {formatCurrency(value)} · {percentage}&nbsp;%
         </p>
       </div>
 
@@ -468,7 +468,7 @@ export default function NetWorthPage() {
         <PageStatCard
           title="Comptes liquides"
           value={formatCurrency(totalLiquidAssets)}
-          description={`${liquidWeight} % des actifs`}
+          description={`${liquidWeight}\u00a0% des actifs`}
           icon={<Landmark className="h-5 w-5" />}
           variant="blue"
         />
@@ -476,7 +476,7 @@ export default function NetWorthPage() {
         <PageStatCard
           title="Investissements"
           value={formatCurrency(totalInvestments)}
-          description={`${investmentWeight} % des actifs`}
+          description={`${investmentWeight}\u00a0% des actifs`}
           icon={<TrendingUp className="h-5 w-5" />}
           variant="violet"
         />
@@ -484,7 +484,7 @@ export default function NetWorthPage() {
         <PageStatCard
           title="Dettes restantes"
           value={formatCurrency(totalDebts)}
-          description={`${debtWeight} % des actifs`}
+          description={`${debtWeight}\u00a0% des actifs`}
           icon={<CreditCard className="h-5 w-5" />}
           variant="rose"
         />
@@ -611,7 +611,7 @@ export default function NetWorthPage() {
 
               <p className="mt-2 text-sm text-violet-800/80">
                 Soit {investmentReturn >= 0 ? '+' : ''}
-                {investmentReturn} % sur le montant investi.
+                {investmentReturn}&nbsp;% sur le montant investi.
               </p>
             </div>
 
@@ -630,7 +630,7 @@ export default function NetWorthPage() {
                 {bestInvestment
                   ? `${getInvestmentReturn(
                       bestInvestment,
-                    )} % de performance actuelle.`
+                    )}\u00a0% de performance actuelle.`
                   : 'Ajoutez un placement pour obtenir une analyse.'}
               </p>
             </div>

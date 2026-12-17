@@ -197,7 +197,7 @@ function getEvolutionLabel(currentValue: number, previousValue: number) {
     return 'Stable par rapport au mois précédent'
   }
 
-  return `${difference > 0 ? '+' : ''}${percentage} % par rapport au mois précédent`
+  return `${difference > 0 ? '+' : ''}${percentage}\u00a0% par rapport au mois précédent`
 }
 
 function PageStatCard({
@@ -351,7 +351,7 @@ function ProgressRow({
         <p className="font-black text-slate-800">{label}</p>
 
         <p className="text-sm font-black text-slate-500">
-          {amountLabel} · {percentage} %
+          {amountLabel} · {percentage}&nbsp;%
         </p>
       </div>
 
@@ -417,7 +417,7 @@ function CategoryExpenseRow({
             </p>
 
             <p className="mt-1 text-sm text-slate-500">
-              {percentage} % des dépenses du mois
+              {percentage}&nbsp;% des dépenses du mois
             </p>
           </div>
         </div>
@@ -475,7 +475,7 @@ function BudgetAlertRow({
                 : 'bg-emerald-50 text-emerald-700'
           }`}
         >
-          {percentage} %
+          {percentage}&nbsp;%
         </span>
       </div>
 
@@ -776,7 +776,7 @@ export default function StatsPage() {
   const insights: Insight[] = [
     {
       title: 'Épargne du mois',
-      value: totalIncome > 0 ? `${savingsRate} %` : 'À calculer',
+      value: totalIncome > 0 ? `${savingsRate}\u00a0%` : 'À calculer',
       description:
         totalIncome <= 0
           ? 'Ajoutez des revenus pour calculer votre taux d’épargne.'
@@ -798,10 +798,10 @@ export default function StatsPage() {
     {
       title: 'Charges fixes',
       value:
-        totalIncome > 0 ? `${recurringWeightOnIncome} %` : formatCurrency(0),
+        totalIncome > 0 ? `${recurringWeightOnIncome}\u00a0%` : formatCurrency(0),
       description:
         totalIncome > 0
-          ? `Vos abonnements représentent ${recurringWeightOnIncome} % de vos revenus du mois.`
+          ? `Vos abonnements représentent ${recurringWeightOnIncome}\u00a0% de vos revenus du mois.`
           : 'Ajoutez vos revenus pour mesurer le poids réel des charges fixes.',
       icon: <Repeat2 className="h-5 w-5" />,
       variant:
@@ -826,10 +826,10 @@ export default function StatsPage() {
     },
     {
       title: 'Endettement',
-      value: totalAssets > 0 ? `${debtWeightOnAssets} %` : 'À suivre',
+      value: totalAssets > 0 ? `${debtWeightOnAssets}\u00a0%` : 'À suivre',
       description:
         totalDebts > 0
-          ? `Vos dettes représentent ${debtWeightOnAssets} % de vos actifs connus.`
+          ? `Vos dettes représentent ${debtWeightOnAssets}\u00a0% de vos actifs connus.`
           : 'Aucune dette suivie actuellement.',
       icon: <WalletCards className="h-5 w-5" />,
       variant:
@@ -1013,7 +1013,7 @@ export default function StatsPage() {
 
         <PageStatCard
           title="Taux d’épargne"
-          value={totalIncome > 0 ? `${savingsRate} %` : '—'}
+          value={totalIncome > 0 ? `${savingsRate}\u00a0%` : '—'}
           description="Part des revenus conservée"
           icon={<Percent className="h-5 w-5" />}
           variant={
@@ -1166,7 +1166,7 @@ export default function StatsPage() {
           <SectionHeader
             eyebrow="Budgets"
             title={
-              hasBudgets ? `Utilisation à ${budgetUsageRate} %` : 'Aucun budget créé'
+              hasBudgets ? `Utilisation à ${budgetUsageRate}\u00a0%` : 'Aucun budget créé'
             }
             icon={<BarChart3 className="h-5 w-5" />}
             action={
@@ -1344,7 +1344,7 @@ export default function StatsPage() {
 
               <p className="mt-2 text-sm text-rose-800/80">
                 {totalIncome > 0
-                  ? `Cela représente environ ${recurringWeightOnIncome} % des revenus enregistrés ce mois-ci.`
+                  ? `Cela représente environ ${recurringWeightOnIncome}\u00a0% des revenus enregistrés ce mois-ci.`
                   : 'Ajoutez des revenus pour calculer le poids des charges fixes.'}
               </p>
             </div>
@@ -1389,7 +1389,7 @@ export default function StatsPage() {
                 label="Dettes"
                 value={totalDebts}
                 total={Math.max(totalAssets, totalDebts)}
-                amountLabel={`${debtWeightOnAssets} % des actifs`}
+                amountLabel={`${debtWeightOnAssets}\u00a0% des actifs`}
                 colorClass="bg-rose-500"
               />
             </div>
@@ -1439,7 +1439,7 @@ export default function StatsPage() {
 
                 <p className="mt-2 text-sm text-violet-800/80">
                   Soit {investmentReturn >= 0 ? '+' : ''}
-                  {investmentReturn} % de rendement.
+                  {investmentReturn}&nbsp;% de rendement.
                 </p>
               </div>
 
@@ -1523,7 +1523,7 @@ export default function StatsPage() {
               </div>
 
               <p className="mt-3 text-sm font-black text-emerald-700">
-                {reservedProgress} % complété
+                {reservedProgress}&nbsp;% complété
               </p>
             </>
           ) : (

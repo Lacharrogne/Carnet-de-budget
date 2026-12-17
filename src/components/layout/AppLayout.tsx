@@ -502,12 +502,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
             className="absolute inset-0 bg-slate-950/40"
           />
 
-          <div className="animate-rise absolute left-0 top-0 flex h-full w-[18rem] max-w-[85%] flex-col overflow-y-auto border-r-2 border-slate-900 bg-stone-50 p-4 shadow-2xl">
+          <div className="animate-rise absolute left-0 top-0 flex h-full w-[18rem] max-w-[85%] flex-col overflow-y-auto border-r-2 border-slate-900 bg-stone-50 px-4 pb-4 shadow-2xl">
             {/* Fondu épinglé : le contenu défilé se fond dans le fond au lieu
                 d'être coupé net en haut du panneau. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none sticky top-0 z-10 -mx-4 -mt-4 h-6 shrink-0 bg-stone-50"
+              className="pointer-events-none sticky top-0 z-10 -mx-4 h-4 shrink-0 bg-stone-50"
             />
             <div className="flex items-center justify-between gap-3">
               <Link
