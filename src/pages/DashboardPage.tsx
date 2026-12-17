@@ -44,6 +44,9 @@ import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
 import ChloeBust from '../components/playful/ChloeBust'
 import DailyReminder from '../components/playful/DailyReminder'
 import { buildBudgetReminders } from '../lib/budgetReminders'
+import { buildTrialReminder } from '../lib/reminders'
+import { useEntitlement } from '../hooks/useEntitlement'
+import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 
 type StatVariant = 'emerald' | 'blue' | 'rose' | 'amber' | 'violet'
 
@@ -846,6 +849,7 @@ export default function DashboardPage() {
   } = useBudgetData()
 
   const { selectedHolder } = useHolderFilter()
+  const entitlement = useEntitlement()
 
   // Filtre « par personne » : comptes, transactions et charges récurrentes du
   // titulaire sélectionné. (Objectifs, dettes et placements restent globaux :
@@ -1066,7 +1070,15 @@ export default function DashboardPage() {
     forecast: endOfMonthForecast,
   })
 
-  const dailyReminders = buildBudgetReminders(allRecurringPayments, new Date(), formatCurrency)
+  const trialReminder = buildTrialReminder(
+    entitlement.status,
+    entitlement.daysLeft,
+    SUBSCRIPTION_HUB_URL,
+  )
+  const dailyReminders = [
+    ...(trialReminder ? [trialReminder] : []),
+    ...buildBudgetReminders(allRecurringPayments, new Date(), formatCurrency),
+  ]
 
   return (
     <div className="space-y-6">

@@ -34,6 +34,7 @@ import BrandLogo from './BrandLogo'
 import GlobalSearch from '../search/GlobalSearch'
 import InstallPrompt from '../InstallPrompt'
 import SharedBudgetBar from './SharedBudgetBar'
+import TrialBanner from '../subscription/TrialBanner'
 
 type AppLayoutProps = {
   children: ReactNode
@@ -486,6 +487,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 md:px-8">
+        <TrialBanner />
         <SharedBudgetBar />
         {children}
       </main>

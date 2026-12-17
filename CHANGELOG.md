@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Fin d'essai : le budget a enfin son bandeau
+
+- **Ce qui change** : un bandeau d'essai s'affiche en haut des pages (« Essai gratuit, il vous reste 9 jours » + « Voir l'offre »). Dans les 3 derniers jours, il passe en jaune, dit « Plus que 2 jours d'essai : abonnez-vous pour garder votre carnet » et ne se masque plus. Chloé le rappelle aussi une fois par jour dans les rappels du jour.
+- **Pourquoi** : le budget était le seul carnet sans rappel d'essai (seuls les Réglages en parlaient) : on découvrait la fin de l'essai au moment du blocage.
+- **À savoir** : rien pour les abonnés ni en mode démo. Le seuil (3 jours) et le texte du rappel sont communs aux 3 carnets (`TRIAL_ENDING_DAYS`, `buildTrialReminder` dans `src/lib/reminders.ts`). Aucun prix affiché ici : le lien mène au Hub.
+
 ### Rappels du jour avec Chloé
 
 - **Ce qui change** : une fois par jour, à l'ouverture de l'accueil, Chloé surgit en bas de l'écran avec un « petit rappel du jour » : charges fixes prélevées et revenus attendus dans les 3 prochains jours (« Loyer : 620,00 € prélevé demain »), d'après les récurrents. Chaque rappel est un lien. Un interrupteur « Rappels du jour » (activé par défaut) permet de les couper.
