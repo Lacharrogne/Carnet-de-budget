@@ -36,3 +36,44 @@ export function shouldReport(
   state.sent += 1
   return true
 }
+
+/**
+ * Transforme les arguments d'un `console.error(...)` en erreur à remonter.
+ *
+ * - le premier objet `Error` trouvé est l'erreur ; le premier texte sert de
+ *   contexte (« Erreur lors de la sauvegarde : ») ;
+ * - une erreur Supabase (objet `{ message, code }`) est traitée de même ;
+ * - sinon, les textes mis bout à bout forment le message ;
+ * - rien d'exploitable (ni texte ni Error) : `null`, on ne remonte rien.
+ */
+export function fromConsoleArgs(
+  args: unknown[],
+): { error: unknown; context?: string } | null {
+  const error = args.find((arg) => arg instanceof Error)
+  const texts = args
+    .filter((arg): arg is string => typeof arg === 'string')
+    .map((text) => text.trim())
+    .filter(Boolean)
+
+  if (error) {
+    const context = texts[0]?.replace(/\s*:\s*$/, '')
+    return context ? { error, context } : { error }
+  }
+
+  // Erreur Supabase : un simple objet { message, code }, pas une Error.
+  const detail = args.find(
+    (arg): arg is { message: string; code?: unknown } =>
+      typeof arg === 'object' &&
+      arg !== null &&
+      typeof (arg as { message?: unknown }).message === 'string',
+  )
+  if (detail) {
+    const code = typeof detail.code === 'string' && detail.code ? ` (${detail.code})` : ''
+    const context = texts[0]?.replace(/\s*:\s*$/, '')
+    const error = `${detail.message}${code}`
+    return context ? { error, context } : { error }
+  }
+
+  const message = texts.join(' ')
+  return message ? { error: message } : null
+}

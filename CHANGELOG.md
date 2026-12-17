@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-17
+
+### Les erreurs de sauvegarde remontent enfin au suivi d'erreurs
+
+- **Ce qui change** : en production, chaque `console.error` (sauvegarde ratée, synchro en échec, lecture refusée…) est désormais envoyé dans `client_errors`, avec son contexte (« Erreur lors de la sauvegarde — Failed to fetch »). Les erreurs Supabase (objets `{ message, code }`) sont lues correctement. Une même erreur vue deux fois (ErrorBoundary puis console) ne part qu'une fois.
+- **Pourquoi** : le suivi d'erreurs ne voyait que les plantages. Les échecs rattrapés dans des `catch`, ceux qu'un utilisateur subit sans rien dire, restaient invisibles.
+- **À savoir** : la console du navigateur garde son comportement. Le plafond de 10 envois par session et l'anti-doublon d'une minute s'appliquent toujours ; la logique de lecture est pure et testée (`fromConsoleArgs` dans `src/lib/errorThrottle.ts`, identique dans les 4 dépôts).
+
 ## 2026-12-16
 
 ### Nouveau curseur signature : le gant doré
