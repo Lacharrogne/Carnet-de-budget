@@ -16,6 +16,10 @@ export type FeedbackInput = {
   message: string
   /** Vide si la personne ne souhaite pas de réponse. */
   contactEmail: string
+  /** Accord pour que l'avis soit affiché sur la vitrine (migration 0023). */
+  publicConsent?: boolean
+  /** Prénom ou pseudo affiché sous l'avis publié ; facultatif. */
+  publicName?: string
 }
 
 export type FeedbackRow = {
@@ -26,11 +30,16 @@ export type FeedbackRow = {
   message: string
   path: string | null
   contact_email: string | null
+  /** Présents seulement si l'auteur accepte la publication (voir `withoutPublicFields`). */
+  public_consent?: true
+  public_name?: string | null
 }
 
 export type FeedbackValidation =
   | { ok: true; row: FeedbackRow }
   | { ok: false; error: 'empty-message' | 'message-too-long' | 'invalid-email' }
+
+export const FEEDBACK_PUBLIC_NAME_MAX = 40
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -58,6 +67,8 @@ export function buildFeedbackRow(
       ? input.rating
       : null
 
+  const publicName = (input.publicName ?? '').trim().replace(/\s+/g, ' ').slice(0, FEEDBACK_PUBLIC_NAME_MAX)
+
   return {
     ok: true,
     row: {
@@ -68,6 +79,24 @@ export function buildFeedbackRow(
       message,
       path: sanitizeFeedbackPath(context.path),
       contact_email: email || null,
+      ...(input.publicConsent ? { public_consent: true as const, public_name: publicName || null } : {}),
     },
   }
+}
+
+/**
+ * Tant que la migration 0023 n'est pas appliquée, les colonnes de
+ * publication n'existent pas : on renvoie alors l'avis sans elles plutôt que
+ * de perdre le message.
+ */
+export function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false
+  return error.code === '42703' || error.code === 'PGRST204' || /public_(consent|name)/.test(error.message ?? '')
+}
+
+export function withoutPublicFields(row: FeedbackRow): FeedbackRow {
+  const { public_consent: _consent, public_name: _name, ...rest } = row
+  void _consent
+  void _name
+  return rest
 }
