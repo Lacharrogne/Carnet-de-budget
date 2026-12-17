@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Rappels du jour avec Chloé
+
+- **Ce qui change** : une fois par jour, à l'ouverture de l'accueil, Chloé surgit en bas de l'écran avec un « petit rappel du jour » : charges fixes prélevées et revenus attendus dans les 3 prochains jours (« Loyer : 620,00 € prélevé demain »), d'après les récurrents. Chaque rappel est un lien. Un interrupteur « Rappels du jour » (activé par défaut) permet de les couper.
+- **Pourquoi** : donner une raison de revenir chaque jour et éviter les oublis.
+- **À savoir** : c'est un rappel **dans l'app**, visible quand on l'ouvre. Une vraie notification sur téléphone fermé demanderait un serveur d'envoi (clés, fonction planifiée), non mis en place. Logique pure et testée dans `src/lib/budgetReminders.ts` ; socle commun `src/lib/reminders.ts` et `src/components/playful/DailyReminder.tsx` (identiques dans les 3 carnets).
+
 ### Vérification mobile : petits défauts corrigés
 
 - **Ce qui change** :

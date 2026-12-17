@@ -14,6 +14,7 @@ import { useEntitlement } from '../hooks/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 import { CURRENCIES, useCurrency } from '../lib/currencyPreference'
 import PlayfulToggle from '../components/playful/PlayfulToggle'
+import RemindersToggle from '../components/playful/RemindersToggle'
 import CursorSelector from '../components/settings/CursorSelector'
 
 function formatDate(value: string | undefined): string {
@@ -155,6 +156,7 @@ export default function SettingsPage() {
       <CursorSelector />
 
       <PlayfulToggle />
+      <RemindersToggle />
 
       {/* Devise */}
       <section className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
