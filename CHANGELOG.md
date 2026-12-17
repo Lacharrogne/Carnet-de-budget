@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Avis : accord pour être affiché sur le site des Carnets (#54)
+
+- **Ce qui change** : la page « Avis » propose une case « J’accepte que mon avis soit affiché sur le site des Carnets (sans mon e-mail) », avec un prénom ou pseudo facultatif (40 caractères). Rien n’est publié automatiquement : l’équipe choisit ensuite, dans la console d’administration, quels avis consentants apparaissent sur la page d’accueil de la vitrine.
+- **Pourquoi** : rendre la vitrine plus convaincante avec de vrais avis d’utilisateurs, sans jamais en afficher un sans l’accord de son auteur.
+- **À savoir** : les colonnes `public_consent` et `public_name` viennent de la migration 0023 (dépôt vitrine-carnet). Tant qu’elle n’est pas appliquée, l’envoi réessaie automatiquement sans ces champs (erreur `PGRST204`/`42703`) : le message n’est jamais perdu, seul l’accord de publication l’est. `src/lib/feedbackRules.ts` reste identique dans les trois carnets.
+
 ### Accueil des nouveaux : la liste d'étapes n'apparaît plus en double (#53)
 
 - **Ce qui change** : sur un carnet vide, l'accueil ne garde que la carte d'étapes à cocher (compte, mouvement, budget, objectif) ; la seconde liste « 1. Créer un compte / 2. Ajouter une transaction / 3. Fixer un budget », qui répétait les mêmes étapes, est retirée.

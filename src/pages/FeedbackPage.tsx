@@ -6,6 +6,9 @@ import { useAuth } from '../context/useAuth'
 import {
   buildFeedbackRow,
   FEEDBACK_MESSAGE_MAX,
+  FEEDBACK_PUBLIC_NAME_MAX,
+  isMissingColumnError,
+  withoutPublicFields,
   type FeedbackKind,
 } from '../lib/feedbackRules'
 
@@ -68,6 +71,8 @@ export default function FeedbackPage() {
   const [message, setMessage] = useState(loadDraft)
   const [wantsReply, setWantsReply] = useState(false)
   const [email, setEmail] = useState(userEmail ?? '')
+  const [publicConsent, setPublicConsent] = useState(false)
+  const [publicName, setPublicName] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState('')
 
@@ -86,7 +91,7 @@ export default function FeedbackPage() {
     if (status === 'sending') return
 
     const result = buildFeedbackRow(
-      { kind, rating, message, contactEmail: wantsReply ? email : '' },
+      { kind, rating, message, contactEmail: wantsReply ? email : '', publicConsent, publicName },
       { app: APP, userId, path: fromPath },
     )
     if (!result.ok) {
@@ -96,7 +101,11 @@ export default function FeedbackPage() {
 
     setStatus('sending')
     setError('')
-    const { error: insertError } = await supabase.from('feedback').insert(result.row)
+    let { error: insertError } = await supabase.from('feedback').insert(result.row)
+    // Base pas encore migrée (0023) : on garde le message, sans la publication.
+    if (insertError && result.row.public_consent && isMissingColumnError(insertError)) {
+      ;({ error: insertError } = await supabase.from('feedback').insert(withoutPublicFields(result.row)))
+    }
 
     if (insertError) {
       console.error(insertError)
@@ -108,6 +117,8 @@ export default function FeedbackPage() {
     saveDraft('')
     setMessage('')
     setRating(null)
+    setPublicConsent(false)
+    setPublicName('')
     setStatus('sent')
   }
 
@@ -218,6 +229,30 @@ export default function FeedbackPage() {
                 autoComplete="email"
                 aria-label="Adresse e-mail pour la réponse"
                 placeholder="prenom@exemple.fr"
+                className="w-full rounded-2xl bg-white px-4 py-3.5 font-semibold text-stone-900 ring-2 ring-slate-900 outline-none transition placeholder:text-stone-400 focus:bg-white focus:shadow-md mt-3"
+              />
+            )}
+          </div>
+
+          <div>
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={publicConsent}
+                onChange={(event) => setPublicConsent(event.target.checked)}
+                className="mt-1 h-5 w-5 accent-emerald-700"
+              />
+              <span className="text-base leading-7 text-stone-600">J’accepte que mon avis soit affiché sur le site des Carnets (sans mon e-mail)</span>
+            </label>
+            {publicConsent && (
+              <input
+                type="text"
+                value={publicName}
+                onChange={(event) => setPublicName(event.target.value)}
+                maxLength={FEEDBACK_PUBLIC_NAME_MAX}
+                autoComplete="given-name"
+                aria-label="Prénom ou pseudo affiché (facultatif)"
+                placeholder="Prénom ou pseudo affiché (facultatif)"
                 className="w-full rounded-2xl bg-white px-4 py-3.5 font-semibold text-stone-900 ring-2 ring-slate-900 outline-none transition placeholder:text-stone-400 focus:bg-white focus:shadow-md mt-3"
               />
             )}
