@@ -109,7 +109,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
               key={item.label}
               className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4"
             >
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                 {item.label}
               </p>
               <p className="tabular mt-2 text-xl font-black text-slate-950">
@@ -121,7 +121,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
         </div>
       </div>
 
-      <p className="mt-4 text-xs leading-5 text-slate-400">
+      <p className="mt-4 text-xs leading-5 text-slate-500">
         Estimation basée sur votre rythme de dépenses du mois, vos charges fixes
         et vos revenus récurrents encore attendus d’ici la fin du mois.
       </p>

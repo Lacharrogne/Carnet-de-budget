@@ -124,7 +124,7 @@ export function EmojiPicker({
         {value ? (
           <span>{value}</span>
         ) : (
-          <span className="text-slate-400">{placeholder}</span>
+          <span className="text-slate-500">{placeholder}</span>
         )}
       </button>
 
@@ -146,13 +146,13 @@ export function EmojiPicker({
 
           <div className="max-h-60 overflow-y-auto pr-1">
             {categories.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-400">
+              <p className="py-6 text-center text-sm text-slate-500">
                 Aucun emoji trouvé.
               </p>
             ) : (
               categories.map((category) => (
                 <div key={category.label} className="mb-3 last:mb-0">
-                  <p className="mb-1 px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <p className="mb-1 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     {category.label}
                   </p>
 

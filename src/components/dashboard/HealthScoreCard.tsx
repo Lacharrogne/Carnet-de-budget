@@ -39,7 +39,7 @@ export function HealthScoreCard({ health }: { health: FinancialHealth }) {
           <span className="text-2xl font-black leading-none text-slate-950">
             {health.score}
           </span>
-          <span className="text-[0.6rem] font-bold uppercase tracking-wide text-slate-400">
+          <span className="text-[0.6rem] font-bold uppercase tracking-wide text-slate-500">
             / 100
           </span>
         </div>

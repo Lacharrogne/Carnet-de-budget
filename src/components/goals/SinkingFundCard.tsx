@@ -56,7 +56,7 @@ export function SinkingFundCard({
 
       <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Actuel
           </p>
 
@@ -66,7 +66,7 @@ export function SinkingFundCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Cible
           </p>
 
@@ -76,7 +76,7 @@ export function SinkingFundCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Estimation
           </p>
 

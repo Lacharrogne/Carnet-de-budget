@@ -107,7 +107,7 @@ export function TransactionCard({
               {amountLabel}
             </p>
 
-            <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
               {getTransactionTypeLabel(transaction.type)}
             </p>
           </div>

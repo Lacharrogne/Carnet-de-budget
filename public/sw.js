@@ -4,13 +4,22 @@
  * cache des assets statiques et des images, sans jamais mettre en cache les
  * réponses de données/authentification (Supabase).
  */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL_CACHE = `budget-shell-${VERSION}`
 const ASSET_CACHE = `budget-assets-${VERSION}`
 const IMAGE_CACHE = `budget-images-${VERSION}`
 
 // Coquille minimale mise en cache dès l'installation.
-const SHELL_URLS = ['/', '/index.html', '/favicon.svg', '/logo.png', '/manifest.webmanifest']
+const SHELL_URLS = [
+  '/',
+  '/index.html',
+  '/favicon.svg',
+  '/logo.png',
+  '/logo-192.webp',
+  '/fonts/nunito-latin.woff2',
+  '/fonts/fredoka-latin.woff2',
+  '/manifest.webmanifest',
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

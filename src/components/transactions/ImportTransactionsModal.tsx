@@ -193,7 +193,7 @@ export default function ImportTransactionsModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition hover:bg-stone-100 hover:text-slate-700"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:bg-stone-100 hover:text-slate-700"
             aria-label="Fermer"
           >
             <X className="h-5 w-5" />
@@ -453,7 +453,7 @@ export default function ImportTransactionsModal({
                   </div>
                 )}
                 {preview.length > 100 && (
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-slate-500">
                     (Aperçu limité à 100 lignes — toutes les {preview.length}{' '}
                     lignes valides seront importées.)
                   </p>

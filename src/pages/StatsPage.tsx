@@ -137,7 +137,7 @@ function PageStatCard({
         <div>
           <p className="text-sm font-semibold">{title}</p>
           <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -201,7 +201,7 @@ function EmptyStatsGuide({ hasAccounts }: { hasAccounts: boolean }) {
                 : 'Créez d’abord un compte pour commencer l’analyse'}
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800/80">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               {hasAccounts
                 ? 'L’analyse devient utile quand vous ajoutez des revenus, des dépenses, des budgets, des charges fixes, des objectifs ou des investissements.'
                 : 'Un compte sert de base à tout le suivi financier. Ensuite, vous pourrez ajouter vos transactions et obtenir une analyse complète.'}
@@ -282,7 +282,7 @@ function InsightCard({ insight }: { insight: Insight }) {
         <div>
           <p className="font-black">{insight.title}</p>
           <p className="mt-2 text-2xl font-black">{insight.value}</p>
-          <p className="mt-2 text-sm leading-5 opacity-75">
+          <p className="mt-2 text-sm leading-5 opacity-90">
             {insight.description}
           </p>
         </div>
@@ -1127,7 +1127,7 @@ export default function StatsPage() {
                       Aucun budget critique
                     </p>
 
-                    <p className="mt-2 text-sm text-emerald-800/80">
+                    <p className="mt-2 text-sm text-emerald-800">
                       Tous les budgets sont maîtrisés pour le moment.
                     </p>
                   </div>
@@ -1244,7 +1244,7 @@ export default function StatsPage() {
                 {formatCurrency(recurringMonthlyTotal)}
               </p>
 
-              <p className="mt-2 text-sm text-rose-800/80">
+              <p className="mt-2 text-sm text-rose-800">
                 {totalIncome > 0
                   ? `Cela représente environ ${recurringWeightOnIncome}\u00a0% des revenus enregistrés ce mois-ci.`
                   : 'Ajoutez des revenus pour calculer le poids des charges fixes.'}
@@ -1339,7 +1339,7 @@ export default function StatsPage() {
                   {formatCurrency(Math.abs(investmentGain))}
                 </p>
 
-                <p className="mt-2 text-sm text-violet-800/80">
+                <p className="mt-2 text-sm text-violet-800">
                   Soit {investmentReturn >= 0 ? '+' : ''}
                   {investmentReturn}&nbsp;% de rendement.
                 </p>
@@ -1411,7 +1411,7 @@ export default function StatsPage() {
                   {formatCurrency(totalReserved)}
                 </p>
 
-                <p className="tabular mt-2 text-sm text-emerald-800/80">
+                <p className="tabular mt-2 text-sm text-emerald-800">
                   Sur un objectif total de{' '}
                   {formatCurrency(totalReservedTarget)}.
                 </p>

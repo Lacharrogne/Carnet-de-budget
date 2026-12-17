@@ -70,7 +70,7 @@ export default function GlobalSearch({ onClose }: Props) {
       >
         {/* Champ de recherche */}
         <div className="flex items-center gap-3 border-b border-stone-200 px-4 py-3">
-          <Search className="h-5 w-5 shrink-0 text-slate-400" />
+          <Search className="h-5 w-5 shrink-0 text-slate-500" />
           <input
             autoFocus
             value={query}
@@ -81,7 +81,7 @@ export default function GlobalSearch({ onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-stone-100 hover:text-slate-700"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-stone-100 hover:text-slate-700"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />
@@ -90,20 +90,20 @@ export default function GlobalSearch({ onClose }: Props) {
 
         <div className="flex-1 overflow-y-auto p-2">
           {!hasQuery && (
-            <p className="px-3 py-8 text-center text-sm text-slate-400">
+            <p className="px-3 py-8 text-center text-sm text-slate-500">
               Tapez pour retrouver une transaction ou un compte.
             </p>
           )}
 
           {hasQuery && !hasResults && (
-            <p className="px-3 py-8 text-center text-sm text-slate-400">
+            <p className="px-3 py-8 text-center text-sm text-slate-500">
               Aucun résultat pour «&nbsp;{query}&nbsp;».
             </p>
           )}
 
           {accountResults.length > 0 && (
             <div className="mb-1">
-              <p className="px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+              <p className="px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
                 Comptes
               </p>
               {accountResults.map((account) => (
@@ -124,7 +124,7 @@ export default function GlobalSearch({ onClose }: Props) {
                     <span className="block truncate text-sm font-bold text-slate-900">
                       {account.name}
                     </span>
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-xs text-slate-500">
                       {formatCurrency(account.balance)}
                     </span>
                   </span>
@@ -135,7 +135,7 @@ export default function GlobalSearch({ onClose }: Props) {
 
           {transactionResults.length > 0 && (
             <div>
-              <p className="px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+              <p className="px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
                 Transactions
               </p>
               {transactionResults.map((transaction) => {
@@ -154,7 +154,7 @@ export default function GlobalSearch({ onClose }: Props) {
                       <span className="block truncate text-sm font-bold text-slate-900">
                         {transaction.title}
                       </span>
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-xs text-slate-500">
                         {transaction.date} · {accountName(transaction.accountId)}
                       </span>
                     </span>

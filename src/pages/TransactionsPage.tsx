@@ -107,7 +107,7 @@ function PageStatCard({
           <p className="tabular mt-3 text-3xl font-black tracking-tight">
             {value}
           </p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -136,7 +136,7 @@ function NoAccountWarning() {
               Créez d’abord un compte pour ajouter des transactions
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800/80">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               Une transaction doit être liée à un compte pour que le solde soit
               automatiquement corrigé. Une fois votre premier compte créé, vous
               pourrez ajouter revenus, dépenses et virements.
@@ -739,7 +739,7 @@ export default function TransactionsPage() {
 
         <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <label className="relative block">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
 
             <input
               value={searchTerm}
@@ -750,9 +750,10 @@ export default function TransactionsPage() {
           </label>
 
           <label className="relative block">
-            <Filter className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Filter className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
 
             <select
+              aria-label="Filtrer par type"
               value={typeFilter}
               onChange={(event) =>
                 setTypeFilter(event.target.value as 'all' | TransactionType)
@@ -767,9 +768,10 @@ export default function TransactionsPage() {
           </label>
 
           <label className="relative block">
-            <ReceiptText className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <ReceiptText className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
 
             <select
+              aria-label="Filtrer par catégorie"
               value={categoryFilter}
               onChange={(event) =>
                 setCategoryFilter(event.target.value as 'all' | BudgetCategoryId)
@@ -787,9 +789,10 @@ export default function TransactionsPage() {
           </label>
 
           <label className="relative block">
-            <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
 
             <select
+              aria-label="Trier les transactions"
               value={sortOption}
               onChange={(event) =>
                 setSortOption(event.target.value as SortOption)

@@ -72,7 +72,7 @@ function PageStatCard({
           <p className="tabular mt-3 text-3xl font-black tracking-tight">
             {value}
           </p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -101,7 +101,7 @@ function NoAccountWarning() {
               Créez d’abord un compte pour ajouter une charge fixe
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800/80">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               Une charge fixe doit être liée à un compte pour savoir d’où sort
               l’argent chaque mois. Une fois votre premier compte créé, vous
               pourrez ajouter Netflix, loyer, assurance, forfaits et autres
@@ -494,7 +494,7 @@ export default function RecurringPaymentsPage() {
                 {nextPayment.title}
               </p>
 
-              <p className="mt-2 text-sm text-amber-800/80">
+              <p className="mt-2 text-sm text-amber-800">
                 Montant prévu :{' '}
                 <span className="tabular">
                   {formatCurrency(nextPayment.amount)}

@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Plus rapide et plus lisible : audit vitesse et accessibilité (#52)
+
+- **Ce qui change** : les polices Fredoka et Nunito sont hébergées par l'app (`public/fonts`, licence OFL jointe) au lieu d'être chargées chez Google ; le logo affiché est une petite version WebP (`logo-192.webp`, 10 Ko au lieu de 52 Ko) ; un `robots.txt` est ajouté ; le service worker garde polices et logo pour le hors-ligne (version de cache incrémentée). Contrastes : textes gris passés de `slate-400` à `slate-500` (66 endroits), légendes des cartes de chiffres à 90 % d'opacité au lieu de 75 %, vert profond (`emerald-700`) légèrement assombri. Libellés ajoutés aux filtres des transactions et au montant d'un budget ; la page Avis n'a plus deux zones principales imbriquées.
+- **Pourquoi** : audit Lighthouse et axe des pages. La feuille de polices Google bloquait l'affichage (jusqu'à 0,9 s) et envoyait l'adresse IP des visiteurs à Google, un point sensible au regard du RGPD. Le contrôle d'accessibilité relevait des textes sous le contraste minimal (4,5:1) et des champs sans nom lisible par un lecteur d'écran.
+- **À savoir** : ne pas remettre de lien vers fonts.googleapis.com. Une nouvelle graisse se déclare dans le bloc `@font-face` en fin de `src/index.css` (les fichiers couvrent déjà 400 à 900). Pour un texte gris secondaire, utiliser `slate-500`/`stone-500` minimum : `-400` est réservé aux icônes et bordures.
+
 ### Code allégé : les grosses pages découpées en morceaux (#51)
 
 - **Ce qui change** : les formulaires, cartes et petites fonctions des pages Objectifs, Transactions, Accueil, Dettes, Récurrents, Comptes et Statistiques vivent désormais dans `src/components/<domaine>/` (un fichier par formulaire ou carte, plus un `<domaine>Helpers.ts`). Les calculs de soldes, dettes, objectifs et enveloppes déclenchés par une transaction sortent de `BudgetContext.tsx` vers `src/lib/transactionEffects.ts`, désormais couvert par des tests.

@@ -271,7 +271,7 @@ function PageStatCard({
         <div>
           <p className="text-sm font-semibold">{title}</p>
           <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -306,7 +306,7 @@ function EmptyCalendarGuide({ hasAccounts }: { hasAccounts: boolean }) {
                 : 'Créez d’abord un compte pour commencer votre suivi'}
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800/80">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               {hasAccounts
                 ? 'Le calendrier affichera vos transactions datées et vos charges fixes actives. Ajoutez une transaction ou un abonnement pour visualiser votre mois.'
                 : 'Une transaction ou une charge fixe doit être reliée à un compte. Commencez par créer votre premier compte, puis ajoutez vos mouvements.'}
@@ -405,7 +405,7 @@ function CalendarItemCard({
           </p>
 
           {!compact && (
-            <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-400">
+            <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">
               {item.label}
             </p>
           )}
@@ -736,7 +736,7 @@ export default function CalendarPage() {
             {weekDays.map((day) => (
               <div
                 key={day}
-                className="text-center text-xs font-black text-slate-400 md:text-sm"
+                className="text-center text-xs font-black text-slate-500 md:text-sm"
               >
                 {day}
               </div>
