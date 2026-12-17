@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Code allégé : les grosses pages découpées en morceaux (#51)
+
+- **Ce qui change** : les formulaires, cartes et petites fonctions des pages Objectifs, Transactions, Accueil, Dettes, Récurrents, Comptes et Statistiques vivent désormais dans `src/components/<domaine>/` (un fichier par formulaire ou carte, plus un `<domaine>Helpers.ts`). Les calculs de soldes, dettes, objectifs et enveloppes déclenchés par une transaction sortent de `BudgetContext.tsx` vers `src/lib/transactionEffects.ts`, désormais couvert par des tests.
+- **Pourquoi** : des fichiers de 1 500 à 2 000 lignes rendaient chaque retouche risquée. Rien ne change à l'écran : le code a seulement été déplacé, pas réécrit.
+- **À savoir** : `GoalsPage` passe de 1 940 à 910 lignes, `DebtsPage` et `AccountsPage` sont divisées par deux. `StatsPage` (1 455) et `BudgetContext` (1 760) restent gros car leur cœur est un seul composant : les découper demanderait une vraie réécriture. `PageStatCard` existe encore en plusieurs variantes légèrement différentes selon les pages, laissées telles quelles pour ne rien changer visuellement.
+
 ### Fin d'essai : le budget a enfin son bandeau
 
 - **Ce qui change** : un bandeau d'essai s'affiche en haut des pages (« Essai gratuit, il vous reste 9 jours » + « Voir l'offre »). Dans les 3 derniers jours, il passe en jaune, dit « Plus que 2 jours d'essai : abonnez-vous pour garder votre carnet » et ne se masque plus. Chloé le rappelle aussi une fois par jour dans les rappels du jour.
