@@ -1,53 +1,7 @@
-import { type ReactNode } from 'react'
 import { Link } from 'react-router'
-import {
-  CheckCircle2,
-  Circle,
-  Landmark,
-  PiggyBank,
-  Plus,
-  ReceiptText,
-} from 'lucide-react'
+import { CheckCircle2, Circle, Plus } from 'lucide-react'
 import ChloeBust from '../playful/ChloeBust'
-import { type StatVariant, type SetupStep } from './dashboardHelpers'
-
-export function QuickLinkCard({
-  title,
-  description,
-  href,
-  icon,
-  variant,
-}: {
-  title: string
-  description: string
-  href: string
-  icon: ReactNode
-  variant: StatVariant
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
-  }
-
-  return (
-    <Link
-      to={href}
-      className={`rounded-[1.5rem] border p-4 transition hover:-translate-y-0.5 hover:shadow-sm ${variants[variant]}`}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-black">{title}</p>
-          <p className="mt-1 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className="rounded-2xl bg-white/70 p-3">{icon}</div>
-      </div>
-    </Link>
-  )
-}
+import { type SetupStep } from './dashboardHelpers'
 
 export function SetupStepCard({ step }: { step: SetupStep }) {
   const variants = {
@@ -191,32 +145,6 @@ export function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
       </section>
 
       <SetupProgressSection steps={steps} setupProgress={0} />
-
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <QuickLinkCard
-          title="1. Créer un compte"
-          description="Compte courant, épargne, espèces ou investissement."
-          href="/comptes"
-          icon={<Landmark className="h-5 w-5" />}
-          variant="emerald"
-        />
-
-        <QuickLinkCard
-          title="2. Ajouter une transaction"
-          description="Après la création d’un compte."
-          href="/transactions"
-          icon={<ReceiptText className="h-5 w-5" />}
-          variant="blue"
-        />
-
-        <QuickLinkCard
-          title="3. Fixer un budget"
-          description="Créer une limite par catégorie."
-          href="/budgets"
-          icon={<PiggyBank className="h-5 w-5" />}
-          variant="amber"
-        />
-      </section>
     </div>
   )
 }

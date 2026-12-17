@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-17
 
+### Accueil des nouveaux : la liste d'étapes n'apparaît plus en double (#53)
+
+- **Ce qui change** : sur un carnet vide, l'accueil ne garde que la carte d'étapes à cocher (compte, mouvement, budget, objectif) ; la seconde liste « 1. Créer un compte / 2. Ajouter une transaction / 3. Fixer un budget », qui répétait les mêmes étapes, est retirée.
+- **Pourquoi** : premiers pas plus clairs, page plus courte sur mobile.
+- **À savoir** : le mode démo reste réservé aux visiteurs non connectés (une personne connectée voit toujours ses vraies données).
+
 ### Plus rapide et plus lisible : audit vitesse et accessibilité (#52)
 
 - **Ce qui change** : les polices Fredoka et Nunito sont hébergées par l'app (`public/fonts`, licence OFL jointe) au lieu d'être chargées chez Google ; le logo affiché est une petite version WebP (`logo-192.webp`, 10 Ko au lieu de 52 Ko) ; un `robots.txt` est ajouté ; le service worker garde polices et logo pour le hors-ligne (version de cache incrémentée). Contrastes : textes gris passés de `slate-400` à `slate-500` (66 endroits), légendes des cartes de chiffres à 90 % d'opacité au lieu de 75 %, vert profond (`emerald-700`) légèrement assombri. Libellés ajoutés aux filtres des transactions et au montant d'un budget ; la page Avis n'a plus deux zones principales imbriquées.
