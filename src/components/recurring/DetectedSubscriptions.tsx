@@ -70,7 +70,7 @@ export function DetectedSubscriptions({
 
               <p className="tabular shrink-0 text-right font-black text-slate-950">
                 {formatCurrency(candidate.amount)}
-                <span className="block text-xs font-semibold text-slate-400">
+                <span className="block text-xs font-semibold text-slate-500">
                   ~{formatCurrency(candidate.yearlyEstimate)} / an
                 </span>
               </p>

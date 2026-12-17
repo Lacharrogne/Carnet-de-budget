@@ -314,7 +314,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                         : 'invisible -translate-y-1 opacity-0',
                     ].join(' ')}
                   >
-                    <p className="px-2 pb-2 pt-1 text-[0.65rem] font-black uppercase tracking-[0.14em] text-slate-400">
+                    <p className="px-2 pb-2 pt-1 text-[0.65rem] font-black uppercase tracking-[0.14em] text-slate-500">
                       {menu.subtitle}
                     </p>
 
@@ -406,7 +406,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                   <UserCircle className="h-5 w-5" />
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-slate-400 transition ${openMenu === 'account' ? 'rotate-180' : ''}`}
+                  className={`h-4 w-4 text-slate-500 transition ${openMenu === 'account' ? 'rotate-180' : ''}`}
                 />
               </button>
 
@@ -425,7 +425,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                     <UserCircle className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+                    <p className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
                       Connecté
                     </p>
                     <p className="truncate text-xs font-black text-slate-950">
@@ -548,7 +548,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                   className={groupIndex > 0 ? 'mt-4' : ''}
                 >
                   {group.label && (
-                    <p className="mb-1.5 px-3 text-[0.65rem] font-black uppercase tracking-[0.14em] text-slate-400">
+                    <p className="mb-1.5 px-3 text-[0.65rem] font-black uppercase tracking-[0.14em] text-slate-500">
                       {group.label}
                     </p>
                   )}

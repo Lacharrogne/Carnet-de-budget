@@ -81,7 +81,7 @@ export function DebtCard({
 
       <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-4">
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Total
           </p>
 
@@ -91,7 +91,7 @@ export function DebtCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Payé
           </p>
 
@@ -101,7 +101,7 @@ export function DebtCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Restant
           </p>
 
@@ -111,7 +111,7 @@ export function DebtCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Fin estimée
           </p>
 

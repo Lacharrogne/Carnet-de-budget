@@ -127,7 +127,7 @@ export default function AuthPage() {
                 <div className="rounded-[1.5rem] bg-emerald-50 p-4 text-emerald-900">
                   <ShieldCheck className="h-5 w-5" />
                   <p className="mt-3 text-sm font-black">Données sécurisées</p>
-                  <p className="mt-1 text-xs leading-5 opacity-75">
+                  <p className="mt-1 text-xs leading-5 opacity-90">
                     Vous seul avez accès à vos données.
                   </p>
                 </div>
@@ -135,7 +135,7 @@ export default function AuthPage() {
                 <div className="rounded-[1.5rem] bg-amber-50 p-4 text-amber-900">
                   <Sparkles className="h-5 w-5" />
                   <p className="mt-3 text-sm font-black">Interface moderne</p>
-                  <p className="mt-1 text-xs leading-5 opacity-75">
+                  <p className="mt-1 text-xs leading-5 opacity-90">
                     Plus clair et plus beau qu’un fichier Excel.
                   </p>
                 </div>
@@ -143,7 +143,7 @@ export default function AuthPage() {
                 <div className="rounded-[1.5rem] bg-blue-50 p-4 text-blue-900">
                   <PiggyBank className="h-5 w-5" />
                   <p className="mt-3 text-sm font-black">Suivi complet</p>
-                  <p className="mt-1 text-xs leading-5 opacity-75">
+                  <p className="mt-1 text-xs leading-5 opacity-90">
                     Comptes, budgets, objectifs et placements.
                   </p>
                 </div>
@@ -202,7 +202,7 @@ export default function AuthPage() {
               <span className="text-sm font-bold text-slate-700">Email</span>
 
               <div className="mt-2 flex h-12 items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 transition focus-within:border-emerald-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-100">
-                <Mail className="h-5 w-5 text-slate-400" />
+                <Mail className="h-5 w-5 text-slate-500" />
 
                 <input
                   id="auth-email"
@@ -221,7 +221,7 @@ export default function AuthPage() {
               </span>
 
               <div className="mt-2 flex h-12 items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 transition focus-within:border-emerald-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-100">
-                <Lock className="h-5 w-5 text-slate-400" />
+                <Lock className="h-5 w-5 text-slate-500" />
 
                 <input
                   id="auth-password"

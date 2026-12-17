@@ -40,7 +40,7 @@ export function QuickLinkCard({
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-black">{title}</p>
-          <p className="mt-1 text-sm opacity-75">{description}</p>
+          <p className="mt-1 text-sm opacity-90">{description}</p>
         </div>
 
         <div className="rounded-2xl bg-white/70 p-3">{icon}</div>
@@ -77,7 +77,7 @@ export function SetupStepCard({ step }: { step: SetupStep }) {
             <p className="font-black">{step.title}</p>
           </div>
 
-          <p className="mt-2 text-sm leading-5 opacity-75">
+          <p className="mt-2 text-sm leading-5 opacity-90">
             {step.description}
           </p>
 

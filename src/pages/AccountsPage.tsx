@@ -70,7 +70,7 @@ function PageStatCard({
           <p className="tabular mt-3 text-3xl font-black tracking-tight">
             {value}
           </p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>

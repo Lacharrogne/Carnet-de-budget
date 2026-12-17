@@ -113,7 +113,7 @@ export default function FeedbackPage() {
 
   if (status === 'sent') {
     return (
-      <main className="mx-auto w-full max-w-3xl">
+      <div className="mx-auto w-full max-w-3xl">
         <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-stone-200 sm:p-10 text-center">
           <p className="text-5xl" aria-hidden="true">💌</p>
           <h1 className="text-3xl font-black leading-tight text-stone-950 sm:text-4xl mt-4">Merci !</h1>
@@ -127,12 +127,12 @@ export default function FeedbackPage() {
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl">
+    <div className="mx-auto w-full max-w-3xl">
       <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-stone-200 sm:p-10">
         <p className="text-sm font-black uppercase tracking-wide text-emerald-700">Votre avis</p>
         <h1 className="text-3xl font-black leading-tight text-stone-950 sm:text-4xl mt-3">Aidez-nous à améliorer le Carnet de budget</h1>
@@ -234,6 +234,6 @@ export default function FeedbackPage() {
           </button>
         </form>
       </div>
-    </main>
+    </div>
   )
 }

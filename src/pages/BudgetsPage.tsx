@@ -120,7 +120,7 @@ function PageStatCard({
           <p className="tabular mt-3 text-3xl font-black tracking-tight">
             {value}
           </p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -153,7 +153,7 @@ function EmptyBudgetsGuide({
               Créez vos premières limites mensuelles
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800/80">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               Un budget vous dit en un coup d’œil si une catégorie est maîtrisée,
               proche de la limite ou dépassée. Il se base uniquement sur vos
               dépenses du mois : les revenus et les virements internes ne
@@ -300,7 +300,7 @@ function BudgetCategoryCard({
 
       <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Dépensé
           </p>
 
@@ -310,12 +310,13 @@ function BudgetCategoryCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Budget
           </p>
 
           <div className="mt-2 flex items-center gap-2">
             <input
+              aria-label="Montant du budget en euros"
               value={limitInput}
               onChange={(event) => setLimitInput(event.target.value)}
               onBlur={handleLimitBlur}
@@ -328,7 +329,7 @@ function BudgetCategoryCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Restant
           </p>
 
@@ -510,7 +511,7 @@ function BudgetFormModal({
                 Tous les budgets sont déjà créés
               </p>
 
-              <p className="mt-2 text-sm leading-6 text-emerald-800/80">
+              <p className="mt-2 text-sm leading-6 text-emerald-800">
                 Toutes les catégories disponibles possèdent déjà une limite pour
                 ce mois-ci. Vous pouvez modifier directement les montants depuis
                 les cartes de budgets.

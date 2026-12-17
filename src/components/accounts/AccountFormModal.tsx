@@ -146,7 +146,7 @@ export function AccountFormModal({
 
           <label className="block">
             <span className="text-sm font-bold text-slate-700">
-              Titulaire <span className="font-medium text-slate-400">(facultatif)</span>
+              Titulaire <span className="font-medium text-slate-500">(facultatif)</span>
             </span>
 
             <input

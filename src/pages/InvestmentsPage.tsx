@@ -219,7 +219,7 @@ function PageStatCard({
         <div>
           <p className="text-sm font-semibold">{title}</p>
           <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -542,7 +542,7 @@ function InvestmentCard({
 
       <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Investi
           </p>
 
@@ -552,7 +552,7 @@ function InvestmentCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Valeur actuelle
           </p>
 
@@ -565,12 +565,12 @@ function InvestmentCard({
               className="tabular w-full bg-transparent text-xl font-black text-slate-950 outline-none"
             />
 
-            <span className="font-black text-slate-400">€</span>
+            <span className="font-black text-slate-500">€</span>
           </div>
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Performance
           </p>
 
@@ -691,7 +691,7 @@ function AllocationDonut({
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+          <span className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
             Total
           </span>
           <span className="tabular text-lg font-black text-slate-950">
@@ -721,7 +721,7 @@ function AllocationDonut({
                 {formatCurrency(segment.amount)}
               </span>
 
-              <span className="tabular w-9 text-right text-xs font-bold text-slate-400">
+              <span className="tabular w-9 text-right text-xs font-bold text-slate-500">
                 {percentage}%
               </span>
             </li>
@@ -1022,7 +1022,7 @@ export default function InvestmentsPage() {
           {bestInvestment && (
             <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Top
                 </span>
 

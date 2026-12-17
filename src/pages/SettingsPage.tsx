@@ -89,7 +89,7 @@ export default function SettingsPage() {
 
         <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-2xl bg-stone-50 px-4 py-3">
-            <dt className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+            <dt className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
               Adresse e-mail
             </dt>
             <dd className="mt-1 truncate text-sm font-black text-slate-950">
@@ -98,7 +98,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="rounded-2xl bg-stone-50 px-4 py-3">
-            <dt className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+            <dt className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
               Membre depuis
             </dt>
             <dd className="mt-1 text-sm font-black text-slate-950">
@@ -197,7 +197,7 @@ export default function SettingsPage() {
                     <span className="block text-sm font-black text-slate-950">
                       {option.label}
                     </span>
-                    <span className="block text-xs font-semibold text-slate-400">
+                    <span className="block text-xs font-semibold text-slate-500">
                       {option.code}
                     </span>
                   </span>

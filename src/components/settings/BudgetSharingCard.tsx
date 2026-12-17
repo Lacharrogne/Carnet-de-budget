@@ -191,7 +191,7 @@ export default function BudgetSharingCard() {
           {/* Personnes qui partagent mon carnet */}
           {members.length > 0 ? (
             <div>
-              <h3 className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+              <h3 className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
                 Partagé avec
               </h3>
               <ul className="mt-2 space-y-2">
@@ -220,7 +220,7 @@ export default function BudgetSharingCard() {
           {/* Carnets que j'ai rejoints */}
           {joined.length > 0 ? (
             <div>
-              <h3 className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-400">
+              <h3 className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
                 Carnets rejoints
               </h3>
               <ul className="mt-2 space-y-2">

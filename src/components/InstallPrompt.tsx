@@ -131,7 +131,7 @@ export default function InstallPrompt() {
             type="button"
             onClick={dismiss}
             aria-label="Masquer"
-            className="shrink-0 rounded-full p-1 text-slate-400 transition hover:bg-stone-100 hover:text-slate-600"
+            className="shrink-0 rounded-full p-1 text-slate-500 transition hover:bg-stone-100 hover:text-slate-600"
           >
             <X className="h-4 w-4" />
           </button>

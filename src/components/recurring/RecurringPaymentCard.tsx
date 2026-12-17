@@ -81,7 +81,7 @@ export function RecurringPaymentCard({
 
       <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Montant
           </p>
 
@@ -91,7 +91,7 @@ export function RecurringPaymentCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Prochaine échéance
           </p>
 
@@ -103,7 +103,7 @@ export function RecurringPaymentCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Compte
           </p>
 

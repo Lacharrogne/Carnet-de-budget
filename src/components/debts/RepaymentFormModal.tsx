@@ -117,7 +117,7 @@ export function RepaymentFormModal({
             </div>
 
             <div className="rounded-2xl bg-stone-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                 Après paiement
               </p>
 

@@ -130,7 +130,7 @@ function PageStatCard({
           <p className="tabular mt-3 text-3xl font-black tracking-tight">
             {value}
           </p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -635,7 +635,7 @@ export default function DashboardPage() {
               {formatCurrency(recurringMonthlyTotal)}
             </p>
 
-            <p className="mt-2 text-sm text-rose-800/80">
+            <p className="mt-2 text-sm text-rose-800">
               {activeRecurringPayments.length} paiement
               {activeRecurringPayments.length > 1 ? 's' : ''} actif
               {activeRecurringPayments.length > 1 ? 's' : ''}.

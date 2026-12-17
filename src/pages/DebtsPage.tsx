@@ -75,7 +75,7 @@ function PageStatCard({
           <p className="tabular mt-3 text-3xl font-black tracking-tight">
             {value}
           </p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -104,7 +104,7 @@ function NoAccountWarning() {
               Créez d’abord un compte pour rembourser une dette
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800/80">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               Le remboursement doit venir d’un vrai compte. Une transaction sera
               créée automatiquement et le solde du compte sera corrigé.
             </p>
@@ -597,7 +597,7 @@ export default function DebtsPage() {
                 {formatCurrency(totalMonthlyPayments)}
               </p>
 
-              <p className="mt-2 text-sm text-rose-800/80">
+              <p className="mt-2 text-sm text-rose-800">
                 C’est le montant prévu chaque mois pour les dettes encore en
                 cours.
               </p>
@@ -612,7 +612,7 @@ export default function DebtsPage() {
                 Plus d’argent imaginaire
               </p>
 
-              <p className="mt-2 text-sm text-emerald-800/80">
+              <p className="mt-2 text-sm text-emerald-800">
                 Chaque remboursement retire réellement l’argent d’un compte et
                 diminue la dette.
               </p>

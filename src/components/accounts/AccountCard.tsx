@@ -86,7 +86,7 @@ export function AccountCard({
       </div>
 
       <div className="mt-6 rounded-3xl bg-stone-50 p-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
           Solde actuel
         </p>
 
@@ -100,7 +100,7 @@ export function AccountCard({
             className="tabular w-full bg-transparent text-3xl font-black text-slate-950 outline-none"
           />
 
-          <span className="text-xl font-black text-slate-400">€</span>
+          <span className="text-xl font-black text-slate-500">€</span>
         </div>
 
         <p className="mt-2 text-sm text-slate-500">
@@ -110,7 +110,7 @@ export function AccountCard({
 
       <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Mouvements
           </p>
 
@@ -120,7 +120,7 @@ export function AccountCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Charges fixes
           </p>
 
@@ -130,7 +130,7 @@ export function AccountCard({
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Dernier mouvement
           </p>
 

@@ -12,7 +12,7 @@ type BrandLogoProps = {
 
 /**
  * Logo de marque de Carnet de budget (avatar rond « Chloé »). Si l'image
- * `/logo.png` est absente ou échoue, on retombe proprement sur le badge « CB »
+ * `/logo-192.webp` est absente ou échoue, on retombe proprement sur le badge « CB »
  * en dégradé émeraude — rien ne casse tant que le logo n'est pas déposé.
  */
 export default function BrandLogo({

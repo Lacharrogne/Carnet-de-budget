@@ -114,7 +114,7 @@ function PageStatCard({
         <div>
           <p className="text-sm font-semibold">{title}</p>
           <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-75">{description}</p>
+          <p className="mt-2 text-sm opacity-90">{description}</p>
         </div>
 
         <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
@@ -172,7 +172,7 @@ function EmptyNetWorthGuide() {
               Créez votre premier compte pour commencer votre bilan
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800/80">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               La page patrimoine devient vraiment utile quand vous ajoutez vos
               comptes, vos placements et éventuellement vos dettes. Elle calcule
               ensuite automatiquement ce que vous possédez réellement.
@@ -558,7 +558,7 @@ export default function NetWorthPage() {
                   {formatCurrency(netWorth)}
                 </p>
 
-                <p className="mt-2 text-sm leading-6 text-emerald-800/80">
+                <p className="mt-2 text-sm leading-6 text-emerald-800">
                   C’est votre patrimoine net actuel avec les données
                   enregistrées.
                 </p>
@@ -609,7 +609,7 @@ export default function NetWorthPage() {
                 {formatCurrency(Math.abs(investmentGain))}
               </p>
 
-              <p className="mt-2 text-sm text-violet-800/80">
+              <p className="mt-2 text-sm text-violet-800">
                 Soit {investmentReturn >= 0 ? '+' : ''}
                 {investmentReturn}&nbsp;% sur le montant investi.
               </p>
@@ -626,7 +626,7 @@ export default function NetWorthPage() {
                   : 'Aucun'}
               </p>
 
-              <p className="mt-2 text-sm text-blue-800/80">
+              <p className="mt-2 text-sm text-blue-800">
                 {bestInvestment
                   ? `${getInvestmentReturn(
                       bestInvestment,
@@ -646,7 +646,7 @@ export default function NetWorthPage() {
                   : 'Aucune'}
               </p>
 
-              <p className="mt-2 text-sm text-amber-800/80">
+              <p className="mt-2 text-sm text-amber-800">
                 {biggestDebt
                   ? `${formatCurrency(
                       biggestDebt.remainingAmount,
@@ -772,7 +772,7 @@ export default function NetWorthPage() {
                 {formatCurrency(reservedInGoals)}
               </p>
 
-              <p className="mt-2 text-sm text-violet-800/80">
+              <p className="mt-2 text-sm text-violet-800">
                 Argent mis de côté dans les objectifs d’épargne.
               </p>
             </div>
@@ -786,7 +786,7 @@ export default function NetWorthPage() {
                 {formatCurrency(reservedInFunds)}
               </p>
 
-              <p className="mt-2 text-sm text-emerald-800/80">
+              <p className="mt-2 text-sm text-emerald-800">
                 Argent prévu pour les dépenses futures.
               </p>
             </div>
@@ -833,7 +833,7 @@ export default function NetWorthPage() {
               className="rounded-[1.5rem] bg-blue-50 p-4 text-blue-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Comptes</p>
-              <p className="mt-1 text-sm text-blue-800/80">
+              <p className="mt-1 text-sm text-blue-800">
                 Ajoutez ou ajustez vos soldes.
               </p>
             </Link>
@@ -843,7 +843,7 @@ export default function NetWorthPage() {
               className="rounded-[1.5rem] bg-rose-50 p-4 text-rose-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Dettes</p>
-              <p className="mt-1 text-sm text-rose-800/80">
+              <p className="mt-1 text-sm text-rose-800">
                 Suivez ce qu’il reste à rembourser.
               </p>
             </Link>
@@ -853,7 +853,7 @@ export default function NetWorthPage() {
               className="rounded-[1.5rem] bg-violet-50 p-4 text-violet-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Investissements</p>
-              <p className="mt-1 text-sm text-violet-800/80">
+              <p className="mt-1 text-sm text-violet-800">
                 Mesurez vos performances.
               </p>
             </Link>
@@ -863,7 +863,7 @@ export default function NetWorthPage() {
               className="rounded-[1.5rem] bg-emerald-50 p-4 text-emerald-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Objectifs</p>
-              <p className="mt-1 text-sm text-emerald-800/80">
+              <p className="mt-1 text-sm text-emerald-800">
                 Donnez un rôle à votre épargne.
               </p>
             </Link>
