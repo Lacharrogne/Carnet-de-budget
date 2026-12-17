@@ -42,6 +42,8 @@ import {
 import type { Transaction } from '../types/budget'
 import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
 import ChloeBust from '../components/playful/ChloeBust'
+import DailyReminder from '../components/playful/DailyReminder'
+import { buildBudgetReminders } from '../lib/budgetReminders'
 
 type StatVariant = 'emerald' | 'blue' | 'rose' | 'amber' | 'violet'
 
@@ -1064,8 +1066,11 @@ export default function DashboardPage() {
     forecast: endOfMonthForecast,
   })
 
+  const dailyReminders = buildBudgetReminders(allRecurringPayments, new Date(), formatCurrency)
+
   return (
     <div className="space-y-6">
+      <DailyReminder reminders={dailyReminders} />
       <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-slate-900 bg-emerald-500 shadow-lg">
         <div className="relative p-6 md:p-8">
           <div className="absolute -right-6 -top-8 h-52 w-52 rounded-full bg-emerald-300/40 blur-3xl" />
