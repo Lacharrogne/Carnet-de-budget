@@ -1,0 +1,164 @@
+import { useState } from 'react'
+import { Pencil, Trash2 } from 'lucide-react'
+import type { Account } from '../../types/budget'
+import {
+  parseAmount,
+  getAccountTypeLabel,
+  getAccountTypeIcon,
+  getAccountTypeStyle,
+} from './accountsHelpers'
+
+export function AccountCard({
+  account,
+  transactionCount,
+  recurringPaymentCount,
+  lastTransactionTitle,
+  onBalanceChange,
+  onEditRequest,
+  onDeleteRequest,
+}: {
+  account: Account
+  transactionCount: number
+  recurringPaymentCount: number
+  lastTransactionTitle?: string
+  onBalanceChange: (accountId: string, balance: number) => void
+  onEditRequest: (account: Account) => void
+  onDeleteRequest: (account: Account) => void
+}) {
+  const [balanceInput, setBalanceInput] = useState(String(account.balance))
+  const hasLinkedItems = transactionCount > 0 || recurringPaymentCount > 0
+
+  function handleBlur() {
+    const nextBalance = parseAmount(balanceInput)
+
+    if (!Number.isFinite(nextBalance)) {
+      setBalanceInput(String(account.balance))
+      return
+    }
+
+    onBalanceChange(account.id, nextBalance)
+  }
+
+  return (
+    <article className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <div
+            className={`rounded-3xl border p-4 text-3xl ${account.colorClass}`}
+          >
+            {account.emoji}
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="line-clamp-2 break-words text-xl font-black text-slate-950">
+                {account.name}
+              </h2>
+
+              {hasLinkedItems && (
+                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700">
+                  Utilisé
+                </span>
+              )}
+            </div>
+
+            <p className="mt-1 text-sm text-slate-500">
+              {getAccountTypeLabel(account.type)}
+              {account.holder.trim() && (
+                <>
+                  {' · '}
+                  <span className="font-bold text-slate-600">
+                    {account.holder.trim()}
+                  </span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div
+          className={`rounded-2xl border p-3 ${getAccountTypeStyle(
+            account.type,
+          )}`}
+        >
+          {getAccountTypeIcon(account.type)}
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-3xl bg-stone-50 p-4">
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          Solde actuel
+        </p>
+
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            value={balanceInput}
+            onChange={(event) => setBalanceInput(event.target.value)}
+            onBlur={handleBlur}
+            inputMode="decimal"
+            aria-label={`Solde du compte ${account.name}`}
+            className="tabular w-full bg-transparent text-3xl font-black text-slate-950 outline-none"
+          />
+
+          <span className="text-xl font-black text-slate-400">€</span>
+        </div>
+
+        <p className="mt-2 text-sm text-slate-500">
+          Cliquez sur le montant pour ajuster le solde.
+        </p>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="rounded-2xl bg-stone-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+            Mouvements
+          </p>
+
+          <p className="mt-1 text-xl font-black text-slate-950">
+            {transactionCount}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-stone-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+            Charges fixes
+          </p>
+
+          <p className="mt-1 text-xl font-black text-slate-950">
+            {recurringPaymentCount}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-stone-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+            Dernier mouvement
+          </p>
+
+          <p className="mt-1 truncate text-sm font-black text-slate-950">
+            {lastTransactionTitle ?? 'Aucun'}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => onEditRequest(account)}
+          className="flex items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-black text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+        >
+          <Pencil className="h-4 w-4" />
+          Modifier
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onDeleteRequest(account)}
+          className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 transition hover:bg-rose-100"
+        >
+          <Trash2 className="h-4 w-4" />
+          Supprimer
+        </button>
+      </div>
+    </article>
+  )
+}
