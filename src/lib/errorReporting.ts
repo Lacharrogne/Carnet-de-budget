@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient'
 
 import {
   createThrottleState,
+  fromConsoleArgs,
   shouldReport,
 } from './errorThrottle'
 
@@ -18,6 +19,9 @@ import {
  *  3. **Ne pas divulguer.** Seul le chemin de la page est envoyé, jamais les
  *     paramètres d'URL, qui peuvent contenir des jetons.
  *
+ * Sont remontés : les erreurs non rattrapées, les promesses rejetées, les
+ * plantages d'affichage (ErrorBoundary) et tous les `console.error`.
+ *
  * Actif en production uniquement : en développement, la console suffit.
  */
 
@@ -27,6 +31,8 @@ const MAX_MESSAGE = 2000
 const MAX_STACK = 8000
 
 const throttle = createThrottleState()
+/** Une même erreur peut arriver deux fois (ErrorBoundary puis console) : une seule remontée. */
+const alreadyReported = new WeakSet<object>()
 let currentUserId: string | null = null
 
 const enabled = typeof window !== 'undefined' && import.meta.env.PROD
@@ -62,6 +68,11 @@ export function reportError(error: unknown, context?: string): void {
           ? error
           : 'Erreur inconnue'
 
+    if (error instanceof Error) {
+      if (alreadyReported.has(error)) return
+      alreadyReported.add(error)
+    }
+
     const message = truncate(context ? `${context} — ${raw}` : raw, MAX_MESSAGE)
     if (!message || !shouldSend(message)) return
 
@@ -96,6 +107,16 @@ if (enabled) {
   window.addEventListener('unhandledrejection', (event) => {
     reportError(event.reason, 'Promesse rejetée')
   })
+
+  // Les `console.error` des blocs `catch` (sauvegarde ratée, synchro en
+  // échec…) partent aussi : ce sont précisément les incidents qu'un
+  // utilisateur subit sans rien dire. La console garde son comportement.
+  const originalConsoleError = console.error.bind(console)
+  console.error = (...args: unknown[]) => {
+    originalConsoleError(...args)
+    const found = fromConsoleArgs(args)
+    if (found) reportError(found.error, found.context)
+  }
 
   supabase.auth.onAuthStateChange((_event, session) => {
     currentUserId = session?.user?.id ?? null

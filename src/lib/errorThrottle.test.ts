@@ -4,6 +4,7 @@ import {
   DEDUPE_WINDOW_MS,
   MAX_PER_SESSION,
   createThrottleState,
+  fromConsoleArgs,
   shouldReport,
 } from './errorThrottle'
 
@@ -60,5 +61,37 @@ describe('shouldReport — plafond par session', () => {
       if (shouldReport(state, `Erreur ${i}`, T0)) envoyees += 1
     }
     expect(envoyees).toBe(MAX_PER_SESSION)
+  })
+})
+
+describe('fromConsoleArgs', () => {
+  it("prend l'Error et le texte qui la précède comme contexte", () => {
+    const error = new Error('Failed to fetch')
+    expect(fromConsoleArgs(['Erreur lors de la sauvegarde :', error])).toEqual({
+      error,
+      context: 'Erreur lors de la sauvegarde',
+    })
+  })
+
+  it("garde l'Error seule quand il n'y a pas de texte", () => {
+    const error = new Error('Boom')
+    expect(fromConsoleArgs([error])).toEqual({ error })
+  })
+
+  it('assemble les textes quand il n’y a pas d’Error', () => {
+    expect(fromConsoleArgs(['Synchro', 'impossible'])).toEqual({
+      error: 'Synchro impossible',
+    })
+  })
+
+  it('lit une erreur Supabase (objet avec message et code)', () => {
+    expect(
+      fromConsoleArgs(['Lecture impossible :', { message: 'JWT expired', code: 'PGRST301' }]),
+    ).toEqual({ error: 'JWT expired (PGRST301)', context: 'Lecture impossible' })
+  })
+
+  it('ignore un appel sans rien d’exploitable', () => {
+    expect(fromConsoleArgs([{ code: 42 }, '   '])).toBeNull()
+    expect(fromConsoleArgs([])).toBeNull()
   })
 })
