@@ -346,7 +346,7 @@ function BudgetCategoryCard({
         <div className="mb-2 flex items-center justify-between gap-3">
           <p className="font-black text-slate-800">Progression du budget</p>
 
-          <p className="tabular font-black text-slate-500">{percentage} %</p>
+          <p className="tabular font-black text-slate-500">{percentage}&nbsp;%</p>
         </div>
 
         <div className="h-4 overflow-hidden rounded-full bg-stone-100">
@@ -826,7 +826,7 @@ export default function BudgetsPage() {
 
               <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
                 {hasBudgets
-                  ? `Budget utilisé à ${totalProgress} %`
+                  ? `Budget utilisé à ${totalProgress}\u00a0%`
                   : 'Aucun budget à analyser'}
               </h2>
             </div>

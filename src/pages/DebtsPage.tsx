@@ -738,7 +738,7 @@ function DebtCard({
                     : 'bg-rose-50 text-rose-700'
                 }`}
               >
-                {isPaid ? 'Remboursée' : `${progress} % remboursé`}
+                {isPaid ? 'Remboursée' : `${progress}\u00a0% remboursé`}
               </span>
             </div>
 
@@ -752,7 +752,7 @@ function DebtCard({
                   {' '}
                   · Taux :{' '}
                   <span className="font-bold text-slate-700">
-                    {debt.interestRate} %
+                    {debt.interestRate}&nbsp;%
                   </span>
                 </>
               )}
@@ -813,7 +813,7 @@ function DebtCard({
             Progression du remboursement
           </p>
 
-          <p className="text-sm font-black text-slate-500">{progress} %</p>
+          <p className="text-sm font-black text-slate-500">{progress}&nbsp;%</p>
         </div>
 
         <div className="h-4 overflow-hidden rounded-full bg-stone-100">
@@ -1238,7 +1238,7 @@ export default function DebtsPage() {
 
         <PageStatCard
           title="Progression"
-          value={`${globalProgress} %`}
+          value={`${globalProgress}\u00a0%`}
           description={`${paidDebtsCount} dette${
             paidDebtsCount > 1 ? 's' : ''
           } terminée${paidDebtsCount > 1 ? 's' : ''}`}
@@ -1256,7 +1256,7 @@ export default function DebtsPage() {
               </p>
 
               <h2 className="mt-1 text-2xl font-black text-slate-950">
-                Remboursement global à {globalProgress} %
+                Remboursement global à {globalProgress}&nbsp;%
               </h2>
             </div>
 

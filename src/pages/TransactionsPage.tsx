@@ -547,11 +547,11 @@ function TransactionFormModal({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-3 rounded-[1.75rem] bg-stone-50 p-2 md:grid-cols-3">
+          <div className="grid grid-cols-3 gap-1.5 rounded-[1.75rem] bg-stone-50 p-1.5 sm:gap-3 sm:p-2">
             <button
               type="button"
               onClick={() => updateType('expense')}
-              className={`rounded-2xl px-4 py-3 text-sm font-black transition ${
+              className={`rounded-2xl px-2 py-3 text-sm font-black transition sm:px-4 ${
                 formValues.type === 'expense'
                   ? 'bg-rose-600 text-white shadow-sm'
                   : 'text-slate-500 hover:bg-white'
@@ -563,7 +563,7 @@ function TransactionFormModal({
             <button
               type="button"
               onClick={() => updateType('income')}
-              className={`rounded-2xl px-4 py-3 text-sm font-black transition ${
+              className={`rounded-2xl px-2 py-3 text-sm font-black transition sm:px-4 ${
                 formValues.type === 'income'
                   ? 'bg-emerald-600 text-slate-900 shadow-sm'
                   : 'text-slate-500 hover:bg-white'
@@ -576,7 +576,7 @@ function TransactionFormModal({
               type="button"
               disabled={!canTransfer}
               onClick={() => updateType('transfer')}
-              className={`rounded-2xl px-4 py-3 text-sm font-black transition ${
+              className={`rounded-2xl px-2 py-3 text-sm font-black transition sm:px-4 ${
                 formValues.type === 'transfer'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : canTransfer

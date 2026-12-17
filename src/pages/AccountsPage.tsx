@@ -503,7 +503,7 @@ function AccountCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-xl font-black text-slate-950">
+              <h2 className="line-clamp-2 break-words text-xl font-black text-slate-950">
                 {account.name}
               </h2>
 
@@ -1063,7 +1063,7 @@ export default function AccountsPage() {
                         </p>
 
                         <p className="text-sm font-black text-slate-500">
-                          {percentage} %
+                          {percentage}&nbsp;%
                         </p>
                       </div>
 

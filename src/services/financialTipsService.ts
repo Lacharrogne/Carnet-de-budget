@@ -71,7 +71,7 @@ export function getFinancialTips({
         id: 'budget-warning',
         tone: 'warning',
         title: `Budget ${warningBudget.category.name} à surveiller`,
-        message: `Vous avez utilisé ${warningBudget.percentage} % de ce budget. Il vous reste ${formatCurrency(
+        message: `Vous avez utilisé ${warningBudget.percentage}\u00a0% de ce budget. Il vous reste ${formatCurrency(
           warningBudget.remaining,
         )} pour finir le mois.`,
         actionLabel: 'Voir mes budgets',
@@ -172,7 +172,7 @@ export function getFinancialTips({
       id: 'recurring-weight',
       tone: 'info',
       title: 'Des charges fixes importantes',
-      message: `Vos charges fixes représentent environ ${share} % de vos revenus. Vérifier vos abonnements peut libérer un peu de marge.`,
+      message: `Vos charges fixes représentent environ ${share}\u00a0% de vos revenus. Vérifier vos abonnements peut libérer un peu de marge.`,
       actionLabel: 'Voir les abonnements',
       href: '/abonnements',
     })
