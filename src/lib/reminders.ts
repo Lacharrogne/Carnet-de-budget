@@ -17,6 +17,8 @@ export type Reminder = {
   text: string
   /** Lien interne à ouvrir au clic (facultatif). */
   to?: string
+  /** Lien externe (le Hub d'abonnement, par exemple), à la place de `to`. */
+  href?: string
 }
 
 export type RemindersSetting = 'on' | 'off'
@@ -105,4 +107,29 @@ export function relativeDayLabel(days: number): string {
   if (days <= 0) return 'aujourd’hui'
   if (days === 1) return 'demain'
   return `dans ${days} jours`
+}
+
+/** Sous ce nombre de jours, Chloé prévient que l'essai se termine. */
+export const TRIAL_ENDING_DAYS = 3
+
+/**
+ * Rappel « fin d'essai proche » (pur, testé) : seulement pendant l'essai et
+ * dans les derniers jours. `tutoiement` pour le Carnet de sport.
+ */
+export function buildTrialReminder(
+  status: string,
+  daysLeft: number,
+  hubUrl: string,
+  { tutoiement = false }: { tutoiement?: boolean } = {},
+): Reminder | null {
+  if (status !== 'trialing' || daysLeft < 1 || daysLeft > TRIAL_ENDING_DAYS) return null
+  const days = `${daysLeft} jour${daysLeft > 1 ? 's' : ''}`
+  return {
+    id: 'trial-ending',
+    emoji: '⏳',
+    text: tutoiement
+      ? `Plus que ${days} d’essai : abonne-toi pour garder ton carnet`
+      : `Plus que ${days} d’essai : abonnez-vous pour garder votre carnet`,
+    href: hubUrl,
+  }
 }

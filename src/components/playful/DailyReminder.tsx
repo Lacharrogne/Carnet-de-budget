@@ -64,7 +64,16 @@ export default function DailyReminder({ reminders }: { reminders: Reminder[] }) 
         <ul className="daily-reminder-list">
           {visible.map((reminder) => (
             <li key={reminder.id}>
-              {reminder.to ? (
+              {reminder.href ? (
+                <a
+                  href={reminder.href}
+                  onClick={() => setOpen(false)}
+                  className="daily-reminder-item is-link"
+                >
+                  <span aria-hidden="true">{reminder.emoji}</span>
+                  <span>{reminder.text}</span>
+                </a>
+              ) : reminder.to ? (
                 <Link
                   to={reminder.to}
                   onClick={() => setOpen(false)}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  buildTrialReminder,
   daysBetween,
   relativeDayLabel,
   shouldShowReminders,
@@ -37,5 +38,25 @@ describe('dates', () => {
     expect(relativeDayLabel(0)).toBe('aujourd’hui')
     expect(relativeDayLabel(1)).toBe('demain')
     expect(relativeDayLabel(3)).toBe('dans 3 jours')
+  })
+})
+
+describe('buildTrialReminder', () => {
+  const hub = 'https://lescarnets.app/#hub'
+
+  it("prévient dans les 3 derniers jours d'essai", () => {
+    expect(buildTrialReminder('trialing', 2, hub)).toMatchObject({
+      text: 'Plus que 2 jours d’essai : abonnez-vous pour garder votre carnet',
+      href: hub,
+    })
+    expect(buildTrialReminder('trialing', 1, hub, { tutoiement: true })?.text).toBe(
+      'Plus que 1 jour d’essai : abonne-toi pour garder ton carnet',
+    )
+  })
+
+  it('se tait avant, après, et pour les abonnés', () => {
+    expect(buildTrialReminder('trialing', 4, hub)).toBeNull()
+    expect(buildTrialReminder('expired', 0, hub)).toBeNull()
+    expect(buildTrialReminder('premium', 0, hub)).toBeNull()
   })
 })
