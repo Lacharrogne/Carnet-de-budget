@@ -14,6 +14,7 @@ import {
   suggestCategory,
 } from '../../services/categorizationService'
 import { formatCurrency } from '../../utils/formatCurrency'
+import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type {
   Account,
   BudgetCategoryId,
@@ -168,13 +169,21 @@ export default function ImportTransactionsModal({
     }
   }
 
+  // Échap ferme la fenêtre, sauf pendant un import en cours.
+  const dialogRef = useDialogA11y<HTMLDivElement>(() => {
+    if (!importing) onClose()
+  })
+
   return (
     <div
       className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] border border-stone-200 bg-white shadow-2xl sm:rounded-[2rem]">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] border border-stone-200 bg-white shadow-2xl sm:rounded-[2rem]">
         {/* En-tête */}
         <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">

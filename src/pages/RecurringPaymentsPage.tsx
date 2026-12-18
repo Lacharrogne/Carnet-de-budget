@@ -499,7 +499,7 @@ export default function RecurringPaymentsPage() {
                 <span className="tabular">
                   {formatCurrency(nextPayment.amount)}
                 </span>{' '}
-                depuis le compte {getAccountName(nextPayment.accountId)}.
+                depuis « {getAccountName(nextPayment.accountId)} ».
               </p>
             </div>
           ) : (
