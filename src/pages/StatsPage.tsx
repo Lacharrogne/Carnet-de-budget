@@ -658,14 +658,19 @@ export default function StatsPage() {
     {
       title: 'Charges fixes',
       value:
-        totalIncome > 0 ? `${recurringWeightOnIncome}\u00a0%` : formatCurrency(0),
+        totalIncome > 0
+          ? `${recurringWeightOnIncome}\u00a0%`
+          : formatCurrency(recurringMonthlyTotal),
       description:
         totalIncome > 0
           ? `Vos abonnements représentent ${recurringWeightOnIncome}\u00a0% de vos revenus du mois.`
-          : 'Ajoutez vos revenus pour mesurer le poids réel des charges fixes.',
+          : recurringMonthlyTotal > 0
+            ? 'Par mois. Ajoutez vos revenus pour mesurer leur poids réel.'
+            : 'Aucune charge fixe active pour le moment.',
       icon: <Repeat2 className="h-5 w-5" />,
-      variant:
-        recurringWeightOnIncome >= 30
+      variant: totalIncome <= 0
+        ? 'blue'
+        : recurringWeightOnIncome >= 30
           ? 'rose'
           : recurringWeightOnIncome >= 15
             ? 'amber'

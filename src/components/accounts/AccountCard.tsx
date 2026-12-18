@@ -25,14 +25,14 @@ export function AccountCard({
   onEditRequest: (account: Account) => void
   onDeleteRequest: (account: Account) => void
 }) {
-  const [balanceInput, setBalanceInput] = useState(String(account.balance))
+  const [balanceInput, setBalanceInput] = useState(formatBalanceInput(account.balance))
   const hasLinkedItems = transactionCount > 0 || recurringPaymentCount > 0
 
   function handleBlur() {
     const nextBalance = parseAmount(balanceInput)
 
     if (!Number.isFinite(nextBalance)) {
-      setBalanceInput(String(account.balance))
+      setBalanceInput(formatBalanceInput(account.balance))
       return
     }
 
@@ -161,4 +161,9 @@ export function AccountCard({
       </div>
     </article>
   )
+}
+
+/** Solde modifiable, écrit à la française : « 507,04 » (jamais « 507.04 »). */
+function formatBalanceInput(balance: number) {
+  return (Number.isInteger(balance) ? String(balance) : balance.toFixed(2)).replace('.', ',')
 }

@@ -668,7 +668,7 @@ export default function CalendarPage() {
         <PageStatCard
           title="Jours actifs"
           value={String(activeDaysCount)}
-          description="Jours avec mouvement"
+          description="Jours avec mouvement ou échéance"
           icon={<CalendarDays className="h-5 w-5" />}
           variant="emerald"
         />

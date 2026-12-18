@@ -12,6 +12,16 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-18
 
+### Audit connecté : solde, calendrier, charges fixes, mise à jour (#57)
+
+- **Ce qui change** :
+  - Comptes : le solde modifiable s'écrit à la française (« 507,04 » et non « 507.04 »).
+  - Calendrier : « Jours actifs » est décrit comme « Jours avec mouvement ou échéance » (les charges fixes prévues comptent).
+  - Analyse : sans revenus saisis, la carte « Charges fixes » montre leur vrai total mensuel au lieu de « 0,00 € » (couleur neutre).
+  - Après une mise en ligne, un onglet resté ouvert se recharge tout seul une fois au lieu de planter en changeant de page.
+- **Pourquoi** : audit des pages avec un compte réel (données qu'on ne voit pas en démo), et erreur « Failed to fetch dynamically imported module » vue dans le journal d'erreurs.
+- **À savoir** : `src/lib/chunkReload.ts` écoute `vite:preloadError` (rechargement au plus une fois toutes les 10 s).
+
 ### Audit : corrections de petits défauts (#56)
 
 - **Ce qui change** :
