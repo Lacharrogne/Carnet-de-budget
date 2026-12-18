@@ -194,6 +194,16 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const { start: startTour } = useTour()
   const location = useLocation()
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+
+  // Échap referme le tiroir de navigation.
+  useEffect(() => {
+    if (!isMobileNavOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileNavOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isMobileNavOpen])
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
 

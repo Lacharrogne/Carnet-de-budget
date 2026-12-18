@@ -12,6 +12,16 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-18
 
+### Audit : corrections de petits défauts (#56)
+
+- **Ce qui change** :
+  - La visite guidée ne démarre plus toute seule quand on arrive par un lien précis (par exemple « Ajouter au budget » depuis les recettes) : elle ne se lance qu'à l'arrivée sur l'accueil.
+  - La date proposée pour une nouvelle transaction est la date locale : juste après minuit, ce n'est plus celle de la veille.
+  - La touche Échap ferme la fenêtre d'import de relevé (sauf pendant un import en cours), le menu de navigation mobile et le menu d'ajout rapide.
+  - Charges fixes : « depuis le compte Compte courant » devient « depuis « Compte courant » ».
+- **Pourquoi** : audit complet des carnets (navigation de toutes les pages sur téléphone et ordinateur, clic sur chaque bouton, lecture des textes).
+- **À savoir** : nouvelle fonction `localDateKey` (`src/lib/dateKey.ts`) ; ne jamais utiliser `toISOString().slice(0, 10)` pour la date du jour.
+
 ### Statistiques : des graphiques clairs et dans le thème (#55)
 
 - **Ce qui change** : la page Statistiques gagne trois visuels — « Vos dépenses, jour après jour » (dépenses cumulées du mois face au mois précédent et au budget prévu, avec bulle au survol), « Vos journées du mois » (calendrier coloré selon la dépense de chaque jour, jours sans dépense et plus grosse journée) et une barre de répartition des catégories en tête de « Où part votre argent ? ». Le graphique des 6 derniers mois est refait : colonnes fines Revenus (Pomme) / Dépenses (Tomate), solde ▲/▼ sous chaque mois, bulle au survol.

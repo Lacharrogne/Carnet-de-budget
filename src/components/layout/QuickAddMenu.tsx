@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
   BarChart3,
@@ -149,6 +149,16 @@ function getRecommendedAction(pathname: string) {
 
 export default function QuickAddMenu({ variant = 'header' }: QuickAddMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
+
+  // Échap referme le menu d'ajout.
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
   const location = useLocation()
   const recommendedAction = getRecommendedAction(location.pathname)
   const isBottomVariant = variant === 'bottom'

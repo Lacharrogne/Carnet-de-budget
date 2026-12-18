@@ -6,6 +6,7 @@ import type {
   Transaction,
   TransactionType,
 } from '../../types/budget'
+import { localDateKey } from '../../lib/dateKey'
 
 export type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest'
 
@@ -33,7 +34,7 @@ export const transferCategory: BudgetCategory = {
 export const PAGE_SIZE = 20
 
 export function getTodayDate() {
-  return new Date().toISOString().slice(0, 10)
+  return localDateKey()
 }
 
 export function createTransactionId() {

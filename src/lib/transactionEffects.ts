@@ -1,4 +1,5 @@
 import type { Account, MonthlyBudget, Transaction } from '../types/budget'
+import { localDateKey } from './dateKey'
 
 export type BalanceUpdate = {
   accountId: string
@@ -21,7 +22,7 @@ export type SinkingFundAmountUpdate = {
 }
 
 export function getTodayDate() {
-  return new Date().toISOString().slice(0, 10)
+  return localDateKey()
 }
 
 export function createTransactionId() {
