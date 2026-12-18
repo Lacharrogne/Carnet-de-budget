@@ -81,6 +81,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   coût par séance, filtres titulaire, import CSV…) et `src/services/*Service.ts`
   sans Supabase (statistiques, export, catégorisation). Les tests sont à côté
   (`*.test.ts`).
+- **Graphiques** : SVG maison dans `src/components/charts/` (couleurs dans `chartColors.ts`, largeur réelle via `useElementWidth`, bulle `ChartTooltip`), données calculées dans `src/lib/chartData.ts` (testé).
 - **Morceaux de pages** : formulaires, cartes et fonctions propres à une page dans `src/components/<domaine>/` (`goals`, `transactions`, `dashboard`, `debts`, `recurring`, `accounts`, `stats`) ; la page ne garde que l'assemblage et l'état. Calculs déclenchés par une transaction : `src/lib/transactionEffects.ts`.
 - **Mode démo** : `src/data/budgetDemoData.ts`, en mémoire seulement.
 - **Passerelles** : lit `workouts` (sport) en lecture seule ; reçoit

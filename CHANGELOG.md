@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-18
+
+### Statistiques : des graphiques clairs et dans le thème (#55)
+
+- **Ce qui change** : la page Statistiques gagne trois visuels — « Vos dépenses, jour après jour » (dépenses cumulées du mois face au mois précédent et au budget prévu, avec bulle au survol), « Vos journées du mois » (calendrier coloré selon la dépense de chaque jour, jours sans dépense et plus grosse journée) et une barre de répartition des catégories en tête de « Où part votre argent ? ». Le graphique des 6 derniers mois est refait : colonnes fines Revenus (Pomme) / Dépenses (Tomate), solde ▲/▼ sous chaque mois, bulle au survol.
+- **Pourquoi** : demande d'avoir des visuels analytiques plus parlants, jolis et fidèles à l'identité « Pop autocollant ».
+- **À savoir** : graphiques en SVG maison (pas de bibliothèque), dessinés à la largeur réelle pour rester lisibles sur mobile. Les calculs sont purs et testés dans `src/lib/chartData.ts`. Une catégorie garde sa couleur d'un mois à l'autre (les 5 plus dépensières de tout l'historique), les autres vont dans « Autres ». Palette vérifiée pour les daltonismes.
+
 ## 2026-12-17
 
 ### Avis : accord pour être affiché sur le site des Carnets (#54)

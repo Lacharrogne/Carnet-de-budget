@@ -5,6 +5,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   BarChart3,
+  CalendarDays,
   Download,
   FileText,
   Landmark,
@@ -41,66 +42,18 @@ import {
   getBarWidth,
   getPreviousMonthKey,
   getTransactionDateLabel,
-  type MonthlyPoint,
   getMonthlySeries,
   getEvolutionLabel,
 } from '../components/stats/statsHelpers'
-
-function MonthlyTrendChart({ points }: { points: MonthlyPoint[] }) {
-  const maxValue = Math.max(
-    1,
-    ...points.flatMap((point) => [point.income, point.expenses]),
-  )
-
-  return (
-    <div className="mt-6">
-      <div className="flex items-end justify-between gap-2 sm:gap-4">
-        {points.map((point) => (
-          <div
-            key={point.key}
-            className="flex flex-1 flex-col items-center gap-2"
-            role="img"
-            aria-label={`${point.label} : revenus ${formatCurrency(
-              point.income,
-            )}, dépenses ${formatCurrency(point.expenses)}`}
-          >
-            <div className="flex h-40 w-full items-end justify-center gap-1.5">
-              <div
-                className="w-1/2 max-w-[1.75rem] rounded-t-lg bg-emerald-500/90"
-                style={{
-                  height: `${Math.max((point.income / maxValue) * 100, point.income > 0 ? 4 : 0)}%`,
-                }}
-                title={`Revenus : ${formatCurrency(point.income)}`}
-              />
-              <div
-                className="w-1/2 max-w-[1.75rem] rounded-t-lg bg-rose-400/90"
-                style={{
-                  height: `${Math.max((point.expenses / maxValue) * 100, point.expenses > 0 ? 4 : 0)}%`,
-                }}
-                title={`Dépenses : ${formatCurrency(point.expenses)}`}
-              />
-            </div>
-
-            <span className="text-xs font-bold capitalize text-slate-500">
-              {point.label}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-slate-500">
-        <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-sm bg-emerald-500/90" />
-          Revenus
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-sm bg-rose-400/90" />
-          Dépenses
-        </span>
-      </div>
-    </div>
-  )
-}
+import CategoryMixBar from '../components/charts/CategoryMixBar'
+import MonthlyFlowChart from '../components/charts/MonthlyFlowChart'
+import SpendingCalendarChart from '../components/charts/SpendingCalendarChart'
+import SpendingPaceChart from '../components/charts/SpendingPaceChart'
+import {
+  buildCategoryMix,
+  buildSpendingCalendar,
+  buildSpendingPace,
+} from '../lib/chartData'
 
 function PageStatCard({
   title,
@@ -461,6 +414,11 @@ export default function StatsPage() {
   const previousMonthKey = getPreviousMonthKey(monthKey)
   const monthLabel = getMonthLabel(monthKey)
   const monthlySeries = getMonthlySeries(transactions, monthKey)
+  // Graphiques (calculs purs et testés dans src/lib/chartData.ts).
+  const chartToday = new Date()
+  const spendingPace = buildSpendingPace(transactions, monthKey, chartToday)
+  const spendingCalendar = buildSpendingCalendar(transactions, monthKey, chartToday)
+  const categoryMix = buildCategoryMix(transactions, monthKey)
 
   const hasAccounts = accounts.length > 0
   const hasBudgets = monthlyBudgets.length > 0
@@ -954,7 +912,43 @@ export default function StatsPage() {
             icon={<BarChart3 className="h-5 w-5" />}
           />
 
-          <MonthlyTrendChart points={monthlySeries} />
+          <MonthlyFlowChart points={monthlySeries} />
+        </section>
+      )}
+
+      {hasTransactions && (
+        <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr] xl:items-start">
+          <div className="min-w-0 rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+            <SectionHeader
+              eyebrow="Rythme"
+              title="Vos dépenses, jour après jour"
+              icon={<TrendingUp className="h-5 w-5" />}
+            />
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              {spendingPace.previousAtSameDay !== null
+                ? spendingPace.currentTotal <= spendingPace.previousAtSameDay
+                  ? `À cette date, vous avez dépensé ${formatCurrency(spendingPace.previousAtSameDay - spendingPace.currentTotal)} de moins que le mois dernier.`
+                  : `À cette date, vous avez dépensé ${formatCurrency(spendingPace.currentTotal - spendingPace.previousAtSameDay)} de plus que le mois dernier.`
+                : `Cumul des dépenses de ${monthLabel}, comparé au mois précédent.`}
+            </p>
+            <div className="mt-4">
+              <SpendingPaceChart
+                pace={spendingPace}
+                budget={totalBudgetLimit > 0 ? totalBudgetLimit : undefined}
+              />
+            </div>
+          </div>
+
+          <div className="min-w-0 rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+            <SectionHeader
+              eyebrow="Calendrier"
+              title="Vos journées du mois"
+              icon={<CalendarDays className="h-5 w-5" />}
+            />
+            <div className="mt-6">
+              <SpendingCalendarChart calendar={spendingCalendar} monthKey={monthKey} />
+            </div>
+          </div>
         </section>
       )}
 
@@ -1165,6 +1159,12 @@ export default function StatsPage() {
             title="Où part votre argent ?"
             icon={<ArrowDownRight className="h-5 w-5" />}
           />
+
+          {categoryMix.length > 0 && (
+            <div className="mt-6">
+              <CategoryMixBar mix={categoryMix} />
+            </div>
+          )}
 
           <div className="mt-6 space-y-3">
             {topExpenseCategories.length > 0 ? (
