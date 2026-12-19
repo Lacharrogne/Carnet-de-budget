@@ -194,19 +194,19 @@ export function getEndOfMonthForecast({
 
   const tierContent: Record<ForecastTone, { label: string; message: string }> = {
     serein: {
-      label: 'Fin de mois sereine',
+      label: 'Fin de mois large',
       message:
         'À ce rythme, vous gardez de la marge jusqu’à la fin du mois.',
     },
     juste: {
       label: 'Fin de mois juste',
       message:
-        'C’est jouable : en gardant un œil sur les prochaines dépenses, vous passez le cap sans accroc.',
+        'Ça passe, mais de peu. Surveillez les prochaines dépenses.',
     },
     risque: {
       label: 'Fin de mois à surveiller',
       message:
-        'À ce rythme, le mois se terminerait dans le rouge. Pas de panique : quelques ajustements suffisent à inverser la tendance.',
+        'À ce rythme, le mois se terminerait dans le rouge.',
     },
   }
 

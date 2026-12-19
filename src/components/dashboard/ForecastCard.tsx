@@ -47,7 +47,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
     <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
       <SectionHeader
         eyebrow="Prévision"
-        title="Votre fin de mois, anticipée"
+        title="Votre fin de mois"
         icon={<LineChart className="h-5 w-5" />}
         action={
           <Link

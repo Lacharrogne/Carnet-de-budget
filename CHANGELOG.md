@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-19
 
+### Accueil : derniers textes trop lisses réécrits (#60)
+
+- **Ce qui change** : l'accueil dit « ce qui est entré, ce qui est sorti et ce qu'il vous reste » au lieu de « Une vue calme et complète ». La carte de prévision s'appelle « Votre fin de mois », l'état « Fin de mois sereine » devient « Fin de mois large », et les messages de santé financière disent concrètement où vous en êtes (part mise de côté, dépenses face aux revenus).
+- **Pourquoi** : ces phrases sont apparues sur la capture d'écran de la vitrine en la refaisant ; elles sonnaient comme un texte généré.
+- **À savoir** : ces textes sont ceux de la capture « budget » de la vitrine (vitrine-carnet#42).
+
 ### Textes réécrits pour ne plus faire « généré par IA » (#59)
 
 - **Ce qui change** : les textes sont plus concrets et décrivent ce que fait l'appli. Les tirets longs « — » sont remplacés par une ponctuation normale, et les formules creuses (« en toute sérénité », « sans prise de tête », « en un clic », « la puissance d'un tableur… », « le même soin ») sont retirées. Les halos flous décoratifs restés dans le code sont supprimés. Zones touchées : Pied de page, page de connexion, accueil d'un nouveau compte, titres des pages Budgets, Dettes et Charges fixes, textes des rubriques, export PDF et balises de partage.

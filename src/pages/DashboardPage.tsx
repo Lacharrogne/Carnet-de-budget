@@ -448,10 +448,9 @@ export default function DashboardPage() {
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm font-semibold leading-6 text-slate-900">
-                Une vue calme et complète pour{' '}
+                En{' '}
                 <span className="font-bold text-slate-950">{monthLabel}</span> :
-                ce qui rentre, ce qui sort, ce qu’il reste et ce qui mérite votre
-                attention.
+                ce qui est entré, ce qui est sorti et ce qu’il vous reste.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
