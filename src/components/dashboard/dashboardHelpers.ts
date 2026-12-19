@@ -117,23 +117,23 @@ export function getFinancialHealth({
       label: 'Mois confortable',
       message:
         ratePercent > 0
-          ? `Vous mettez de côté environ ${ratePercent}\u00a0% de vos revenus. Belle marge, vous gardez le contrôle.`
-          : 'Vos finances sont bien tenues ce mois-ci. Vous gardez le contrôle.',
+          ? `Vous mettez de côté environ ${ratePercent}\u00a0% de vos revenus.`
+          : 'Vos dépenses restent nettement sous vos revenus ce mois-ci.',
     },
     equilibre: {
       label: 'Budget équilibré',
       message:
-        'Vos dépenses restent sous vos revenus. Un mois sain, avec encore un peu de marge.',
+        'Vos dépenses restent sous vos revenus, avec un peu de marge.',
     },
     attention: {
       label: 'À surveiller',
       message:
-        'Votre mois est juste. Quelques ajustements suffiraient à retrouver de la marge.',
+        'Vos dépenses sont presque au niveau de vos revenus ce mois-ci.',
     },
     tension: {
       label: 'Mois en tension',
       message:
-        'Vos dépenses dépassent vos revenus ce mois-ci. Pas de panique : on regarde où agir en priorité.',
+        'Vos dépenses dépassent vos revenus ce mois-ci. Regardez les catégories qui ont le plus augmenté.',
     },
   }
 
