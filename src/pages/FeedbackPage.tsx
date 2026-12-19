@@ -77,7 +77,7 @@ export default function FeedbackPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    document.title = 'Votre avis — Carnet de budget'
+    document.title = 'Votre avis · Carnet de budget'
   }, [])
 
   useEffect(() => {

@@ -457,9 +457,6 @@ export default function DebtsPage() {
     <div className="space-y-6">
       <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-rose-200 bg-rose-100 shadow-md">
         <div className="relative p-6 md:p-8">
-          <div className="absolute right-0 top-0 h-44 w-44 rounded-full bg-rose-200/40 blur-3xl" />
-          <div className="absolute bottom-0 right-24 h-32 w-32 rounded-full bg-amber-200/40 blur-3xl" />
-
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
@@ -467,14 +464,13 @@ export default function DebtsPage() {
               </p>
 
               <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
-                Reprenez le contrôle de vos dettes
+                Ce qu’il vous reste à rembourser
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 Suivez vos crédits, paiements en plusieurs fois et dettes
-                personnelles, à votre rythme. Les remboursements passent
-                maintenant par un vrai compte et créent une transaction
-                automatiquement.
+                personnelles. Chaque remboursement est pris sur un de vos
+                comptes et crée la transaction correspondante.
               </p>
             </div>
 

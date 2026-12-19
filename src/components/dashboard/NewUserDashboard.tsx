@@ -115,13 +115,13 @@ export function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
             </p>
 
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 md:text-5xl">
-              Construisez votre cockpit financier
+              Commencez par votre compte courant
             </h1>
 
             <p className="mt-4 text-sm font-semibold leading-6 text-slate-900 md:text-base">
-              Commencez par créer votre premier compte. Ensuite, votre accueil
-              deviendra une vraie page de pilotage avec vos priorités, vos
-              alertes, vos prochaines charges et vos dernières transactions.
+              Ajoutez votre premier compte avec son solde actuel. Ensuite,
+              l’accueil affichera vos alertes, vos prochaines charges et vos
+              dernières transactions.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">

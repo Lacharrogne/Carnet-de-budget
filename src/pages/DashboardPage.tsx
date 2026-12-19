@@ -437,10 +437,6 @@ export default function DashboardPage() {
       <DailyReminder reminders={dailyReminders} />
       <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-slate-900 bg-emerald-500 shadow-lg">
         <div className="relative p-6 md:p-8">
-          <div className="absolute -right-6 -top-8 h-52 w-52 rounded-full bg-emerald-300/40 blur-3xl" />
-          <div className="absolute bottom-0 right-24 h-36 w-36 rounded-full bg-amber-300/45 blur-3xl" />
-          <div className="absolute -bottom-10 left-8 h-40 w-40 rounded-full bg-sky-200/35 blur-3xl" />
-
           <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-center">
             <div>
               <p className="inline-flex -rotate-2 rounded-full bg-amber-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-900 shadow-sm">

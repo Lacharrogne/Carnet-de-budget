@@ -141,7 +141,7 @@ export function RepaymentFormModal({
 
               {accounts.map((account) => (
                 <option key={account.id} value={account.id}>
-                  {account.emoji} {account.name} —{' '}
+                  {account.emoji} {account.name} ·{' '}
                   {formatCurrency(account.balance)}
                 </option>
               ))}

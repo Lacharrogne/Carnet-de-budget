@@ -196,7 +196,7 @@ export function getEndOfMonthForecast({
     serein: {
       label: 'Fin de mois sereine',
       message:
-        'À ce rythme, vous gardez de la marge jusqu’à la fin du mois. Tout est sous contrôle.',
+        'À ce rythme, vous gardez de la marge jusqu’à la fin du mois.',
     },
     juste: {
       label: 'Fin de mois juste',

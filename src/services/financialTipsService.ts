@@ -185,7 +185,7 @@ export function getFinancialTips({
       tone: 'positive',
       title: 'Mois bien tenu',
       message:
-        'Vos dépenses restent maîtrisées et aucun budget n’est en alerte. Continuez ainsi, vous gardez le contrôle.',
+        'Aucun budget n’est en alerte ce mois-ci.',
       actionLabel: 'Voir mes statistiques',
       href: '/statistiques',
     })

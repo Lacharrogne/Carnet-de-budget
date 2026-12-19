@@ -30,7 +30,7 @@ export const GERER_HUB: SectionHub = {
   eyebrow: 'Gérer',
   title: 'Tout ce qui fait vivre votre budget.',
   description:
-    'Vos comptes, vos charges fixes, vos budgets, vos objectifs et vos dettes — réunis pour garder le quotidien sous contrôle, sans prise de tête.',
+    'Vos comptes, vos charges fixes, vos budgets, vos objectifs et vos dettes.',
   cards: [
     {
       label: 'Comptes',
@@ -52,7 +52,7 @@ export const GERER_HUB: SectionHub = {
       label: 'Budgets',
       to: '/budgets',
       description:
-        'Fixez une limite mensuelle par catégorie et suivez où vous en êtes, avec des alertes en douceur.',
+        'Fixez une limite mensuelle par catégorie et voyez où vous en êtes, avec une alerte avant de la dépasser.',
       icon: PiggyBank,
       iconClass: 'bg-violet-50 text-violet-700',
     },
@@ -77,9 +77,9 @@ export const GERER_HUB: SectionHub = {
 
 export const ANALYSE_HUB: SectionHub = {
   eyebrow: 'Patrimoine & analyse',
-  title: 'Prenez de la hauteur sur vos finances.',
+  title: 'Votre argent sur la durée.',
   description:
-    'Vos placements, votre patrimoine net et vos statistiques — pour comprendre où vous en êtes vraiment et voir la tendance sur la durée.',
+    'Vos placements, votre patrimoine net et vos statistiques, pour voir l’évolution mois après mois.',
   cards: [
     {
       label: 'Investissements',

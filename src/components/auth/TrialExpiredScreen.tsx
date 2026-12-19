@@ -24,9 +24,8 @@ export default function TrialExpiredScreen() {
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          Nous espérons que votre carnet vous a été utile. Pour continuer à
-          suivre vos comptes, vos budgets et votre épargne, il vous suffit de
-          passer à l’abonnement — vos données vous attendent, intactes.
+          Pour continuer à suivre vos comptes, vos budgets et votre épargne,
+          passez à l’abonnement. Tout ce que vous avez saisi est conservé.
         </p>
 
         <div className="mt-7 flex flex-col items-center gap-3">
@@ -35,7 +34,7 @@ export default function TrialExpiredScreen() {
               hasUpgrade
                 ? (UPGRADE_URL as string)
                 : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                    'Carnet de budget — abonnement',
+                    'Carnet de budget : abonnement',
                   )}`
             }
             {...(hasUpgrade

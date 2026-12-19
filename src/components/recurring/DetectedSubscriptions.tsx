@@ -34,9 +34,8 @@ export function DetectedSubscriptions({
           </h2>
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Ces dépenses reviennent régulièrement. Ajoutez-les en un clic pour
-            mieux anticiper vos charges fixes — ou ignorez celles qui n’en sont
-            pas.
+            Ces dépenses reviennent régulièrement. Ajoutez-les à vos charges
+            fixes, ou ignorez celles qui n’en sont pas.
           </p>
         </div>
 

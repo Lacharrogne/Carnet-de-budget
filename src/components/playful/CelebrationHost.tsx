@@ -57,7 +57,7 @@ export default function CelebrationHost() {
         type="button"
         onClick={dismiss}
         className="celebration-card"
-        aria-label={`${current.title} — fermer`}
+        aria-label={`${current.title} : fermer`}
       >
         <span role="status" aria-live="polite" className="celebration-bubble">
           <span className="celebration-title">{current.title}</span>

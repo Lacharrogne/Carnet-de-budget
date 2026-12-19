@@ -222,7 +222,7 @@ export function exportTransactionsToPdf({
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<title>${escapeHtml(title)} — Export</title>
+<title>${escapeHtml(title)} · Export</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
 <style>
@@ -281,7 +281,7 @@ export function exportTransactionsToPdf({
     <tbody>${bodyRows}</tbody>
   </table>
 
-  <footer>Carnet de budget — votre argent, enfin clair.</footer>
+  <footer>Carnet de budget · budget.lescarnets.app</footer>
 </body>
 </html>`)
 
@@ -411,7 +411,7 @@ export function exportMonthlyReportToPdf(
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<title>Relevé mensuel — ${escapeHtml(monthLabel)}</title>
+<title>Relevé mensuel, ${escapeHtml(monthLabel)}</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
 <style>
@@ -443,7 +443,7 @@ export function exportMonthlyReportToPdf(
 <body>
   <header>
     <div>
-      <h1>Relevé mensuel — ${escapeHtml(monthLabel)}</h1>
+      <h1>Relevé mensuel, ${escapeHtml(monthLabel)}</h1>
       <div class="subtitle">Personne : ${escapeHtml(holderLabel)}</div>
     </div>
     <div class="meta">Généré le ${escapeHtml(generatedAt)}</div>
@@ -489,7 +489,7 @@ export function exportMonthlyReportToPdf(
     </tfoot>
   </table>
 
-  <footer>Carnet de budget — votre argent, enfin clair.</footer>
+  <footer>Carnet de budget · budget.lescarnets.app</footer>
 </body>
 </html>`)
 
