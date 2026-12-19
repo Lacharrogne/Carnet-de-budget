@@ -244,7 +244,7 @@ export default function ImportTransactionsModal({
             /* Étape 2 : mappage + aperçu */
             <div className="space-y-5">
               <p className="text-sm text-slate-600">
-                <span className="font-bold text-slate-900">{fileName}</span> —{' '}
+                <span className="font-bold text-slate-900">{fileName}</span> :{' '}
                 {parsed.rows.length} ligne{parsed.rows.length > 1 ? 's' : ''} lue
                 {parsed.rows.length > 1 ? 's' : ''}.
               </p>
@@ -347,7 +347,7 @@ export default function ImportTransactionsModal({
                       onChange={(event) => setDebitCol(Number(event.target.value))}
                       className={SELECT_CLASS}
                     >
-                      <option value={-1}>Débit —</option>
+                      <option value={-1}>Débit : aucune</option>
                       {parsed.headers.map((header, i) => (
                         <option key={i} value={i}>
                           {header || `Colonne ${i + 1}`}
@@ -359,7 +359,7 @@ export default function ImportTransactionsModal({
                       onChange={(event) => setCreditCol(Number(event.target.value))}
                       className={SELECT_CLASS}
                     >
-                      <option value={-1}>Crédit —</option>
+                      <option value={-1}>Crédit : aucune</option>
                       {parsed.headers.map((header, i) => (
                         <option key={i} value={i}>
                           {header || `Colonne ${i + 1}`}
@@ -373,7 +373,7 @@ export default function ImportTransactionsModal({
               {/* Aperçu */}
               <div>
                 <p className="mb-2 text-sm font-bold text-slate-700">
-                  Aperçu —{' '}
+                  Aperçu :{' '}
                   <span className="text-emerald-700">
                     {included.length} transaction{included.length > 1 ? 's' : ''}
                   </span>{' '}
@@ -463,8 +463,8 @@ export default function ImportTransactionsModal({
                 )}
                 {preview.length > 100 && (
                   <p className="mt-2 text-xs text-slate-500">
-                    (Aperçu limité à 100 lignes — toutes les {preview.length}{' '}
-                    lignes valides seront importées.)
+                    (Aperçu limité à 100 lignes. Les {preview.length}{' '}
+                    lignes valides seront toutes importées.)
                   </p>
                 )}
               </div>

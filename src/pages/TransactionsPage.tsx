@@ -622,9 +622,6 @@ export default function TransactionsPage() {
     <div className="space-y-6">
       <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-teal-200 bg-teal-100 shadow-md">
         <div className="relative p-6 md:p-8">
-          <div className="absolute right-0 top-0 h-44 w-44 rounded-full bg-emerald-200/40 blur-3xl" />
-          <div className="absolute bottom-0 right-24 h-32 w-32 rounded-full bg-amber-200/40 blur-3xl" />
-
           <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">

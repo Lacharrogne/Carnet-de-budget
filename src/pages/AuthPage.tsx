@@ -90,9 +90,6 @@ export default function AuthPage() {
       <div className="mx-auto grid grid-cols-1 min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center gap-8 lg:grid-cols-[1fr_0.9fr]">
         <section className="animate-rise card-premium overflow-hidden p-6 md:p-8">
           <div className="relative">
-            <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-emerald-100/40 blur-3xl" />
-            <div className="absolute bottom-0 left-10 h-40 w-40 rounded-full bg-amber-100/40 blur-3xl" />
-
             <div className="relative">
               <BrandLogo
                 className="h-16 w-16 rounded-full shadow-md"
@@ -104,7 +101,7 @@ export default function AuthPage() {
               </p>
 
               <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold tracking-tight text-slate-950 md:text-6xl md:leading-[1.05]">
-                Votre argent, enfin clair et agréable à suivre.
+                Savoir où passe votre argent, sans tableur.
               </h1>
 
               <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
@@ -192,8 +189,8 @@ export default function AuthPage() {
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
               {isSignIn
-                ? 'Saisissez votre email et votre mot de passe pour retrouver vos données en toute sérénité.'
-                : 'Créez votre compte pour commencer à suivre votre budget en quelques secondes.'}
+                ? 'Saisissez votre email et votre mot de passe pour retrouver vos comptes.'
+                : 'Un email et un mot de passe suffisent. L’essai gratuit démarre tout de suite.'}
             </p>
           </div>
 

@@ -47,7 +47,7 @@ export default function SettingsPage() {
       ? 'Abonnement actif'
       : entitlement.status === 'expired'
         ? 'Essai terminé'
-        : `Essai gratuit — ${entitlement.daysLeft} jour${entitlement.daysLeft > 1 ? 's' : ''} restant${entitlement.daysLeft > 1 ? 's' : ''}`
+        : `Essai gratuit : ${entitlement.daysLeft} jour${entitlement.daysLeft > 1 ? 's' : ''} restant${entitlement.daysLeft > 1 ? 's' : ''}`
 
   const subscriptionHint =
     entitlement.status === 'premium'

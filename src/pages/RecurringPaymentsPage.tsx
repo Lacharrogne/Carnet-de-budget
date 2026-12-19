@@ -372,9 +372,6 @@ export default function RecurringPaymentsPage() {
     <div className="space-y-6">
       <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-amber-200 bg-amber-100 shadow-md">
         <div className="relative p-6 md:p-8">
-          <div className="absolute right-0 top-0 h-44 w-44 rounded-full bg-rose-200/40 blur-3xl" />
-          <div className="absolute bottom-0 right-24 h-32 w-32 rounded-full bg-amber-200/40 blur-3xl" />
-
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
@@ -387,9 +384,8 @@ export default function RecurringPaymentsPage() {
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 Suivez vos abonnements, loyers, assurances et prélèvements
-                mensuels en toute sérénité. Ces charges fixes ne sont pas encore
-                des transactions réelles : elles vous aident à anticiper ce qui
-                revient chaque mois.
+                mensuels. Ce ne sont pas encore des transactions : elles servent
+                à prévoir ce qui va partir chaque mois.
               </p>
             </div>
 

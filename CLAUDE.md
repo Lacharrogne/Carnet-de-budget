@@ -41,6 +41,13 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 
 À respecter pour ne pas rouvrir des bugs déjà corrigés :
 
+- **Textes sans « effet IA »** : phrases concrètes qui disent ce que fait
+  l'appli. Pas de tiret long « — » dans les textes (virgule, deux-points,
+  point ou parenthèses ; « — » reste admis seul pour une case vide). Pas de
+  formules creuses (« en toute sérénité », « sans prise de tête », « en un
+  clic », « la puissance de… sans la complexité », « enfin », « le même
+  soin », « pensé pour… pas pour… », « transformer votre… »). Pas d'emoji
+  ✨ ni d'icône `Sparkles` pour décorer un titre ou un bouton.
 - **Aucun dialogue natif.** Zéro `window.confirm` / `prompt` / `alert` :
   utiliser `ConfirmActionModal` (`src/components/ui/ConfirmActionModal.tsx`).
 - **Grilles mobiles** : toujours des colonnes définies (`grid-cols-1`…), jamais

@@ -45,9 +45,9 @@ const FOOTER_SECTIONS: { title: string; links: FooterLink[] }[] = [
 ]
 
 const TRUST_SIGNALS: { icon: string; label: string }[] = [
-  { icon: '❤️', label: 'Fait avec soin' },
-  { icon: '🛡️', label: 'Sans publicité' },
-  { icon: '✨', label: '14 jours d’essai gratuit' },
+  { icon: '🔒', label: 'Données privées, sans publicité' },
+  { icon: '👥', label: 'Budget à deux possible' },
+  { icon: '🗓️', label: '14 jours d’essai gratuit' },
 ]
 
 export default function Footer() {
@@ -82,8 +82,8 @@ export default function Footer() {
           </div>
 
           <p className="mt-5 max-w-sm text-sm leading-6 text-slate-600">
-            La puissance d’un tableur, sans la complexité d’Excel. Vos comptes,
-            budgets, épargne et patrimoine réunis dans un carnet simple et beau.
+            Vos comptes, vos dépenses, vos budgets par catégorie et votre
+            épargne, sans formules à écrire ni tableur à tenir à jour.
           </p>
 
           <ul className="mt-6 space-y-2">
@@ -141,7 +141,7 @@ export default function Footer() {
 
       <div className="border-t border-stone-200/70">
         <p className="mx-auto max-w-6xl px-6 py-4 text-sm text-slate-500">
-          © 2026 — Carnet de budget
+          © 2026 Carnet de budget
         </p>
       </div>
     </footer>

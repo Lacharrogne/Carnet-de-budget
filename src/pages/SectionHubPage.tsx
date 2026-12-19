@@ -11,9 +11,6 @@ export default function SectionHubPage({ hub }: SectionHubPageProps) {
     <div className="space-y-8">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-emerald-100/60 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full bg-amber-100/50 blur-3xl" />
-
         <div className="relative max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
             {hub.eyebrow}

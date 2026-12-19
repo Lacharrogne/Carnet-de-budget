@@ -337,9 +337,6 @@ export default function AccountsPage() {
     <div className="space-y-6">
       <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-blue-200 bg-blue-100 shadow-md">
         <div className="relative p-6 md:p-8">
-          <div className="absolute -right-6 -top-8 h-52 w-52 rounded-full bg-blue-300/45 blur-3xl" />
-          <div className="absolute bottom-0 right-24 h-36 w-36 rounded-full bg-emerald-300/40 blur-3xl" />
-
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">

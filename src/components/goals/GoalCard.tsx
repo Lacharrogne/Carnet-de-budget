@@ -124,7 +124,7 @@ export function GoalCard({
               <span className="tabular font-bold">
                 {formatCurrency(remainingAmount)}
               </span>{' '}
-              à mettre de côté — vous pouvez décaler la date dans « Modifier ».
+              à mettre de côté. Vous pouvez décaler la date dans « Modifier ».
             </p>
           ) : (
             <p>

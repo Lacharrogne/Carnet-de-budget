@@ -728,9 +728,6 @@ export default function BudgetsPage() {
     <div className="space-y-6">
       <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-violet-200 bg-violet-100 shadow-md">
         <div className="relative p-6 md:p-8">
-          <div className="absolute right-0 top-0 h-44 w-44 rounded-full bg-emerald-200/40 blur-3xl" />
-          <div className="absolute bottom-0 right-24 h-32 w-32 rounded-full bg-amber-200/40 blur-3xl" />
-
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
@@ -738,13 +735,13 @@ export default function BudgetsPage() {
               </p>
 
               <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
-                Pilotez votre mois, sans stress
+                Vos budgets du mois
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 Suivez vos limites par catégorie. Les budgets se mettent à jour
-                automatiquement avec vos dépenses du mois — les revenus et les
-                virements internes ne consomment jamais de budget.
+                automatiquement avec vos dépenses du mois. Les revenus et les
+                virements internes ne comptent pas dans les budgets.
               </p>
             </div>
 

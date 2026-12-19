@@ -46,7 +46,7 @@ export const tourSteps: TourStep[] = [
     icon: ReceiptText,
     title: 'Vos transactions',
     description:
-      'Enregistrez revenus, dépenses et virements. Recherche, filtres, et export CSV/PDF de vos opérations en un clic.',
+      'Enregistrez revenus, dépenses et virements. Recherche, filtres, et export CSV/PDF de vos opérations.',
   },
   {
     path: '/budgets',
