@@ -229,7 +229,9 @@ h3 {
 
 .chloe-peek-frame {
   display: block;
-  overflow: hidden;
+  /* Coupe uniquement le bas (elle « sort » de derrière le bloc) : le haut et
+     les côtés restent libres, sinon sa tête est tronquée quand elle saute. */
+  clip-path: inset(-200% -100% 0 -100%);
   height: 5.5rem;
   width: 6rem;
 }
