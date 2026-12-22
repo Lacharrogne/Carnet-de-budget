@@ -121,14 +121,20 @@ export function parseAmountFlexible(raw: string): number | null {
   return negative ? -parsed : parsed
 }
 
-/** Parse une date FR/ISO vers « YYYY-MM-DD ». Renvoie `null` si illisible. */
+/** Le jour existe-t-il ? Un 31/02 ferait refuser la transaction par la base. */
+function existingDay(key: string): string | null {
+  const date = new Date(`${key}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === key ? key : null
+}
+
+/** Parse une date FR/ISO vers « YYYY-MM-DD ». Renvoie `null` si illisible ou impossible. */
 export function parseDateFlexible(raw: string): string | null {
   if (!raw) return null
   const value = raw.trim()
 
   // ISO : YYYY-MM-DD (ou avec heure).
   const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})/)
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`
+  if (iso) return existingDay(`${iso[1]}-${iso[2]}-${iso[3]}`)
 
   // FR : DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (année sur 2 ou 4 chiffres).
   const fr = value.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/)
@@ -137,7 +143,7 @@ export function parseDateFlexible(raw: string): string | null {
     const month = fr[2].padStart(2, '0')
     let year = fr[3]
     if (year.length === 2) year = `20${year}`
-    return `${year}-${month}-${day}`
+    return existingDay(`${year}-${month}-${day}`)
   }
 
   return null

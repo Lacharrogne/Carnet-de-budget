@@ -41,19 +41,27 @@ export async function saveMonthlyBudget(
   limit: number,
   month: string,
 ) {
+  // Modifier d'abord, créer seulement s'il n'y a rien : la table n'a pas de
+  // contrainte unique (personne, catégorie, mois), donc un `upsert` y échoue.
+  const { data: updated, error: updateError } = await supabase
+    .from('monthly_budgets')
+    .update({ limit_amount: limit })
+    .eq('user_id', userId)
+    .eq('category', category)
+    .eq('month', month)
+    .select('*')
+
+  if (updateError) {
+    throw updateError
+  }
+
+  if (updated && updated.length > 0) {
+    return mapMonthlyBudgetFromRow(updated[0] as MonthlyBudgetRow)
+  }
+
   const { data, error } = await supabase
     .from('monthly_budgets')
-    .upsert(
-      {
-        user_id: userId,
-        category,
-        limit_amount: limit,
-        month,
-      },
-      {
-        onConflict: 'user_id,category,month',
-      },
-    )
+    .insert({ user_id: userId, category, limit_amount: limit, month })
     .select('*')
     .single()
 
