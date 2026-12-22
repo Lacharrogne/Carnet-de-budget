@@ -71,6 +71,7 @@ import {
   parseAmount,
 } from '../components/transactions/transactionsHelpers'
 import { TransactionCard } from '../components/transactions/TransactionCard'
+import { amountOf } from '../lib/amounts'
 import { getFrequentTransactions } from '../lib/spendingHabits'
 import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
@@ -323,8 +324,8 @@ export default function TransactionsPage() {
     setSortOption('newest')
   }
 
-  const minAmount = amountMin.trim() ? Number(amountMin.replace(',', '.')) : null
-  const maxAmount = amountMax.trim() ? Number(amountMax.replace(',', '.')) : null
+  const minAmount = amountOf(amountMin)
+  const maxAmount = amountOf(amountMax)
 
   function getAccountName(accountId?: string) {
     if (!accountId) {

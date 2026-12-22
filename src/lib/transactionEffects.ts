@@ -1,3 +1,4 @@
+import { cents } from './amounts'
 import type { Account, MonthlyBudget, Transaction } from '../types/budget'
 import { localDateKey } from './dateKey'
 
@@ -54,7 +55,7 @@ export function mergeBalanceUpdates(balanceUpdates: BalanceUpdate[]) {
 
   balanceUpdates.forEach((update) => {
     const previousAmount = updatesByAccount.get(update.accountId) ?? 0
-    updatesByAccount.set(update.accountId, previousAmount + update.amount)
+    updatesByAccount.set(update.accountId, cents(previousAmount + update.amount))
   })
 
   return Array.from(updatesByAccount.entries())
@@ -126,7 +127,7 @@ export function updateAccountBalancesInList(
 
     return {
       ...account,
-      balance: account.balance + update.amount,
+      balance: cents(account.balance + update.amount),
     }
   })
 }
@@ -136,7 +137,7 @@ export function mergeDebtRemainingUpdates(debtUpdates: DebtRemainingUpdate[]) {
 
   debtUpdates.forEach((update) => {
     const previousAmount = updatesByDebt.get(update.debtId) ?? 0
-    updatesByDebt.set(update.debtId, previousAmount + update.amount)
+    updatesByDebt.set(update.debtId, cents(previousAmount + update.amount))
   })
 
   return Array.from(updatesByDebt.entries())
@@ -173,7 +174,7 @@ export function mergeSavingGoalAmountUpdates(goalUpdates: SavingGoalAmountUpdate
 
   goalUpdates.forEach((update) => {
     const previousAmount = updatesByGoal.get(update.goalId) ?? 0
-    updatesByGoal.set(update.goalId, previousAmount + update.amount)
+    updatesByGoal.set(update.goalId, cents(previousAmount + update.amount))
   })
 
   return Array.from(updatesByGoal.entries())
@@ -210,7 +211,7 @@ export function mergeSinkingFundAmountUpdates(fundUpdates: SinkingFundAmountUpda
 
   fundUpdates.forEach((update) => {
     const previousAmount = updatesByFund.get(update.fundId) ?? 0
-    updatesByFund.set(update.fundId, previousAmount + update.amount)
+    updatesByFund.set(update.fundId, cents(previousAmount + update.amount))
   })
 
   return Array.from(updatesByFund.entries())

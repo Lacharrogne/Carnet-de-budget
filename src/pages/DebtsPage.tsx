@@ -19,6 +19,7 @@ import {
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
+import { parseDecimal } from '../lib/amounts'
 import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import type { Debt } from '../types/debt'
@@ -320,7 +321,7 @@ export default function DebtsPage() {
     const totalAmount = parseAmount(formValues.totalAmount)
     const remainingAmount = parseAmount(formValues.remainingAmount)
     const monthlyPayment = parseAmount(formValues.monthlyPayment)
-    const interestRate = parseAmount(formValues.interestRate)
+    const interestRate = parseDecimal(formValues.interestRate)
 
     if (!title) {
       setFormError('Ajoutez un nom pour cette dette.')

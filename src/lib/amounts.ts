@@ -2,10 +2,25 @@
 
 /** Montant tapé (« 42,50 », « 1 200 ») ; `null` s'il est vide ou illisible. */
 export function amountOf(text: string): number | null {
-  const cleaned = text.replace(/\s/g, '').replace(',', '.')
-  if (!cleaned) return null
-  const value = Number(cleaned)
+  if (!text.trim()) return null
+  const value = parseAmount(text)
   return Number.isFinite(value) && value >= 0 ? value : null
+}
+
+/** Arrondi au centime : 507,55499999999995 → 507,55. */
+export function cents(value: number): number {
+  return Math.sign(value) * (Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100)
+}
+
+/** Nombre tapé à la française (« 1 234,56 », « 1.234,56 ») ; 0 si vide, NaN si illisible. */
+export function parseDecimal(text: string): number {
+  const compact = text.replace(/\s/g, '')
+  return Number(compact.includes(',') ? compact.replace(/\./g, '').replace(',', '.') : compact)
+}
+
+/** Montant tapé, au centime près. */
+export function parseAmount(text: string): number {
+  return cents(parseDecimal(text))
 }
 
 /** Cran du curseur selon la plage : 1 € sur 200 €, 5 € sur 1 000 €, 50 € sur 10 000 €. */

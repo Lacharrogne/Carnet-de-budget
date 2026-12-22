@@ -123,15 +123,7 @@ export function getTransactionTypeLabel(type: TransactionType) {
   return 'Virement'
 }
 
-export function parseAmount(value: string) {
-  const normalizedValue = value.trim().replace(',', '.')
-
-  if (!normalizedValue) {
-    return 0
-  }
-
-  return Number(normalizedValue)
-}
+export { parseAmount } from '../../lib/amounts'
 
 export function getTransactionDateLabel(date: string) {
   return new Intl.DateTimeFormat('fr-FR', {
