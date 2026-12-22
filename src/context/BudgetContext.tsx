@@ -149,9 +149,19 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   async function saveAccountBalanceUpdates(balanceUpdates: BalanceUpdate[]) {
     const mergedUpdates = mergeBalanceUpdates(balanceUpdates)
 
+    if (mergedUpdates.length === 0) {
+      return
+    }
+
+    // On repart du solde en base, pas de celui à l'écran : l'autre personne du
+    // budget, ou un autre appareil, a pu enregistrer un mouvement entre-temps.
+    const freshAccounts = await fetchAccounts(budgetOwnerId)
+    latestAccounts.current = freshAccounts
+    setAccounts(freshAccounts)
+
     await Promise.all(
       mergedUpdates.map(async (update) => {
-        const accountToUpdate = latestAccounts.current.find((account) => {
+        const accountToUpdate = freshAccounts.find((account) => {
           return account.id === update.accountId
         })
 
@@ -174,9 +184,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    const freshDebts = await fetchDebts(budgetOwnerId)
+
     const savedDebts = await Promise.all(
       mergedUpdates.map(async (update) => {
-        const debtToUpdate = debts.find((debt) => {
+        const debtToUpdate = freshDebts.find((debt) => {
           return debt.id === update.debtId
         })
 
@@ -227,9 +239,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    const freshGoals = await fetchSavingGoals(budgetOwnerId)
+
     const savedGoals = await Promise.all(
       mergedUpdates.map(async (update) => {
-        const goalToUpdate = savingGoals.find((goal) => {
+        const goalToUpdate = freshGoals.find((goal) => {
           return goal.id === update.goalId
         })
 
@@ -280,9 +294,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    const freshFunds = await fetchSinkingFunds(budgetOwnerId)
+
     const savedFunds = await Promise.all(
       mergedUpdates.map(async (update) => {
-        const fundToUpdate = sinkingFunds.find((fund) => {
+        const fundToUpdate = freshFunds.find((fund) => {
           return fund.id === update.fundId
         })
 
@@ -662,7 +678,19 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
-      await removeTransaction(transactionId)
+      const wasDeleted = await removeTransaction(transactionId)
+
+      if (!wasDeleted) {
+        // Déjà supprimée ailleurs, et son montant déjà rendu : on la retire
+        // seulement de l'écran, sinon le compte serait recrédité deux fois.
+        setTransactions((currentTransactions) =>
+          currentTransactions.filter((transaction) => transaction.id !== transactionId),
+        )
+        const freshAccounts = await fetchAccounts(budgetOwnerId)
+        latestAccounts.current = freshAccounts
+        setAccounts(freshAccounts)
+        return
+      }
 
       const balanceUpdates = reverseBalanceUpdates(
         getTransactionBalanceUpdates(transactionToDelete),
@@ -1047,8 +1075,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       goalToUpdate.targetAmount - goalToUpdate.currentAmount,
     )
 
-    const nextCurrentAmount = cents(goalToUpdate.currentAmount + amountToSave)
-
     const savingTransaction: Transaction = {
       id: createTransactionId(),
       title: `Mise de côté ${goalToUpdate.title}`,
@@ -1080,11 +1106,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
       const balanceUpdates = getTransactionBalanceUpdates(transactionToStore)
 
-      const [savedGoal] = await Promise.all([
-        editSavingGoal({
-          ...goalToUpdate,
-          currentAmount: nextCurrentAmount,
-        }),
+      await Promise.all([
+        saveSavingGoalAmountUpdates([{ goalId: goalToUpdate.id, amount: amountToSave }]),
         saveAccountBalanceUpdates(balanceUpdates),
       ])
 
@@ -1094,16 +1117,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       ])
 
       applyBalanceUpdates(balanceUpdates)
-
-      setSavingGoals((currentGoals) =>
-        currentGoals.map((goal) => {
-          if (goal.id !== savedGoal.id) {
-            return goal
-          }
-
-          return savedGoal
-        }),
-      )
 
       return ''
     } catch (error) {
@@ -1259,8 +1272,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       fundToUpdate.targetAmount - fundToUpdate.currentAmount,
     )
 
-    const nextCurrentAmount = cents(fundToUpdate.currentAmount + amountToSave)
-
     const savingTransaction: Transaction = {
       id: createTransactionId(),
       title: `Mise de côté ${fundToUpdate.title}`,
@@ -1292,11 +1303,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
       const balanceUpdates = getTransactionBalanceUpdates(transactionToStore)
 
-      const [savedFund] = await Promise.all([
-        editSinkingFund({
-          ...fundToUpdate,
-          currentAmount: nextCurrentAmount,
-        }),
+      await Promise.all([
+        saveSinkingFundAmountUpdates([{ fundId: fundToUpdate.id, amount: amountToSave }]),
         saveAccountBalanceUpdates(balanceUpdates),
       ])
 
@@ -1306,16 +1314,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       ])
 
       applyBalanceUpdates(balanceUpdates)
-
-      setSinkingFunds((currentFunds) =>
-        currentFunds.map((fund) => {
-          if (fund.id !== savedFund.id) {
-            return fund
-          }
-
-          return savedFund
-        }),
-      )
 
       return ''
     } catch (error) {
@@ -1470,8 +1468,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
 
     const repaymentAmount = Math.min(amount, debtToUpdate.remainingAmount)
-    const nextRemainingAmount = cents(debtToUpdate.remainingAmount - repaymentAmount)
-
     const repaymentTransaction: Transaction = {
       id: createTransactionId(),
       title: `Remboursement ${debtToUpdate.title}`,
@@ -1503,11 +1499,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
       const balanceUpdates = getTransactionBalanceUpdates(transactionToStore)
 
-      const [savedDebt] = await Promise.all([
-        editDebt({
-          ...debtToUpdate,
-          remainingAmount: nextRemainingAmount,
-        }),
+      await Promise.all([
+        saveDebtRemainingUpdates([{ debtId: debtToUpdate.id, amount: -repaymentAmount }]),
         saveAccountBalanceUpdates(balanceUpdates),
       ])
 
@@ -1517,16 +1510,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       ])
 
       applyBalanceUpdates(balanceUpdates)
-
-      setDebts((currentDebts) =>
-        currentDebts.map((debt) => {
-          if (debt.id !== savedDebt.id) {
-            return debt
-          }
-
-          return savedDebt
-        }),
-      )
 
       return ''
     } catch (error) {

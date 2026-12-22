@@ -80,7 +80,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   (comptes, transactions, budgets, récurrents, objectifs, dettes,
   investissements) et appelle les services `src/services/*SupabaseService.ts`.
   Lecture côté composants : `useBudgetData()`.
-- **Enregistrer depuis un formulaire** : les fonctions d'ajout et de modification de `BudgetContext` rendent `''` ou le message d'échec ; `src/hooks/useSaving.ts` garde le formulaire ouvert et bloque le double envoi. Soldes : toujours via `latestAccounts` / `applyBalanceUpdates`, jamais `accounts` directement (imports en série).
+- **Enregistrer depuis un formulaire** : les fonctions d'ajout et de modification de `BudgetContext` rendent `''` ou le message d'échec ; `src/hooks/useSaving.ts` garde le formulaire ouvert et bloque le double envoi. Soldes : toujours via `latestAccounts` / `applyBalanceUpdates`, jamais `accounts` directement (imports en série). Les fonctions `save…Updates` relisent le montant en base avant de calculer (budget à deux, deux appareils) : ne pas repartir de l'état affiché. Montants tapés : `parseAmount` de `src/lib/amounts.ts`, au centime.
 - **Curseurs et choix au toucher** : `src/components/ui/AmountSlider.tsx` (montants, sur `PopSlider`), `ChoicePills.tsx` (catégories, comptes), calculs dans `src/lib/amounts.ts` et `sliderValues.ts`, habitudes et moyennes dans `src/lib/spendingHabits.ts` (testés). `PopSlider` est le même que dans les recettes, aux couleurs près.
 - **Quel carnet est ouvert** : `src/context/BudgetSpaceContext.tsx`
   (`activeOwnerId`, Budget à deux). Les services reçoivent **toujours**

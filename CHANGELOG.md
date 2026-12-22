@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-22
 
+### Soldes justes à deux ou sur deux appareils (#64)
+
+- **Ce qui change** : quand deux personnes ou deux appareils enregistrent des mouvements chacun de leur côté, tous sont comptés dans le solde, la dette ou l'épargne. Supprimer un mouvement déjà supprimé ailleurs ne recrédite plus le compte.
+- **Pourquoi** : le nouveau montant était calculé à partir de celui affiché à l'écran. Le second enregistrement effaçait donc l'effet du premier.
+- **À savoir** : chaque calcul relit d'abord le montant en base (`saveAccountBalanceUpdates` et les fonctions `save…Updates`), ne jamais repartir de l'état affiché. L'écran de l'autre appareil se met à jour à son prochain mouvement ou au rechargement. Deux enregistrements à la même fraction de seconde peuvent encore se croiser. Les soldes faussés avant cette date sont à corriger sur la page Comptes.
+
 ### Montants au centime et milliers acceptés (#63)
 
 - **Ce qui change** : tous les montants s'enregistrent au centime (« 12,345 » devient 12,35 €) et « 1 234,56 » ou « 1.234,56 » se tapent sans erreur, filtres compris. Les soldes, dettes et épargnes sont arrondis après chaque mouvement.

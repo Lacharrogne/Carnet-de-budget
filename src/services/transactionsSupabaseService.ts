@@ -120,13 +120,17 @@ export async function editTransaction(transaction: Transaction) {
   return mapTransactionFromRow(data as TransactionRow)
 }
 
-export async function removeTransaction(transactionId: string) {
-  const { error } = await supabase
+/** Rend `false` si la transaction n'existait déjà plus. */
+export async function removeTransaction(transactionId: string): Promise<boolean> {
+  const { data, error } = await supabase
     .from('transactions')
     .delete()
     .eq('id', transactionId)
+    .select('id')
 
   if (error) {
     throw error
   }
+
+  return (data ?? []).length > 0
 }
