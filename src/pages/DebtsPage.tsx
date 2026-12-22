@@ -15,11 +15,11 @@ import {
   Trash2,
   TrendingDown,
   WalletCards,
-  X,
 } from 'lucide-react'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
+import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import type { Debt } from '../types/debt'
 import { formatCurrency } from '../utils/formatCurrency'
@@ -123,48 +123,11 @@ function NoAccountWarning() {
   )
 }
 
-function BudgetErrorBanner({
-  message,
-  onClose,
-}: {
-  message: string
-  onClose: () => void
-}) {
-  return (
-    <section className="rounded-[2rem] border border-rose-100 bg-rose-50 p-5 text-rose-900 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-rose-700 shadow-sm">
-            <AlertTriangle className="h-5 w-5" />
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-rose-700">
-              Une erreur est survenue
-            </p>
-
-            <p className="mt-1 text-sm leading-6 text-rose-800">{message}</p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-full bg-white p-2 text-rose-600 transition hover:bg-rose-100"
-          aria-label="Fermer l’erreur"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-    </section>
-  )
-}
-
 export default function DebtsPage() {
+  const { isSaving, save } = useSaving()
   const {
     accounts,
     debts,
-    budgetError,
     clearBudgetError,
     addDebt,
     updateDebt,
@@ -349,7 +312,7 @@ export default function DebtsPage() {
     setRepaymentFormError('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const title = formValues.title.trim()
@@ -400,16 +363,16 @@ export default function DebtsPage() {
       interestRate,
     }
 
-    if (debtToEdit) {
-      updateDebt(nextDebt)
-    } else {
-      addDebt(nextDebt)
-    }
+    const isSaved = await save(
+      () => (debtToEdit ? updateDebt(nextDebt) : addDebt(nextDebt)),
+      setFormError,
+    )
+    if (!isSaved) return
 
     closeForm()
   }
 
-  function handleRepaymentSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleRepaymentSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!debtToRepay) {
@@ -435,11 +398,11 @@ export default function DebtsPage() {
       return
     }
 
-    repayDebtFromAccount(
-      debtToRepay.id,
-      repaymentFormValues.accountId,
-      amount,
+    const isSaved = await save(
+      () => repayDebtFromAccount(debtToRepay.id, repaymentFormValues.accountId, amount),
+      setRepaymentFormError,
     )
+    if (!isSaved) return
 
     closeRepaymentForm()
   }
@@ -487,10 +450,6 @@ export default function DebtsPage() {
       </section>
 
       {!canRepay && <NoAccountWarning />}
-
-      {budgetError && (
-        <BudgetErrorBanner message={budgetError} onClose={clearBudgetError} />
-      )}
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <PageStatCard
@@ -670,6 +629,7 @@ export default function DebtsPage() {
 
       {shouldShowForm && (
         <DebtFormModal
+          isSaving={isSaving}
           formValues={formValues}
           formError={formError}
           isEditing={Boolean(debtToEdit)}
@@ -683,6 +643,7 @@ export default function DebtsPage() {
 
       {debtToRepay && (
         <RepaymentFormModal
+          isSaving={isSaving}
           debt={debtToRepay}
           accounts={accounts}
           formValues={repaymentFormValues}

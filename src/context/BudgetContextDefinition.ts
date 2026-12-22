@@ -26,60 +26,61 @@ export type BudgetContextValue = {
   debts: Debt[]
   investments: Investment[]
 
-  addAccount: (account: Account) => void
-  updateAccount: (account: Account) => void
+  // Enregistrements : la promesse rend '' si c'est fait, sinon le message à afficher.
+  addAccount: (account: Account) => Promise<string>
+  updateAccount: (account: Account) => Promise<string>
   updateAccountBalance: (accountId: string, balance: number) => void
   deleteAccount: (accountId: string) => void
 
-  addTransaction: (transaction: Transaction) => void
-  updateTransaction: (transaction: Transaction) => void
+  addTransaction: (transaction: Transaction) => Promise<string>
+  updateTransaction: (transaction: Transaction) => Promise<string>
   deleteTransaction: (transactionId: string) => void
 
-  addMonthlyBudget: (budget: MonthlyBudget) => void
+  addMonthlyBudget: (budget: MonthlyBudget) => Promise<string>
   updateMonthlyBudgetLimit: (
     categoryId: BudgetCategoryId,
     limit: number,
     monthKey?: string,
-  ) => void
+  ) => Promise<string>
   resetMonthlyBudgets: () => void
 
-  addRecurringPayment: (payment: RecurringPayment) => void
-  updateRecurringPayment: (payment: RecurringPayment) => void
+  addRecurringPayment: (payment: RecurringPayment) => Promise<string>
+  updateRecurringPayment: (payment: RecurringPayment) => Promise<string>
   toggleRecurringPayment: (paymentId: string) => void
   deleteRecurringPayment: (paymentId: string) => void
 
-  addSavingGoal: (goal: SavingGoal) => void
-  updateSavingGoal: (goal: SavingGoal) => void
+  addSavingGoal: (goal: SavingGoal) => Promise<string>
+  updateSavingGoal: (goal: SavingGoal) => Promise<string>
   updateSavingGoalAmount: (goalId: string, amount: number) => void
   saveMoneyToGoalFromAccount: (
   goalId: string,
   accountId: string,
   amount: number,
-) => void
+) => Promise<string>
   deleteSavingGoal: (goalId: string) => void
 
-  addSinkingFund: (fund: SinkingFund) => void
-  updateSinkingFund: (fund: SinkingFund) => void
+  addSinkingFund: (fund: SinkingFund) => Promise<string>
+  updateSinkingFund: (fund: SinkingFund) => Promise<string>
   updateSinkingFundAmount: (fundId: string, amount: number) => void
   saveMoneyToSinkingFundFromAccount: (
   fundId: string,
   accountId: string,
   amount: number,
-) => void
+) => Promise<string>
   deleteSinkingFund: (fundId: string) => void
 
-  addDebt: (debt: Debt) => void
-  updateDebt: (debt: Debt) => void
+  addDebt: (debt: Debt) => Promise<string>
+  updateDebt: (debt: Debt) => Promise<string>
   updateDebtRemainingAmount: (debtId: string, amount: number) => void
   repayDebtFromAccount: (
     debtId: string,
     accountId: string,
     amount: number,
-  ) => void
+  ) => Promise<string>
   deleteDebt: (debtId: string) => void
 
-  addInvestment: (investment: Investment) => void
-  updateInvestment: (investment: Investment) => void
+  addInvestment: (investment: Investment) => Promise<string>
+  updateInvestment: (investment: Investment) => Promise<string>
   updateInvestmentCurrentValue: (
     investmentId: string,
     currentValue: number,

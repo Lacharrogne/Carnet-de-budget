@@ -35,7 +35,7 @@ type PreviewRow = {
 type Props = {
   accounts: Account[]
   existingTransactions: Transaction[]
-  onImport: (transactions: Transaction[]) => Promise<void>
+  onImport: (transactions: Transaction[]) => Promise<string>
   onClose: () => void
 }
 
@@ -78,7 +78,7 @@ export default function ImportTransactionsModal({
     reader.onload = () => {
       const result = parseCsv(String(reader.result ?? ''))
       if (result.headers.length === 0 || result.rows.length === 0) {
-        setError('Fichier vide ou illisible. Vérifie que c’est bien un CSV.')
+        setError('Fichier vide ou illisible. Vérifiez que c’est bien un CSV.')
         return
       }
       setParsed(result)
@@ -155,18 +155,25 @@ export default function ImportTransactionsModal({
       note: 'Importé depuis un relevé',
     }))
 
-    try {
-      let done = 0
-      for (const transaction of toCreate) {
-        await onImport([transaction])
-        done += 1
-        setProgress(done)
+    for (const [done, transaction] of toCreate.entries()) {
+      const problem = await onImport([transaction])
+
+      if (problem) {
+        // Les lignes déjà passées sont décochées : relancer reprend à la suite.
+        setExcluded(new Set([...excluded, ...included.slice(0, done).map((row) => row.index)]))
+        setError(
+          done > 0
+            ? `${done} opération${done > 1 ? 's' : ''} sur ${toCreate.length} importée${done > 1 ? 's' : ''}. ${problem} Relancez l’import pour ajouter les suivantes.`
+            : problem,
+        )
+        setImporting(false)
+        return
       }
-      onClose()
-    } catch {
-      setError('Une erreur est survenue pendant l’import. Réessaie.')
-      setImporting(false)
+
+      setProgress(done + 1)
     }
+
+    onClose()
   }
 
   // Échap ferme la fenêtre, sauf pendant un import en cours.

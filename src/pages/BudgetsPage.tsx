@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import EnvelopesCard from '../components/budgets/EnvelopesCard'
 import { useSearchParams } from 'react-router'
 import {
@@ -17,6 +17,11 @@ import {
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import MonthSwitcher from '../components/layout/MonthSwitcher'
 import { useDialogA11y } from '../hooks/useDialogA11y'
+import { AmountSlider } from '../components/ui/AmountSlider'
+import { CategoryPills } from '../components/ui/ChoicePills'
+import { amountOf, roundCeiling } from '../lib/amounts'
+import { getAverageSpending, type SpendingAverage } from '../lib/spendingHabits'
+import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import { useSelectedMonth } from '../context/useSelectedMonth'
 import { budgetCategories } from '../data/budgetCategories'
@@ -31,8 +36,9 @@ type BudgetFormValues = {
   limit: string
 }
 
+// Un budget limite des dépenses : ni virements, ni revenus.
 const budgetCategoryOptions = budgetCategories.filter((category) => {
-  return category.id !== 'transfer'
+  return category.id !== 'transfer' && category.id !== 'salary'
 })
 
 const defaultBudgetFormValues: BudgetFormValues = {
@@ -235,6 +241,16 @@ function getBudgetStatusClasses(status: string) {
   }
 }
 
+function averageMarker(average: SpendingAverage | null) {
+  return average ? { value: average.amount, label: 'Dépense moyenne' } : null
+}
+
+function averageHint(average: SpendingAverage | null) {
+  if (!average) return undefined
+  const period = average.months > 1 ? `les ${average.months} derniers mois suivis` : 'le dernier mois suivi'
+  return `Repère jaune : ${formatCurrency(average.amount)} dépensés en moyenne sur ${period}.`
+}
+
 function BudgetCategoryCard({
   categoryId,
   emoji,
@@ -245,6 +261,7 @@ function BudgetCategoryCard({
   remaining,
   percentage,
   status,
+  average,
   onLimitChange,
 }: {
   categoryId: BudgetCategoryId
@@ -256,20 +273,43 @@ function BudgetCategoryCard({
   remaining: number
   percentage: number
   status: string
-  onLimitChange: (categoryId: BudgetCategoryId, value: number) => void
+  average: SpendingAverage | null
+  onLimitChange: (categoryId: BudgetCategoryId, value: number) => Promise<string>
 }) {
   const statusClasses = getBudgetStatusClasses(status)
   const [limitInput, setLimitInput] = useState(String(limit))
+  // Échelle fixée à l'ouverture : elle ne doit pas bouger sous le doigt.
+  const [scale] = useState(() =>
+    roundCeiling(Math.max(limit, spent, average?.amount ?? 0, 100) * 1.5),
+  )
 
-  function handleLimitBlur() {
-    const nextLimit = parseBudgetAmount(limitInput)
+  // Le curseur envoie des dizaines de valeurs : on enregistre quand il se pose.
+  const saveTimer = useRef<number | undefined>(undefined)
+  const pendingSave = useRef<(() => void) | null>(null)
+  useEffect(
+    () => () => {
+      window.clearTimeout(saveTimer.current)
+      pendingSave.current?.()
+    },
+    [],
+  )
 
-    if (!Number.isFinite(nextLimit) || nextLimit < 0) {
-      setLimitInput(String(limit))
-      return
+  function handleLimitInput(value: string) {
+    setLimitInput(value)
+    window.clearTimeout(saveTimer.current)
+    pendingSave.current = null
+
+    const nextLimit = amountOf(value)
+    if (nextLimit === null) return
+
+    pendingSave.current = () => {
+      pendingSave.current = null
+      void onLimitChange(categoryId, nextLimit).then((problem) => {
+        // Refusé : on remontre le budget réellement enregistré.
+        if (problem) setLimitInput(String(limit))
+      })
     }
-
-    onLimitChange(categoryId, nextLimit)
+    saveTimer.current = window.setTimeout(() => pendingSave.current?.(), 700)
   }
 
   return (
@@ -298,7 +338,7 @@ function BudgetCategoryCard({
         </span>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-stone-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Dépensé
@@ -307,25 +347,6 @@ function BudgetCategoryCard({
           <p className="tabular mt-2 text-2xl font-black text-slate-950">
             {formatCurrency(spent)}
           </p>
-        </div>
-
-        <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-            Budget
-          </p>
-
-          <div className="mt-2 flex items-center gap-2">
-            <input
-              aria-label="Montant du budget en euros"
-              value={limitInput}
-              onChange={(event) => setLimitInput(event.target.value)}
-              onBlur={handleLimitBlur}
-              inputMode="decimal"
-              className="w-32 rounded-2xl border-2 border-slate-900 bg-white px-4 py-3 text-lg font-black text-slate-950 outline-none transition focus:shadow-md"
-            />
-
-            <span className="font-black text-slate-500">€</span>
-          </div>
         </div>
 
         <div className="rounded-2xl bg-stone-50 p-4">
@@ -341,6 +362,17 @@ function BudgetCategoryCard({
               : formatOutflow(remaining)}
           </p>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <AmountSlider
+          label="Budget du mois"
+          value={limitInput}
+          onChange={handleLimitInput}
+          max={scale}
+          marker={averageMarker(average)}
+          hint={averageHint(average)}
+        />
       </div>
 
       <div className="mt-6">
@@ -376,24 +408,24 @@ function BudgetCategoryCard({
 }
 
 function BudgetFormModal({
+  isSaving,
   formValues,
   formError,
   availableCategories,
+  average,
   onClose,
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   formValues: BudgetFormValues
   formError: string
   availableCategories: typeof budgetCategoryOptions
+  average: SpendingAverage | null
   onClose: () => void
   onChange: (values: BudgetFormValues) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
-  const selectedCategory =
-    budgetCategoryOptions.find((category) => category.id === formValues.category) ??
-    budgetCategoryOptions[0]
-
   const dialogRef = useDialogA11y<HTMLFormElement>(onClose)
 
   return (
@@ -441,69 +473,21 @@ function BudgetFormModal({
         <div className="space-y-5 p-5">
           {availableCategories.length > 0 ? (
             <>
-              <div className="rounded-[1.5rem] border border-stone-200 bg-stone-50 p-4">
-                <div className="flex items-center gap-4">
-                  <div className="rounded-2xl bg-white p-4">
-                    <span className="text-3xl">{selectedCategory.emoji}</span>
-                  </div>
+              <CategoryPills
+                categories={availableCategories}
+                value={formValues.category}
+                onChange={(category) => onChange({ ...formValues, category })}
+              />
 
-                  <div>
-                    <p className="font-black text-slate-950">
-                      {selectedCategory.name}
-                    </p>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      {selectedCategory.description}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <label className="block">
-                <span className="text-sm font-black text-slate-700">
-                  Catégorie
-                </span>
-
-                <select
-                  value={formValues.category}
-                  onChange={(event) =>
-                    onChange({
-                      ...formValues,
-                      category: event.target.value as BudgetCategoryId,
-                    })
-                  }
-                  className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-                >
-                  {availableCategories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.emoji} {category.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="text-sm font-black text-slate-700">
-                  Budget prévu
-                </span>
-
-                <div className="mt-2 flex h-12 items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 transition focus-within:border-emerald-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-100">
-                  <input
-                    value={formValues.limit}
-                    onChange={(event) =>
-                      onChange({
-                        ...formValues,
-                        limit: event.target.value,
-                      })
-                    }
-                    placeholder="Ex : 250"
-                    inputMode="decimal"
-                    className="w-full bg-transparent text-sm font-medium text-slate-950 outline-none placeholder:text-slate-400"
-                  />
-
-                  <span className="font-black text-slate-500">€</span>
-                </div>
-              </label>
+              <AmountSlider
+                label="Budget prévu"
+                value={formValues.limit}
+                onChange={(limit) => onChange({ ...formValues, limit })}
+                max={average ? roundCeiling(average.amount * 2) : 600}
+                restingValue={average?.amount ?? 200}
+                marker={averageMarker(average)}
+                hint={averageHint(average)}
+              />
             </>
           ) : (
             <div className="rounded-[1.5rem] border border-emerald-100 bg-emerald-50 p-5">
@@ -537,11 +521,11 @@ function BudgetFormModal({
 
           <button
             type="submit"
-            disabled={availableCategories.length === 0}
+            disabled={isSaving || availableCategories.length === 0}
             className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-stone-300"
           >
-            Ajouter le budget
-          </button>
+              {isSaving ? 'Enregistrement…' : 'Ajouter le budget'}
+            </button>
         </div>
       </form>
     </div>
@@ -549,6 +533,7 @@ function BudgetFormModal({
 }
 
 export default function BudgetsPage() {
+  const { isSaving, save } = useSaving()
   const {
     transactions,
     recurringPayments,
@@ -640,7 +625,7 @@ export default function BudgetsPage() {
   })
 
   function handleLimitChange(categoryId: BudgetCategoryId, value: number) {
-    updateMonthlyBudgetLimit(categoryId, Math.max(value, 0), monthKey)
+    return updateMonthlyBudgetLimit(categoryId, Math.max(value, 0), monthKey)
   }
 
   function clearActionParam() {
@@ -670,7 +655,7 @@ export default function BudgetsPage() {
     }
   }
 
-  function handleBudgetSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleBudgetSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const limit = parseBudgetAmount(displayedBudgetFormValues.limit)
@@ -703,12 +688,17 @@ export default function BudgetsPage() {
       return
     }
 
-    addMonthlyBudget({
-      id: `${monthKey}-${displayedBudgetFormValues.category}`,
-      month: monthKey,
-      category: displayedBudgetFormValues.category,
-      limit,
-    })
+    const isSaved = await save(
+      () =>
+        addMonthlyBudget({
+          id: `${monthKey}-${displayedBudgetFormValues.category}`,
+          month: monthKey,
+          category: displayedBudgetFormValues.category,
+          limit,
+        }),
+      setBudgetFormError,
+    )
+    if (!isSaved) return
 
     setBudgetFormValues(defaultBudgetFormValues)
     setBudgetFormError('')
@@ -960,7 +950,7 @@ export default function BudgetsPage() {
           {filteredBudgets.length > 0 ? (
             filteredBudgets.map((budget) => (
               <BudgetCategoryCard
-                key={`${budget.category.id}-${budget.limit}`}
+                key={`${monthKey}-${budget.category.id}`}
                 categoryId={budget.category.id}
                 emoji={budget.category.emoji}
                 name={budget.category.name}
@@ -970,6 +960,7 @@ export default function BudgetsPage() {
                 remaining={budget.remaining}
                 percentage={budget.percentage}
                 status={budget.status}
+                average={getAverageSpending(transactions, budget.category.id, monthKey)}
                 onLimitChange={handleLimitChange}
               />
             ))
@@ -1007,9 +998,11 @@ export default function BudgetsPage() {
 
       {shouldShowBudgetForm && (
         <BudgetFormModal
+          isSaving={isSaving}
           formValues={displayedBudgetFormValues}
           formError={budgetFormError}
           availableCategories={availableCategories}
+          average={getAverageSpending(transactions, displayedBudgetFormValues.category, monthKey)}
           onClose={closeBudgetForm}
           onChange={setBudgetFormValues}
           onSubmit={handleBudgetSubmit}

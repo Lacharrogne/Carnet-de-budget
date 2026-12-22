@@ -12,6 +12,39 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-22
 
+### Curseurs de montants, choix au toucher et habitudes (#62)
+
+- **Ce qui change** : les catégories et les comptes (avec leur solde) se
+  choisissent en les touchant, sans menu à dérouler. À l'ajout d'une
+  transaction, « Vos habitudes » propose ce qui revient au moins deux fois sur
+  90 jours : un toucher remplit tout, le montant reste modifiable. Un curseur
+  règle les montants qu'on ajuste : budget du mois (repère : dépense moyenne
+  des derniers mois), mise de côté, remboursement (solde restant sur le
+  compte), mensualité d'une dette et d'un fonds (durée restante), jour du mois
+  d'une charge fixe. Toucher la valeur permet de la taper au centime.
+- **Pourquoi** : reprendre dans ce carnet ce qui a servi dans le carnet de
+  sport. Le montant d'une transaction reste tapé : on le connaît au centime,
+  un curseur n'y servirait à rien.
+- **À savoir** : le budget du mois s'enregistre quand le curseur se pose
+  (0,7 s). « Revenus » n'est plus proposé pour un nouveau budget ; un budget
+  existant sur cette catégorie reste affiché.
+
+### Enregistrements refusés et soldes après un import CSV (#62)
+
+- **Ce qui change** : quand un enregistrement échoue, le formulaire reste ouvert
+  avec la saisie et dit quoi faire. Le bandeau d'erreur s'affiche sur toutes
+  les pages. L'import d'un relevé met à jour le solde pour chaque ligne et,
+  s'il est interrompu, reprend à la suite sans doublon.
+- **Pourquoi** : sur la plupart des pages, un échec fermait le formulaire sans
+  rien dire et la saisie était perdue. À l'import, chaque ligne repartait du
+  solde de départ : le solde enregistré ne comptait que la dernière.
+- **À savoir** : les soldes faussés par un ancien import ne sont pas recalculés,
+  il faut les corriger sur la page Comptes. Les fonctions d'enregistrement de
+  `BudgetContext` rendent `''` si c'est fait, sinon le message : passer par
+  `useSaving` dans un formulaire. Si le mouvement est créé mais pas le solde,
+  le formulaire se ferme (réessayer créerait un doublon) et le bandeau
+  l'explique.
+
 ### Budgets mensuels enregistrés sans contrainte en base (#61)
 
 - **Ce qui change** : fixer ou modifier un budget mensuel met à jour la ligne existante, ou la crée s'il n'y en a pas. L'import d'un relevé écarte les dates impossibles (31/02) au lieu de laisser la base les refuser.

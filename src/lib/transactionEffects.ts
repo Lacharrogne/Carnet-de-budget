@@ -29,14 +29,6 @@ export function createTransactionId() {
   return `transaction-${Date.now()}`
 }
 
-export function getErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    return error.message
-  }
-
-  return 'Une erreur inconnue est survenue.'
-}
-
 export function clampAmount(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
 }

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
+import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import { useHolderFilter } from '../context/useHolderFilter'
 import {
@@ -109,6 +110,7 @@ function EmptyAccountsCard({ onCreateAccount }: { onCreateAccount: () => void })
 }
 
 export default function AccountsPage() {
+  const { isSaving, save } = useSaving()
   const {
     accounts: allAccounts,
     transactions: allTransactions,
@@ -255,7 +257,7 @@ export default function AccountsPage() {
     setAccountFormError('')
   }
 
-  function handleAccountSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleAccountSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const name = accountFormValues.name.trim()
@@ -282,11 +284,11 @@ export default function AccountsPage() {
       holder: accountFormValues.holder.trim(),
     }
 
-    if (accountToEdit) {
-      updateAccount(nextAccount)
-    } else {
-      addAccount(nextAccount)
-    }
+    const isSaved = await save(
+      () => (accountToEdit ? updateAccount(nextAccount) : addAccount(nextAccount)),
+      setAccountFormError,
+    )
+    if (!isSaved) return
 
     closeAccountForm()
   }
@@ -567,6 +569,7 @@ export default function AccountsPage() {
 
       {isAccountFormOpen && (
         <AccountFormModal
+          isSaving={isSaving}
           formValues={accountFormValues}
           formError={accountFormError}
           isEditing={Boolean(accountToEdit)}
