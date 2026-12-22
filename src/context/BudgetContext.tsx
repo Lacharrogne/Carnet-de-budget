@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   createAccount,
   editAccount,
@@ -66,6 +66,7 @@ import { useAuth } from './useAuth'
 import { useBudgetSpace } from './useBudgetSpace'
 import { useDemoMode } from './DemoModeContext'
 import * as demoData from '../data/budgetDemoData'
+import { saveAdvice } from '../lib/saveAdvice'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { Sparkles } from 'lucide-react'
 import {
@@ -75,7 +76,6 @@ import {
   type SinkingFundAmountUpdate,
   getTodayDate,
   createTransactionId,
-  getErrorMessage,
   clampAmount,
   hydrateTransactionForBalance,
   mergeBalanceUpdates,
@@ -91,6 +91,9 @@ import {
   upsertMonthlyBudgetInList,
 } from '../lib/transactionEffects'
 
+const PARTIAL_SAVE_MESSAGE =
+  'Le mouvement est enregistré, mais un solde ou un montant lié n’a pas pu être mis à jour. Rechargez la page et vérifiez les soldes.'
+
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const { isDemo, exitDemo } = useDemoMode()
@@ -105,6 +108,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [budgetError, setBudgetError] = useState('')
 
   const [accounts, setAccounts] = useState<Account[]>([])
+  // Soldes les plus récents : pendant un import, les mouvements s'enchaînent
+  // sans attendre un nouveau rendu, et chacun doit repartir du solde précédent.
+  const latestAccounts = useRef(accounts)
+  useEffect(() => {
+    latestAccounts.current = accounts
+  }, [accounts])
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [monthlyBudgets, setMonthlyBudgets] = useState<MonthlyBudget[]>([])
   const [recurringPayments, setRecurringPayments] = useState<
@@ -115,8 +124,25 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [debts, setDebts] = useState<Debt[]>([])
   const [investments, setInvestments] = useState<Investment[]>([])
 
+  /** Affiche le problème et le rend au formulaire, qui reste ouvert avec la saisie. */
+  function fail(message: string) {
+    setBudgetError(message)
+    return message
+  }
+
   function clearBudgetError() {
     setBudgetError('')
+  }
+
+  /** À n'appeler qu'une fois tout enregistré : réessayer ne doit pas compter deux fois. */
+  function applyBalanceUpdates(balanceUpdates: BalanceUpdate[]) {
+    latestAccounts.current = updateAccountBalancesInList(
+      latestAccounts.current,
+      balanceUpdates,
+    )
+    setAccounts((currentAccounts) =>
+      updateAccountBalancesInList(currentAccounts, balanceUpdates),
+    )
   }
 
   async function saveAccountBalanceUpdates(balanceUpdates: BalanceUpdate[]) {
@@ -124,7 +150,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     await Promise.all(
       mergedUpdates.map(async (update) => {
-        const accountToUpdate = accounts.find((account) => {
+        const accountToUpdate = latestAccounts.current.find((account) => {
           return account.id === update.accountId
         })
 
@@ -364,9 +390,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
         if (isMounted) {
           setBudgetError(
-            `Impossible de charger les données du carnet : ${getErrorMessage(
-              error,
-            )}`,
+            `Impossible de charger les données du carnet. ${saveAdvice(error)}`,
           )
         }
       } finally {
@@ -383,9 +407,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
   }, [user, isDemo, budgetOwnerId, isSpaceReady])
 
-  async function addAccount(account: Account) {
+  async function addAccount(account: Account): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -394,15 +418,17 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const createdAccount = await createAccount(budgetOwnerId, account)
 
       setAccounts((currentAccounts) => [createdAccount, ...currentAccounts])
+
+      return ''
     } catch (error) {
       console.error('Erreur lors de la création du compte Supabase :', error)
-      setBudgetError(
-        `Impossible de créer ce compte : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de créer ce compte. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function updateAccount(updatedAccount: Account) {
+  async function updateAccount(updatedAccount: Account): Promise<string> {
     setBudgetError('')
 
     try {
@@ -417,10 +443,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedAccount
         }),
       )
+
+      return ''
     } catch (error) {
       console.error('Erreur lors de la modification du compte Supabase :', error)
-      setBudgetError(
-        `Impossible de modifier ce compte : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de modifier ce compte. ${saveAdvice(error)}`,
       )
     }
   }
@@ -446,7 +474,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de modifier ce solde : ${getErrorMessage(error)}`,
+        `Impossible de modifier ce solde. ${saveAdvice(error)}`,
       )
     }
   }
@@ -463,20 +491,23 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Erreur lors de la suppression du compte Supabase :', error)
       setBudgetError(
-        `Impossible de supprimer ce compte : ${getErrorMessage(error)}`,
+        `Impossible de supprimer ce compte. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function addTransaction(transaction: Transaction) {
+  async function addTransaction(transaction: Transaction): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
 
+    let isCreated = false
+
     try {
       const createdTransaction = await createTransaction(budgetOwnerId, transaction)
+      isCreated = true
 
       const transactionToStore = hydrateTransactionForBalance(
         createdTransaction,
@@ -509,27 +540,32 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         ...currentTransactions,
       ])
 
-      setAccounts((currentAccounts) =>
-        updateAccountBalancesInList(currentAccounts, balanceUpdates),
-      )
+      applyBalanceUpdates(balanceUpdates)
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la création de la transaction Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de créer cette transaction : ${getErrorMessage(error)}`,
+      if (isCreated) {
+        // Garder le formulaire ouvert ferait créer le mouvement une 2e fois.
+        setBudgetError(PARTIAL_SAVE_MESSAGE)
+        return ''
+      }
+      return fail(
+        `Impossible de créer cette transaction. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function updateTransaction(updatedTransaction: Transaction) {
+  async function updateTransaction(updatedTransaction: Transaction): Promise<string> {
     const previousTransaction = transactions.find((transaction) => {
       return transaction.id === updatedTransaction.id
     })
 
     if (!previousTransaction) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -599,16 +635,16 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }),
       )
 
-      setAccounts((currentAccounts) =>
-        updateAccountBalancesInList(currentAccounts, balanceUpdates),
-      )
+      applyBalanceUpdates(balanceUpdates)
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la modification de la transaction Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de modifier cette transaction : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de modifier cette transaction. ${saveAdvice(error)}`,
       )
     }
   }
@@ -659,23 +695,21 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }),
       )
 
-      setAccounts((currentAccounts) =>
-        updateAccountBalancesInList(currentAccounts, balanceUpdates),
-      )
+      applyBalanceUpdates(balanceUpdates)
     } catch (error) {
       console.error(
         'Erreur lors de la suppression de la transaction Supabase :',
         error,
       )
       setBudgetError(
-        `Impossible de supprimer cette transaction : ${getErrorMessage(error)}`,
+        `Impossible de supprimer cette transaction. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function addMonthlyBudget(budget: MonthlyBudget) {
+  async function addMonthlyBudget(budget: MonthlyBudget): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -691,10 +725,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setMonthlyBudgets((currentBudgets) =>
         upsertMonthlyBudgetInList(currentBudgets, savedBudget),
       )
+
+      return ''
     } catch (error) {
       console.error('Erreur lors de la création du budget Supabase :', error)
-      setBudgetError(
-        `Impossible de créer ce budget : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de créer ce budget. ${saveAdvice(error)}`,
       )
     }
   }
@@ -703,7 +739,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     categoryId: BudgetCategoryId,
     limit: number,
     monthKey?: string,
-  ) {
+  ): Promise<string> {
     if (!user || !monthKey) {
       setMonthlyBudgets((currentBudgets) =>
         currentBudgets.map((budget) => {
@@ -721,7 +757,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }),
       )
 
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -737,13 +773,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setMonthlyBudgets((currentBudgets) =>
         upsertMonthlyBudgetInList(currentBudgets, savedBudget),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la modification du budget Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de modifier ce budget : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de modifier ce budget. ${saveAdvice(error)}`,
       )
     }
   }
@@ -765,14 +803,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de réinitialiser les budgets : ${getErrorMessage(error)}`,
+        `Impossible de réinitialiser les budgets. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function addRecurringPayment(payment: RecurringPayment) {
+  async function addRecurringPayment(payment: RecurringPayment): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -784,18 +822,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         createdPayment,
         ...currentPayments,
       ])
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la création du paiement récurrent Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de créer ce paiement récurrent : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de créer ce paiement récurrent. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function updateRecurringPayment(updatedPayment: RecurringPayment) {
+  async function updateRecurringPayment(updatedPayment: RecurringPayment): Promise<string> {
     setBudgetError('')
 
     try {
@@ -810,15 +850,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedPayment
         }),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la modification du paiement récurrent Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de modifier ce paiement récurrent : ${getErrorMessage(
-          error,
-        )}`,
+      return fail(
+        `Impossible de modifier ce paiement récurrent. ${saveAdvice(error)}`,
       )
     }
   }
@@ -855,9 +895,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de changer l’état de ce paiement : ${getErrorMessage(
-          error,
-        )}`,
+        `Impossible de changer l’état de ce paiement. ${saveAdvice(error)}`,
       )
     }
   }
@@ -877,16 +915,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de supprimer ce paiement récurrent : ${getErrorMessage(
-          error,
-        )}`,
+        `Impossible de supprimer ce paiement récurrent. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function addSavingGoal(goal: SavingGoal) {
+  async function addSavingGoal(goal: SavingGoal): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -895,18 +931,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const createdGoal = await createSavingGoal(budgetOwnerId, goal)
 
       setSavingGoals((currentGoals) => [createdGoal, ...currentGoals])
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la création de l’objectif Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de créer cet objectif : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de créer cet objectif. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function updateSavingGoal(updatedGoal: SavingGoal) {
+  async function updateSavingGoal(updatedGoal: SavingGoal): Promise<string> {
     setBudgetError('')
 
     try {
@@ -921,13 +959,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedGoal
         }),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la modification de l’objectif Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de modifier cet objectif : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de modifier cet objectif. ${saveAdvice(error)}`,
       )
     }
   }
@@ -967,7 +1007,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de mettre à jour cet objectif : ${getErrorMessage(error)}`,
+        `Impossible de mettre à jour cet objectif. ${saveAdvice(error)}`,
       )
     }
   }
@@ -976,33 +1016,29 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     goalId: string,
     accountId: string,
     amount: number,
-  ) {
+  ): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     const goalToUpdate = savingGoals.find((goal) => goal.id === goalId)
 
     if (!goalToUpdate) {
-      setBudgetError('Impossible de trouver cet objectif.')
-      return
+      return fail('Impossible de trouver cet objectif.')
     }
 
     const accountToUpdate = accounts.find((account) => account.id === accountId)
 
     if (!accountToUpdate) {
-      setBudgetError('Choisis un compte valide pour cette mise de côté.')
-      return
+      return fail('Choisissez un compte valide pour cette mise de côté.')
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setBudgetError('Le montant mis de côté doit être supérieur à 0 €.')
-      return
+      return fail('Le montant mis de côté doit être supérieur à 0 €.')
     }
 
     if (goalToUpdate.currentAmount >= goalToUpdate.targetAmount) {
-      setBudgetError('Cet objectif est déjà atteint.')
-      return
+      return fail('Cet objectif est déjà atteint.')
     }
 
     const amountToSave = Math.min(
@@ -1027,11 +1063,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     setBudgetError('')
 
+    let isCreated = false
+
     try {
       const createdTransaction = await createTransaction(
         budgetOwnerId,
         savingTransaction,
       )
+      isCreated = true
 
       const transactionToStore = hydrateTransactionForBalance(
         createdTransaction,
@@ -1053,9 +1092,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         ...currentTransactions,
       ])
 
-      setAccounts((currentAccounts) =>
-        updateAccountBalancesInList(currentAccounts, balanceUpdates),
-      )
+      applyBalanceUpdates(balanceUpdates)
 
       setSavingGoals((currentGoals) =>
         currentGoals.map((goal) => {
@@ -1066,15 +1103,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedGoal
         }),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la mise de côté vers l’objectif Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible d’enregistrer cette mise de côté : ${getErrorMessage(
-          error,
-        )}`,
+      if (isCreated) {
+        // Garder le formulaire ouvert ferait créer le mouvement une 2e fois.
+        setBudgetError(PARTIAL_SAVE_MESSAGE)
+        return ''
+      }
+      return fail(
+        `Impossible d’enregistrer cette mise de côté. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1094,14 +1136,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de supprimer cet objectif : ${getErrorMessage(error)}`,
+        `Impossible de supprimer cet objectif. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function addSinkingFund(fund: SinkingFund) {
+  async function addSinkingFund(fund: SinkingFund): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -1110,15 +1152,17 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const createdFund = await createSinkingFund(budgetOwnerId, fund)
 
       setSinkingFunds((currentFunds) => [createdFund, ...currentFunds])
+
+      return ''
     } catch (error) {
       console.error('Erreur lors de la création du fonds Supabase :', error)
-      setBudgetError(
-        `Impossible de créer ce fonds : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de créer ce fonds. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function updateSinkingFund(updatedFund: SinkingFund) {
+  async function updateSinkingFund(updatedFund: SinkingFund): Promise<string> {
     setBudgetError('')
 
     try {
@@ -1133,10 +1177,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedFund
         }),
       )
+
+      return ''
     } catch (error) {
       console.error('Erreur lors de la modification du fonds Supabase :', error)
-      setBudgetError(
-        `Impossible de modifier ce fonds : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de modifier ce fonds. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1173,7 +1219,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Erreur lors de la mise à jour du fonds Supabase :', error)
       setBudgetError(
-        `Impossible de mettre à jour ce fonds : ${getErrorMessage(error)}`,
+        `Impossible de mettre à jour ce fonds. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1182,33 +1228,29 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     fundId: string,
     accountId: string,
     amount: number,
-  ) {
+  ): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     const fundToUpdate = sinkingFunds.find((fund) => fund.id === fundId)
 
     if (!fundToUpdate) {
-      setBudgetError('Impossible de trouver ce fonds.')
-      return
+      return fail('Impossible de trouver ce fonds.')
     }
 
     const accountToUpdate = accounts.find((account) => account.id === accountId)
 
     if (!accountToUpdate) {
-      setBudgetError('Choisis un compte valide pour cette mise de côté.')
-      return
+      return fail('Choisissez un compte valide pour cette mise de côté.')
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setBudgetError('Le montant mis de côté doit être supérieur à 0 €.')
-      return
+      return fail('Le montant mis de côté doit être supérieur à 0 €.')
     }
 
     if (fundToUpdate.currentAmount >= fundToUpdate.targetAmount) {
-      setBudgetError('Ce fonds est déjà complet.')
-      return
+      return fail('Ce fonds est déjà complet.')
     }
 
     const amountToSave = Math.min(
@@ -1233,11 +1275,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     setBudgetError('')
 
+    let isCreated = false
+
     try {
       const createdTransaction = await createTransaction(
         budgetOwnerId,
         savingTransaction,
       )
+      isCreated = true
 
       const transactionToStore = hydrateTransactionForBalance(
         createdTransaction,
@@ -1259,9 +1304,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         ...currentTransactions,
       ])
 
-      setAccounts((currentAccounts) =>
-        updateAccountBalancesInList(currentAccounts, balanceUpdates),
-      )
+      applyBalanceUpdates(balanceUpdates)
 
       setSinkingFunds((currentFunds) =>
         currentFunds.map((fund) => {
@@ -1272,15 +1315,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedFund
         }),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la mise de côté vers le fonds Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible d’enregistrer cette mise de côté : ${getErrorMessage(
-          error,
-        )}`,
+      if (isCreated) {
+        // Garder le formulaire ouvert ferait créer le mouvement une 2e fois.
+        setBudgetError(PARTIAL_SAVE_MESSAGE)
+        return ''
+      }
+      return fail(
+        `Impossible d’enregistrer cette mise de côté. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1297,14 +1345,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Erreur lors de la suppression du fonds Supabase :', error)
       setBudgetError(
-        `Impossible de supprimer ce fonds : ${getErrorMessage(error)}`,
+        `Impossible de supprimer ce fonds. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function addDebt(debt: Debt) {
+  async function addDebt(debt: Debt): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -1313,15 +1361,17 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const createdDebt = await createDebt(budgetOwnerId, debt)
 
       setDebts((currentDebts) => [createdDebt, ...currentDebts])
+
+      return ''
     } catch (error) {
       console.error('Erreur lors de la création de la dette Supabase :', error)
-      setBudgetError(
-        `Impossible de créer cette dette : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de créer cette dette. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function updateDebt(updatedDebt: Debt) {
+  async function updateDebt(updatedDebt: Debt): Promise<string> {
     setBudgetError('')
 
     try {
@@ -1336,13 +1386,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedDebt
         }),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la modification de la dette Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de modifier cette dette : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de modifier cette dette. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1382,7 +1434,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de mettre à jour cette dette : ${getErrorMessage(error)}`,
+        `Impossible de mettre à jour cette dette. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1391,33 +1443,29 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     debtId: string,
     accountId: string,
     amount: number,
-  ) {
+  ): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     const debtToUpdate = debts.find((debt) => debt.id === debtId)
 
     if (!debtToUpdate) {
-      setBudgetError('Impossible de trouver cette dette.')
-      return
+      return fail('Impossible de trouver cette dette.')
     }
 
     const accountToUpdate = accounts.find((account) => account.id === accountId)
 
     if (!accountToUpdate) {
-      setBudgetError('Choisis un compte valide pour ce remboursement.')
-      return
+      return fail('Choisissez un compte valide pour ce remboursement.')
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setBudgetError('Le montant du remboursement doit être supérieur à 0 €.')
-      return
+      return fail('Le montant du remboursement doit être supérieur à 0 €.')
     }
 
     if (debtToUpdate.remainingAmount <= 0) {
-      setBudgetError('Cette dette est déjà remboursée.')
-      return
+      return fail('Cette dette est déjà remboursée.')
     }
 
     const repaymentAmount = Math.min(amount, debtToUpdate.remainingAmount)
@@ -1438,11 +1486,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     setBudgetError('')
 
+    let isCreated = false
+
     try {
       const createdTransaction = await createTransaction(
         budgetOwnerId,
         repaymentTransaction,
       )
+      isCreated = true
 
       const transactionToStore = hydrateTransactionForBalance(
         createdTransaction,
@@ -1464,9 +1515,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         ...currentTransactions,
       ])
 
-      setAccounts((currentAccounts) =>
-        updateAccountBalancesInList(currentAccounts, balanceUpdates),
-      )
+      applyBalanceUpdates(balanceUpdates)
 
       setDebts((currentDebts) =>
         currentDebts.map((debt) => {
@@ -1477,13 +1526,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedDebt
         }),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors du remboursement de la dette Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible d’enregistrer ce remboursement : ${getErrorMessage(error)}`,
+      if (isCreated) {
+        // Garder le formulaire ouvert ferait créer le mouvement une 2e fois.
+        setBudgetError(PARTIAL_SAVE_MESSAGE)
+        return ''
+      }
+      return fail(
+        `Impossible d’enregistrer ce remboursement. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1503,14 +1559,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de supprimer cette dette : ${getErrorMessage(error)}`,
+        `Impossible de supprimer cette dette. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function addInvestment(investment: Investment) {
+  async function addInvestment(investment: Investment): Promise<string> {
     if (!user) {
-      return
+      return ''
     }
 
     setBudgetError('')
@@ -1522,18 +1578,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         createdInvestment,
         ...currentInvestments,
       ])
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la création de l’investissement Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de créer cet investissement : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de créer cet investissement. ${saveAdvice(error)}`,
       )
     }
   }
 
-  async function updateInvestment(updatedInvestment: Investment) {
+  async function updateInvestment(updatedInvestment: Investment): Promise<string> {
     setBudgetError('')
 
     try {
@@ -1548,13 +1606,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           return savedInvestment
         }),
       )
+
+      return ''
     } catch (error) {
       console.error(
         'Erreur lors de la modification de l’investissement Supabase :',
         error,
       )
-      setBudgetError(
-        `Impossible de modifier cet investissement : ${getErrorMessage(error)}`,
+      return fail(
+        `Impossible de modifier cet investissement. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1594,9 +1654,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de mettre à jour cet investissement : ${getErrorMessage(
-          error,
-        )}`,
+        `Impossible de mettre à jour cet investissement. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1618,9 +1676,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de supprimer cet investissement : ${getErrorMessage(
-          error,
-        )}`,
+        `Impossible de supprimer cet investissement. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1648,7 +1704,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         error,
       )
       setBudgetError(
-        `Impossible de réinitialiser les objectifs : ${getErrorMessage(error)}`,
+        `Impossible de réinitialiser les objectifs. ${saveAdvice(error)}`,
       )
     }
   }
@@ -1727,10 +1783,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   // d'enregistrement ouvre une invitation à créer son compte.
   const exposed: BudgetContextValue = isDemo
     ? (Object.fromEntries(
+        // eslint-disable-next-line react-hooks/refs -- Les fonctions sont remplacées, jamais appelées pendant le rendu.
         Object.entries(value).map(([key, entry]) => [
           key,
           typeof entry === 'function' && key !== 'clearBudgetError'
-            ? async () => setIsDemoPromptOpen(true)
+            ? async () => {
+                setIsDemoPromptOpen(true)
+                return ''
+              }
             : entry,
         ]),
       ) as BudgetContextValue)

@@ -1,11 +1,14 @@
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
+import { AmountSlider } from '../ui/AmountSlider'
+import { amountOf, formatMonths, monthsToCover, roundCeiling } from '../../lib/amounts'
 import { EmojiPicker } from '../ui/EmojiPicker'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { type SinkingFundFormValues } from './goalsHelpers'
 
 export function SinkingFundFormModal({
+  isSaving,
   formValues,
   formError,
   isEditing,
@@ -15,6 +18,7 @@ export function SinkingFundFormModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   formValues: SinkingFundFormValues
   formError: string
   isEditing: boolean
@@ -25,6 +29,11 @@ export function SinkingFundFormModal({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose)
+  const remaining = Math.max(
+    (amountOf(formValues.targetAmount) ?? 0) - (amountOf(formValues.currentAmount) ?? 0),
+    0,
+  )
+  const months = monthsToCover(remaining, amountOf(formValues.monthlyContribution))
 
   function updateField<Field extends keyof SinkingFundFormValues>(
     field: Field,
@@ -144,21 +153,18 @@ export function SinkingFundFormModal({
             </label>
           </div>
 
-          <label className="block">
-            <span className="text-sm font-bold text-slate-700">
-              Mise de côté prévue chaque mois
-            </span>
-
-            <input
-              value={formValues.monthlyContribution}
-              onChange={(event) =>
-                updateField('monthlyContribution', event.target.value)
-              }
-              placeholder="Ex : 50"
-              inputMode="decimal"
-              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
-            />
-          </label>
+          <AmountSlider
+            label="Mise de côté chaque mois"
+            value={formValues.monthlyContribution}
+            onChange={(value) => updateField('monthlyContribution', value)}
+            max={remaining > 0 ? Math.min(remaining, roundCeiling(remaining / 2)) : 200}
+            restingValue={remaining > 0 ? remaining / 12 : 50}
+            hint={
+              remaining > 0 && months !== null
+                ? `Fonds complet dans ${formatMonths(months)} à ce rythme.`
+                : 'Indiquez le montant cible pour voir en combien de temps le fonds sera complet.'
+            }
+          />
 
           {formError && (
             <div className="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
@@ -177,9 +183,10 @@ export function SinkingFundFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              {isEditing ? 'Enregistrer les modifications' : 'Ajouter le fonds'}
+              {isSaving ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Ajouter le fonds'}
             </button>
           </div>
         </form>

@@ -12,7 +12,7 @@ type EnvelopesCardProps = {
   monthlyBudgets: MonthlyBudget[]
   monthKey: string
   /** Crée l'enveloppe ; en cas d'échec, le contexte affiche lui-même son bandeau d'erreur. */
-  onAddBudget: (budget: MonthlyBudget) => void | Promise<void>
+  onAddBudget: (budget: MonthlyBudget) => Promise<string>
 }
 
 /**
@@ -37,15 +37,14 @@ export default function EnvelopesCard({
   async function copyPreviousEnvelopes() {
     setCopying(true)
     setMessage('')
-    try {
-      for (const budget of toCopy) {
-        await onAddBudget(budget)
+    for (const budget of toCopy) {
+      const problem = await onAddBudget(budget)
+      if (problem) {
+        setMessage(problem)
+        break
       }
-    } catch {
-      setMessage('La reprise n’a pas abouti. Réessayez dans un instant.')
-    } finally {
-      setCopying(false)
     }
+    setCopying(false)
   }
 
   if (summary.source === 'none' && toCopy.length === 0) return null

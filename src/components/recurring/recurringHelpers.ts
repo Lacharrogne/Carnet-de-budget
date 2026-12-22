@@ -31,7 +31,7 @@ export const defaultRecurringPaymentFormValues: RecurringPaymentFormValues = {
   title: '',
   amount: '',
   dayOfMonth: '1',
-  category: recurringCategoryOptions[0].id,
+  category: 'subscriptions',
   accountId: '',
   type: 'expense',
 }

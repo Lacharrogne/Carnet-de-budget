@@ -21,6 +21,7 @@ import {
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
+import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import type { SavingGoal, SinkingFund } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
@@ -104,6 +105,7 @@ function PageStatCard({
 }
 
 export default function GoalsPage() {
+  const { isSaving, save } = useSaving()
   const {
     accounts,
     savingGoals,
@@ -390,7 +392,7 @@ export default function GoalsPage() {
     setSaveMoneyFormError('')
   }
 
-  function handleSaveMoneySubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveMoneySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!saveMoneyTarget) {
@@ -424,19 +426,15 @@ export default function GoalsPage() {
       return
     }
 
-    if (saveMoneyTarget.type === 'goal') {
-      saveMoneyToGoalFromAccount(
-        saveMoneyTarget.goal.id,
-        saveMoneyFormValues.accountId,
-        amount,
-      )
-    } else {
-      saveMoneyToSinkingFundFromAccount(
-        saveMoneyTarget.fund.id,
-        saveMoneyFormValues.accountId,
-        amount,
-      )
-    }
+    const { accountId } = saveMoneyFormValues
+    const isSaved = await save(
+      () =>
+        saveMoneyTarget.type === 'goal'
+          ? saveMoneyToGoalFromAccount(saveMoneyTarget.goal.id, accountId, amount)
+          : saveMoneyToSinkingFundFromAccount(saveMoneyTarget.fund.id, accountId, amount),
+      setSaveMoneyFormError,
+    )
+    if (!isSaved) return
 
     if (crossedThreshold(currentAmount, currentAmount + amount, targetAmount)) {
       // L'objectif vient d'être complété : Chloé le fête.
@@ -452,7 +450,7 @@ export default function GoalsPage() {
     closeSaveMoneyModal()
   }
 
-  function handleGoalSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleGoalSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const title = goalFormValues.title.trim()
@@ -491,16 +489,16 @@ export default function GoalsPage() {
       deadline: goalFormValues.deadline || undefined,
     }
 
-    if (goalToEdit) {
-      updateSavingGoal(nextGoal)
-    } else {
-      addSavingGoal(nextGoal)
-    }
+    const isSaved = await save(
+      () => (goalToEdit ? updateSavingGoal(nextGoal) : addSavingGoal(nextGoal)),
+      setGoalFormError,
+    )
+    if (!isSaved) return
 
     closeGoalForm()
   }
 
-  function handleFundSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleFundSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const title = fundFormValues.title.trim()
@@ -545,11 +543,11 @@ export default function GoalsPage() {
       monthlyContribution,
     }
 
-    if (fundToEdit) {
-      updateSinkingFund(nextFund)
-    } else {
-      addSinkingFund(nextFund)
-    }
+    const isSaved = await save(
+      () => (fundToEdit ? updateSinkingFund(nextFund) : addSinkingFund(nextFund)),
+      setFundFormError,
+    )
+    if (!isSaved) return
 
     closeFundForm()
   }
@@ -837,6 +835,7 @@ export default function GoalsPage() {
 
       {shouldShowGoalForm && (
         <GoalFormModal
+          isSaving={isSaving}
           formValues={goalFormValues}
           formError={goalFormError}
           isEditing={Boolean(goalToEdit)}
@@ -850,6 +849,7 @@ export default function GoalsPage() {
 
       {isFundFormOpen && (
         <SinkingFundFormModal
+          isSaving={isSaving}
           formValues={fundFormValues}
           formError={fundFormError}
           isEditing={Boolean(fundToEdit)}
@@ -863,6 +863,7 @@ export default function GoalsPage() {
 
       {saveMoneyTarget && (
         <SaveMoneyModal
+          isSaving={isSaving}
           target={saveMoneyTarget}
           accounts={accounts}
           formValues={saveMoneyFormValues}

@@ -35,6 +35,7 @@ import {
 } from 'lucide-react'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import ImportTransactionsModal from '../components/transactions/ImportTransactionsModal'
+import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { filterTransactionsByHolder } from '../lib/holderFilter'
@@ -70,6 +71,8 @@ import {
   parseAmount,
 } from '../components/transactions/transactionsHelpers'
 import { TransactionCard } from '../components/transactions/TransactionCard'
+import { getFrequentTransactions } from '../lib/spendingHabits'
+import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
 
 function PageStatCard({
@@ -157,6 +160,7 @@ function NoAccountWarning() {
 }
 
 export default function TransactionsPage() {
+  const { isSaving, save } = useSaving()
   const {
     accounts,
     transactions: allTransactions,
@@ -266,6 +270,15 @@ export default function TransactionsPage() {
   const historyIndex = useMemo(
     () => buildHistoryIndex(allTransactions),
     [allTransactions],
+  )
+  const frequentTransactions = useMemo(
+    () =>
+      getFrequentTransactions(
+        allTransactions,
+        accounts.map((account) => account.id),
+        localDateKey(),
+      ),
+    [allTransactions, accounts],
   )
   const suggestCategoryForTitle = useCallback(
     (title: string) => suggestCategory(title, historyIndex),
@@ -496,7 +509,7 @@ export default function TransactionsPage() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const currentFormValues = normalizeFormValues(formValues, accounts)
@@ -580,10 +593,13 @@ export default function TransactionsPage() {
           : currentFormValues.isRecurring,
     }
 
-    if (transactionToEdit) {
-      updateTransaction(nextTransaction)
-    } else {
-      addTransaction(nextTransaction)
+    const isSaved = await save(
+      () => (transactionToEdit ? updateTransaction(nextTransaction) : addTransaction(nextTransaction)),
+      setFormError,
+    )
+    if (!isSaved) return
+
+    if (!transactionToEdit) {
       burstAtCenter(
         nextTransaction.type === 'income'
           ? ['🪙', '💶', '✨']
@@ -962,6 +978,7 @@ export default function TransactionsPage() {
 
       {shouldShowForm && (
         <TransactionFormModal
+          isSaving={isSaving}
           formValues={displayedFormValues}
           formError={formError}
           accounts={accounts}
@@ -972,6 +989,7 @@ export default function TransactionsPage() {
           onSubmit={handleSubmit}
           onChange={setFormValues}
           suggestCategoryFor={suggestCategoryForTitle}
+          frequentTransactions={frequentTransactions}
         />
       )}
 
@@ -1008,8 +1026,10 @@ export default function TransactionsPage() {
           existingTransactions={allTransactions}
           onImport={async (transactions) => {
             for (const transaction of transactions) {
-              await addTransaction(transaction)
+              const problem = await addTransaction(transaction)
+              if (problem) return problem
             }
+            return ''
           }}
           onClose={() => setIsImportOpen(false)}
         />

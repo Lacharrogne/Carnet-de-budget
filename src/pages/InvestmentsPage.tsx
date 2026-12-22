@@ -18,6 +18,7 @@ import DraftNotice from '../components/ui/DraftNotice'
 import { useFormDraft } from '../lib/useFormDraft'
 import { EmojiPicker } from '../components/ui/EmojiPicker'
 import { useDialogA11y } from '../hooks/useDialogA11y'
+import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import type { Investment, InvestmentType } from '../types/investment'
 import { formatCurrency } from '../utils/formatCurrency'
@@ -231,6 +232,7 @@ function PageStatCard({
 }
 
 function InvestmentFormModal({
+  isSaving,
   formValues,
   formError,
   isEditing,
@@ -240,6 +242,7 @@ function InvestmentFormModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   formValues: InvestmentFormValues
   formError: string
   isEditing: boolean
@@ -432,9 +435,10 @@ function InvestmentFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              {isEditing ? 'Enregistrer les modifications' : 'Ajouter le placement'}
+              {isSaving ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Ajouter le placement'}
             </button>
           </div>
         </form>
@@ -733,6 +737,7 @@ function AllocationDonut({
 }
 
 export default function InvestmentsPage() {
+  const { isSaving, save } = useSaving()
   const {
     investments,
     addInvestment,
@@ -854,7 +859,7 @@ export default function InvestmentsPage() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const title = formValues.title.trim()
@@ -891,11 +896,11 @@ export default function InvestmentsPage() {
       note: formValues.note.trim() || undefined,
     }
 
-    if (investmentToEdit) {
-      updateInvestment(nextInvestment)
-    } else {
-      addInvestment(nextInvestment)
-    }
+    const isSaved = await save(
+      () => (investmentToEdit ? updateInvestment(nextInvestment) : addInvestment(nextInvestment)),
+      setFormError,
+    )
+    if (!isSaved) return
 
     closeForm()
   }
@@ -1096,6 +1101,7 @@ export default function InvestmentsPage() {
 
       {shouldShowForm && (
         <InvestmentFormModal
+          isSaving={isSaving}
           formValues={formValues}
           formError={formError}
           isEditing={Boolean(investmentToEdit)}

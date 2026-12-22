@@ -7,6 +7,7 @@ import type { AccountType } from '../../types/budget'
 import { type AccountFormValues } from './accountsHelpers'
 
 export function AccountFormModal({
+  isSaving,
   formValues,
   formError,
   isEditing,
@@ -17,6 +18,7 @@ export function AccountFormModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   formValues: AccountFormValues
   formError: string
   isEditing: boolean
@@ -193,9 +195,10 @@ export function AccountFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              {isEditing ? 'Enregistrer les modifications' : 'Ajouter le compte'}
+              {isSaving ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Ajouter le compte'}
             </button>
           </div>
         </form>

@@ -6,6 +6,7 @@ import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { type GoalFormValues } from './goalsHelpers'
 
 export function GoalFormModal({
+  isSaving,
   formValues,
   formError,
   isEditing,
@@ -15,6 +16,7 @@ export function GoalFormModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   formValues: GoalFormValues
   formError: string
   isEditing: boolean
@@ -175,9 +177,10 @@ export function GoalFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              {isEditing
+              {isSaving ? 'Enregistrement…' : isEditing
                 ? 'Enregistrer les modifications'
                 : 'Ajouter l’objectif'}
             </button>

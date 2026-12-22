@@ -10,10 +10,10 @@ import {
   Trash2,
   WalletCards,
 } from 'lucide-react'
-import BudgetErrorBanner from '../components/ui/BudgetErrorBanner'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import SessionCostCard from '../components/recurring/SessionCostCard'
 import { useFormDraft } from '../lib/useFormDraft'
+import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import {
   detectSubscriptions,
@@ -123,6 +123,7 @@ function NoAccountWarning() {
 }
 
 export default function RecurringPaymentsPage() {
+  const { isSaving, save } = useSaving()
   const {
     accounts,
     transactions,
@@ -131,8 +132,6 @@ export default function RecurringPaymentsPage() {
     updateRecurringPayment,
     toggleRecurringPayment,
     deleteRecurringPayment,
-    budgetError,
-    clearBudgetError,
   } = useBudgetData()
 
   const [dismissedCandidateKeys, setDismissedCandidateKeys] = useState<
@@ -295,7 +294,7 @@ export default function RecurringPaymentsPage() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const currentFormValues = normalizeFormValues(formValues, accounts)
@@ -343,11 +342,11 @@ export default function RecurringPaymentsPage() {
       type: currentFormValues.type,
     }
 
-    if (paymentToEdit) {
-      updateRecurringPayment(nextPayment)
-    } else {
-      addRecurringPayment(nextPayment)
-    }
+    const isSaved = await save(
+      () => (paymentToEdit ? updateRecurringPayment(nextPayment) : addRecurringPayment(nextPayment)),
+      setFormError,
+    )
+    if (!isSaved) return
 
     closeForm()
   }
@@ -412,10 +411,6 @@ export default function RecurringPaymentsPage() {
       </section>
 
       {!hasAccounts && <NoAccountWarning />}
-
-      {budgetError && (
-        <BudgetErrorBanner message={budgetError} onClose={clearBudgetError} />
-      )}
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <PageStatCard
@@ -619,6 +614,7 @@ export default function RecurringPaymentsPage() {
 
       {shouldShowForm && (
         <RecurringPaymentFormModal
+          isSaving={isSaving}
           formValues={displayedFormValues}
           formError={formError}
           accounts={accounts}

@@ -1,6 +1,9 @@
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
+import type { FrequentTransaction } from '../../lib/spendingHabits'
+import { AccountPills, CategoryPills } from '../ui/ChoicePills'
+import { FrequentTransactions } from './FrequentTransactions'
 import { budgetCategories } from '../../data/budgetCategories'
 import type {
   Account,
@@ -13,6 +16,7 @@ import {
 } from './transactionsHelpers'
 
 export function TransactionFormModal({
+  isSaving,
   formValues,
   formError,
   accounts,
@@ -23,7 +27,9 @@ export function TransactionFormModal({
   onSubmit,
   onChange,
   suggestCategoryFor,
+  frequentTransactions,
 }: {
+  isSaving: boolean
   formValues: TransactionFormValues
   formError: string
   accounts: Account[]
@@ -34,6 +40,8 @@ export function TransactionFormModal({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onChange: (values: TransactionFormValues) => void
   suggestCategoryFor: (title: string) => BudgetCategoryId | null
+  /** Mouvements qui reviennent souvent, proposés en tête d'un ajout. */
+  frequentTransactions: FrequentTransaction[]
 }) {
   const suggestedCategory =
     formValues.type !== 'transfer' && formValues.title.trim().length >= 3
@@ -189,6 +197,24 @@ export function TransactionFormModal({
             </button>
           </div>
 
+          {!isEditing && (
+            <FrequentTransactions
+              items={frequentTransactions.filter(
+                (item) => item.type === formValues.type,
+              )}
+              selectedTitle={formValues.title}
+              onPick={(item) =>
+                onChange({
+                  ...formValues,
+                  title: item.title,
+                  amount: item.amount.toFixed(2).replace('.', ','),
+                  category: item.category,
+                  accountId: item.accountId,
+                })
+              }
+            />
+          )}
+
           {formValues.type === 'transfer' && !canTransfer && (
             <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
               Il faut au moins deux comptes pour faire un virement.
@@ -234,90 +260,39 @@ export function TransactionFormModal({
               />
             </label>
 
-            {formValues.type === 'transfer' ? (
-              <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3">
-                <p className="text-sm font-bold text-blue-800">
-                  Catégorie automatique
-                </p>
+          </div>
 
-                <p className="mt-1 text-sm text-blue-700">
-                  Ce mouvement sera enregistré comme un virement interne. Il ne
-                  comptera ni comme une dépense, ni comme un revenu.
-                </p>
-              </div>
-            ) : (
-              <label>
-                <span className="text-sm font-bold text-slate-700">
-                  Catégorie
-                </span>
+          {formValues.type === 'transfer' ? (
+            <p className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+              Virement interne : il ne compte ni comme une dépense, ni comme un
+              revenu.
+            </p>
+          ) : (
+            <CategoryPills
+              value={formValues.category}
+              onChange={(category) => updateField('category', category)}
+            />
+          )}
 
-                <select
-                  value={formValues.category}
-                  onChange={(event) =>
-                    updateField(
-                      'category',
-                      event.target.value as BudgetCategoryId,
-                    )
-                  }
-                  className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-                >
-                  {budgetCategories
-                    .filter((category) => category.id !== 'transfer')
-                    .map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.emoji} {category.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            )}
+          <AccountPills
+            label={formValues.type === 'transfer' ? 'Compte source' : 'Compte'}
+            accounts={accounts}
+            value={formValues.accountId}
+            onChange={updateAccountId}
+          />
 
-            <label>
-              <span className="text-sm font-bold text-slate-700">
-                {formValues.type === 'transfer' ? 'Compte source' : 'Compte'}
-              </span>
+          {formValues.type === 'transfer' && (
+            <AccountPills
+              label="Compte destination"
+              accounts={accounts.filter(
+                (account) => account.id !== formValues.accountId,
+              )}
+              value={formValues.toAccountId}
+              onChange={(accountId) => updateField('toAccountId', accountId)}
+            />
+          )}
 
-              <select
-                value={formValues.accountId}
-                onChange={(event) => updateAccountId(event.target.value)}
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-              >
-                <option value="">Choisir un compte</option>
-
-                {accounts.map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {account.emoji} {account.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {formValues.type === 'transfer' && (
-              <label>
-                <span className="text-sm font-bold text-slate-700">
-                  Compte destination
-                </span>
-
-                <select
-                  value={formValues.toAccountId}
-                  onChange={(event) =>
-                    updateField('toAccountId', event.target.value)
-                  }
-                  className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-                >
-                  <option value="">Choisir un compte</option>
-
-                  {accounts
-                    .filter((account) => account.id !== formValues.accountId)
-                    .map((account) => (
-                      <option key={account.id} value={account.id}>
-                        {account.emoji} {account.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            )}
-
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label>
               <span className="text-sm font-bold text-slate-700">Date</span>
 
@@ -384,9 +359,10 @@ export function TransactionFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              {isEditing
+              {isSaving ? 'Enregistrement…' : isEditing
                 ? 'Enregistrer les modifications'
                 : 'Ajouter le mouvement'}
             </button>

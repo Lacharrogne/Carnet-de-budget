@@ -1,11 +1,14 @@
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
+import { AmountSlider } from '../ui/AmountSlider'
+import { amountOf, formatMonths, monthsToCover, roundCeiling } from '../../lib/amounts'
 import { EmojiPicker } from '../ui/EmojiPicker'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { type DebtFormValues } from './debtsHelpers'
 
 export function DebtFormModal({
+  isSaving,
   formValues,
   formError,
   isEditing,
@@ -15,6 +18,7 @@ export function DebtFormModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   formValues: DebtFormValues
   formError: string
   isEditing: boolean
@@ -25,6 +29,8 @@ export function DebtFormModal({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose)
+  const remaining = amountOf(formValues.remainingAmount) ?? 0
+  const months = monthsToCover(remaining, amountOf(formValues.monthlyPayment))
 
   function updateField<Field extends keyof DebtFormValues>(
     field: Field,
@@ -147,23 +153,20 @@ export function DebtFormModal({
             </label>
           </div>
 
+          <AmountSlider
+            label="Mensualité"
+            value={formValues.monthlyPayment}
+            onChange={(value) => updateField('monthlyPayment', value)}
+            max={remaining > 0 ? Math.min(remaining, roundCeiling(remaining / 4)) : 500}
+            restingValue={remaining > 0 ? remaining / 24 : 100}
+            hint={
+              remaining > 0 && months !== null
+                ? `Remboursée en ${formatMonths(months)} à ce rythme (hors intérêts à venir).`
+                : 'Indiquez le montant restant pour voir en combien de temps la dette sera remboursée.'
+            }
+          />
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label>
-              <span className="text-sm font-bold text-slate-700">
-                Mensualité
-              </span>
-
-              <input
-                value={formValues.monthlyPayment}
-                onChange={(event) =>
-                  updateField('monthlyPayment', event.target.value)
-                }
-                placeholder="Ex : 180"
-                inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
-              />
-            </label>
-
             <label>
               <span className="text-sm font-bold text-slate-700">
                 Taux d’intérêt facultatif
@@ -198,9 +201,10 @@ export function DebtFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              {isEditing ? 'Enregistrer les modifications' : 'Ajouter la dette'}
+              {isSaving ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Ajouter la dette'}
             </button>
           </div>
         </form>

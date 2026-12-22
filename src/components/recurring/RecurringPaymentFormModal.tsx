@@ -1,14 +1,17 @@
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
+import { AccountPills, CategoryPills } from '../ui/ChoicePills'
+import { PopSlider } from '../ui/PopSlider'
+import { amountOf } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
-import type { Account, BudgetCategoryId } from '../../types/budget'
+import type { Account } from '../../types/budget'
 import {
   type RecurringPaymentFormValues,
-  recurringCategoryOptions,
 } from './recurringHelpers'
 
 export function RecurringPaymentFormModal({
+  isSaving,
   formValues,
   formError,
   accounts,
@@ -19,6 +22,7 @@ export function RecurringPaymentFormModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   formValues: RecurringPaymentFormValues
   formError: string
   accounts: Account[]
@@ -29,11 +33,6 @@ export function RecurringPaymentFormModal({
   onChange: (values: RecurringPaymentFormValues) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
-  const selectedCategory =
-    recurringCategoryOptions.find(
-      (category) => category.id === formValues.category,
-    ) ?? recurringCategoryOptions[0]
-
   const isIncome = formValues.type === 'income'
 
   function updateField<Field extends keyof RecurringPaymentFormValues>(
@@ -105,24 +104,6 @@ export function RecurringPaymentFormModal({
             <DraftNotice onDiscard={onDiscardDraft} />
           )}
 
-          <div className="rounded-[1.5rem] border border-stone-200 bg-stone-50 p-4">
-            <div className="flex items-center gap-4">
-              <div className="rounded-2xl bg-white p-4">
-                <span className="text-3xl">{selectedCategory.emoji}</span>
-              </div>
-
-              <div>
-                <p className="font-black text-slate-950">
-                  {selectedCategory.name}
-                </p>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  {selectedCategory.description}
-                </p>
-              </div>
-            </div>
-          </div>
-
           <div>
             <span className="text-sm font-bold text-slate-700">Nature</span>
 
@@ -186,64 +167,34 @@ export function RecurringPaymentFormModal({
               />
             </label>
 
-            <label>
-              <span className="text-sm font-bold text-slate-700">
-                Jour du mois
-              </span>
-
-              <input
-                value={formValues.dayOfMonth}
-                onChange={(event) =>
-                  updateField('dayOfMonth', event.target.value)
-                }
-                placeholder="Ex : 5"
-                inputMode="numeric"
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
-              />
-            </label>
+            <PopSlider
+              label="Jour du mois"
+              value={amountOf(formValues.dayOfMonth)}
+              min={1}
+              max={31}
+              step={1}
+              format={(day) => (day === 1 ? 'le 1er' : `le ${day}`)}
+              onChange={(day) => updateField('dayOfMonth', String(day))}
+              text={{
+                value: formValues.dayOfMonth,
+                onChange: (day) => updateField('dayOfMonth', day),
+                inputMode: 'numeric',
+                placeholder: '1 à 31',
+              }}
+            />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label>
-              <span className="text-sm font-bold text-slate-700">
-                Catégorie
-              </span>
+          <CategoryPills
+            value={formValues.category}
+            onChange={(category) => updateField('category', category)}
+          />
 
-              <select
-                value={formValues.category}
-                onChange={(event) =>
-                  updateField('category', event.target.value as BudgetCategoryId)
-                }
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-              >
-                {recurringCategoryOptions.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.emoji} {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              <span className="text-sm font-bold text-slate-700">Compte</span>
-
-              <select
-                value={formValues.accountId}
-                onChange={(event) =>
-                  updateField('accountId', event.target.value)
-                }
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-              >
-                <option value="">Choisir un compte</option>
-
-                {accounts.map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {account.emoji} {account.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <AccountPills
+            label="Compte"
+            accounts={accounts}
+            value={formValues.accountId}
+            onChange={(accountId) => updateField('accountId', accountId)}
+          />
 
           {formError && (
             <div className="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
@@ -262,9 +213,10 @@ export function RecurringPaymentFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              {isEditing
+              {isSaving ? 'Enregistrement…' : isEditing
                 ? 'Enregistrer les modifications'
                 : 'Ajouter la charge fixe'}
             </button>

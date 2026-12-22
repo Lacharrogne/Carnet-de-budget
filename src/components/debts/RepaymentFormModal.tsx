@@ -1,13 +1,17 @@
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
+import { AccountPills } from '../ui/ChoicePills'
+import { AmountSlider } from '../ui/AmountSlider'
+import { amountOf, formatMonths, monthsToCover } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { Account } from '../../types/budget'
 import type { Debt } from '../../types/debt'
 import { formatCurrency } from '../../utils/formatCurrency'
-import { type RepaymentFormValues, parseAmount } from './debtsHelpers'
+import { type RepaymentFormValues } from './debtsHelpers'
 
 export function RepaymentFormModal({
+  isSaving,
   debt,
   accounts,
   formValues,
@@ -18,6 +22,7 @@ export function RepaymentFormModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   debt: Debt
   accounts: Account[]
   formValues: RepaymentFormValues
@@ -29,7 +34,11 @@ export function RepaymentFormModal({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose)
-  const amount = parseAmount(formValues.amount)
+  const amount = amountOf(formValues.amount) ?? 0
+  const monthsLeft = monthsToCover(
+    Math.max(debt.remainingAmount - amount, 0),
+    debt.monthlyPayment,
+  )
   const selectedAccount = accounts.find((account) => {
     return account.id === formValues.accountId
   })
@@ -127,58 +136,39 @@ export function RepaymentFormModal({
             </div>
           </div>
 
-          <label className="block">
-            <span className="text-sm font-bold text-slate-700">
-              Compte utilisé
-            </span>
+          <AccountPills
+            label="Compte utilisé"
+            accounts={accounts}
+            value={formValues.accountId}
+            onChange={(accountId) => updateField('accountId', accountId)}
+          />
 
-            <select
-              value={formValues.accountId}
-              onChange={(event) => updateField('accountId', event.target.value)}
-              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-            >
-              <option value="">Choisir un compte</option>
-
-              {accounts.map((account) => (
-                <option key={account.id} value={account.id}>
-                  {account.emoji} {account.name} ·{' '}
-                  {formatCurrency(account.balance)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {selectedAccount && (
-            <div className="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-slate-600">
-              Solde actuel de{' '}
-              <span className="font-black text-slate-950">
-                {selectedAccount.name}
-              </span>{' '}
-              :{' '}
-              <span className="tabular font-black text-slate-950">
-                {formatCurrency(selectedAccount.balance)}
-              </span>
-            </div>
-          )}
-
-          <label className="block">
-            <span className="text-sm font-bold text-slate-700">
-              Montant remboursé
-            </span>
-
-            <div className="mt-2 flex items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 transition focus-within:border-emerald-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-100">
-              <input
-                value={formValues.amount}
-                onChange={(event) => updateField('amount', event.target.value)}
-                placeholder="Ex : 180"
-                inputMode="decimal"
-                aria-label="Montant remboursé en euros"
-                className="w-full bg-transparent text-sm font-bold text-slate-800 outline-none placeholder:text-slate-400"
-              />
-
-              <span className="font-black text-slate-500">€</span>
-            </div>
-          </label>
+          <AmountSlider
+            label="Montant remboursé"
+            value={formValues.amount}
+            onChange={(value) => updateField('amount', value)}
+            max={debt.remainingAmount}
+            capped
+            marker={
+              debt.monthlyPayment > 0
+                ? { value: debt.monthlyPayment, label: 'Mensualité' }
+                : null
+            }
+            hint={
+              <>
+                {selectedAccount && amount > 0 && (
+                  <span className={selectedAccount.balance - amount < 0 ? 'text-rose-700' : undefined}>
+                    Il restera {formatCurrency(selectedAccount.balance - amount)} sur {selectedAccount.name}.{' '}
+                  </span>
+                )}
+                {monthsLeft !== null && monthsLeft > 0 && (
+                  <span className="inline-block">
+                    Encore {formatMonths(monthsLeft)} de mensualités ensuite.
+                  </span>
+                )}
+              </>
+            }
+          />
 
           <div className="flex flex-wrap gap-2">
             <button
@@ -228,9 +218,10 @@ export function RepaymentFormModal({
 
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              disabled={isSaving}
+              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
             >
-              Valider le remboursement
+              {isSaving ? 'Enregistrement…' : 'Valider le remboursement'}
             </button>
           </div>
         </form>

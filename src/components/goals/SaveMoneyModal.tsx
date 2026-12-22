@@ -1,6 +1,9 @@
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
+import { AccountPills } from '../ui/ChoicePills'
+import { AmountSlider } from '../ui/AmountSlider'
+import { amountOf } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { Account } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
@@ -16,6 +19,7 @@ import {
 } from './goalsHelpers'
 
 export function SaveMoneyModal({
+  isSaving,
   target,
   accounts,
   formValues,
@@ -26,6 +30,7 @@ export function SaveMoneyModal({
   onChange,
   onSubmit,
 }: {
+  isSaving: boolean
   target: SaveMoneyTarget
   accounts: Account[]
   formValues: SaveMoneyFormValues
@@ -41,6 +46,9 @@ export function SaveMoneyModal({
   const targetAmount = getSaveMoneyTargetTargetAmount(target)
   const remainingAmount = getRemainingAmount(currentAmount, targetAmount)
   const progress = getProgress(currentAmount, targetAmount)
+  const amount = amountOf(formValues.amount) ?? 0
+  const selectedAccount = accounts.find((account) => account.id === formValues.accountId)
+  const monthlyContribution = target.type === 'fund' ? target.fund.monthlyContribution : 0
 
   function updateField<Field extends keyof SaveMoneyFormValues>(
     field: Field,
@@ -133,59 +141,43 @@ export function SaveMoneyModal({
             </p>
           </div>
 
-          <label>
-            <span className="text-sm font-bold text-slate-700">
-              Compte source
-            </span>
+          <AccountPills
+            label="Compte source"
+            accounts={accounts}
+            value={formValues.accountId}
+            onChange={(accountId) => updateField('accountId', accountId)}
+          />
 
-            <select
-              value={formValues.accountId}
-              onChange={(event) => updateField('accountId', event.target.value)}
-              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
-            >
-              <option value="">Choisir un compte</option>
-
-              {accounts.map((account) => (
-                <option key={account.id} value={account.id}>
-                  {account.emoji} {account.name} ·{' '}
-                  {formatCurrency(account.balance)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            <span className="text-sm font-bold text-slate-700">
-              Montant à mettre de côté
-            </span>
-
-            <div className="mt-2 flex items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 transition focus-within:border-emerald-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-100">
-              <input
+          {remainingAmount > 0 && (
+            <div className="space-y-3">
+              <AmountSlider
+                label="Montant à mettre de côté"
                 value={formValues.amount}
-                onChange={(event) => updateField('amount', event.target.value)}
-                placeholder="Ex : 50"
-                inputMode="decimal"
-                aria-label="Montant à mettre de côté en euros"
-                className="h-12 w-full bg-transparent text-sm font-medium outline-none placeholder:text-slate-400"
+                onChange={(value) => updateField('amount', value)}
+                max={remainingAmount}
+                capped
+                restingValue={Math.min(50, remainingAmount)}
+                marker={
+                  monthlyContribution > 0
+                    ? { value: monthlyContribution, label: 'Mise de côté prévue chaque mois' }
+                    : null
+                }
+                hint={
+                  <>
+                    {selectedAccount && amount > 0 && (
+                      <span className={selectedAccount.balance - amount < 0 ? 'text-rose-700' : undefined}>
+                        Il restera {formatCurrency(selectedAccount.balance - amount)} sur {selectedAccount.name}.{' '}
+                      </span>
+                    )}
+                    {monthlyContribution > 0 && (
+                      <span className="inline-block">
+                        Repère jaune : {formatCurrency(monthlyContribution)} prévus par mois.
+                      </span>
+                    )}
+                  </>
+                }
               />
 
-              <span className="font-black text-slate-500">€</span>
-            </div>
-          </label>
-
-          <div className="flex flex-wrap gap-2">
-            {[25, 50, 100].map((amount) => (
-              <button
-                key={amount}
-                type="button"
-                onClick={() => updateField('amount', String(amount))}
-                className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
-              >
-                {formatCurrency(amount)}
-              </button>
-            ))}
-
-            {remainingAmount > 0 && (
               <button
                 type="button"
                 onClick={() => updateField('amount', String(remainingAmount))}
@@ -193,8 +185,8 @@ export function SaveMoneyModal({
               >
                 Tout compléter
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {formError && (
             <div className="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
@@ -213,10 +205,10 @@ export function SaveMoneyModal({
 
             <button
               type="submit"
-              disabled={accounts.length === 0 || remainingAmount <= 0}
+              disabled={isSaving || accounts.length === 0 || remainingAmount <= 0}
               className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Mettre de côté
+              {isSaving ? 'Enregistrement…' : 'Mettre de côté'}
             </button>
           </div>
         </form>
