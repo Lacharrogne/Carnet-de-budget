@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-22
 
+### Montants au centime et milliers acceptés (#63)
+
+- **Ce qui change** : tous les montants s'enregistrent au centime (« 12,345 » devient 12,35 €) et « 1 234,56 » ou « 1.234,56 » se tapent sans erreur, filtres compris. Les soldes, dettes et épargnes sont arrondis après chaque mouvement.
+- **Pourquoi** : essai complet sur la vraie base. Un montant à trois décimales était accepté et laissait un solde comme 507,55499999999995.
+- **À savoir** : une seule lecture des montants, `parseAmount` dans `src/lib/amounts.ts` ; les taux gardent leurs décimales avec `parseDecimal`. Un solde déjà mal arrondi se corrige au prochain mouvement.
+
 ### Curseurs de montants, choix au toucher et habitudes (#62)
 
 - **Ce qui change** : les catégories et les comptes (avec leur solde) se

@@ -1,3 +1,4 @@
+import { cents } from '../lib/amounts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   createAccount,
@@ -160,7 +161,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
         await editAccountBalance(
           accountToUpdate.id,
-          accountToUpdate.balance + update.amount,
+          cents(accountToUpdate.balance + update.amount),
         )
       }),
     )
@@ -184,7 +185,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }
 
         const nextRemainingAmount = clampAmount(
-          debtToUpdate.remainingAmount + update.amount,
+          cents(debtToUpdate.remainingAmount + update.amount),
           0,
           debtToUpdate.totalAmount,
         )
@@ -237,7 +238,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }
 
         const nextCurrentAmount = clampAmount(
-          goalToUpdate.currentAmount + update.amount,
+          cents(goalToUpdate.currentAmount + update.amount),
           0,
           goalToUpdate.targetAmount,
         )
@@ -290,7 +291,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }
 
         const nextCurrentAmount = clampAmount(
-          fundToUpdate.currentAmount + update.amount,
+          cents(fundToUpdate.currentAmount + update.amount),
           0,
           fundToUpdate.targetAmount,
         )
@@ -980,7 +981,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
 
     const nextAmount = Math.min(
-      Math.max(goalToUpdate.currentAmount + amount, 0),
+      Math.max(cents(goalToUpdate.currentAmount + amount), 0),
       goalToUpdate.targetAmount,
     )
 
@@ -1046,7 +1047,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       goalToUpdate.targetAmount - goalToUpdate.currentAmount,
     )
 
-    const nextCurrentAmount = goalToUpdate.currentAmount + amountToSave
+    const nextCurrentAmount = cents(goalToUpdate.currentAmount + amountToSave)
 
     const savingTransaction: Transaction = {
       id: createTransactionId(),
@@ -1195,7 +1196,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
 
     const nextAmount = Math.min(
-      Math.max(fundToUpdate.currentAmount + amount, 0),
+      Math.max(cents(fundToUpdate.currentAmount + amount), 0),
       fundToUpdate.targetAmount,
     )
 
@@ -1258,7 +1259,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       fundToUpdate.targetAmount - fundToUpdate.currentAmount,
     )
 
-    const nextCurrentAmount = fundToUpdate.currentAmount + amountToSave
+    const nextCurrentAmount = cents(fundToUpdate.currentAmount + amountToSave)
 
     const savingTransaction: Transaction = {
       id: createTransactionId(),
@@ -1407,7 +1408,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
 
     const nextRemainingAmount = Math.min(
-      Math.max(debtToUpdate.remainingAmount + amount, 0),
+      Math.max(cents(debtToUpdate.remainingAmount + amount), 0),
       debtToUpdate.totalAmount,
     )
 
@@ -1469,7 +1470,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
 
     const repaymentAmount = Math.min(amount, debtToUpdate.remainingAmount)
-    const nextRemainingAmount = debtToUpdate.remainingAmount - repaymentAmount
+    const nextRemainingAmount = cents(debtToUpdate.remainingAmount - repaymentAmount)
 
     const repaymentTransaction: Transaction = {
       id: createTransactionId(),

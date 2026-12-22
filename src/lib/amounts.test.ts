@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { amountOf, amountStep, formatMonths, monthsToCover, roundCeiling } from './amounts'
+import { amountOf, amountStep, cents, formatMonths, monthsToCover, parseAmount, parseDecimal, roundCeiling } from './amounts'
 
 describe('montants au curseur', () => {
   it('lit un montant tapé', () => {
@@ -8,6 +8,20 @@ describe('montants au curseur', () => {
     expect(amountOf('')).toBeNull()
     expect(amountOf('abc')).toBeNull()
     expect(amountOf('-5')).toBeNull()
+  })
+
+  it('arrondit au centime et accepte les milliers', () => {
+    expect(parseAmount('12,345')).toBe(12.35)
+    expect(parseAmount('1 234,56')).toBe(1234.56)
+    expect(parseAmount('1.234,56')).toBe(1234.56)
+    expect(parseAmount('12.5')).toBe(12.5)
+    expect(parseAmount('-30,10')).toBe(-30.1)
+    expect(parseAmount('')).toBe(0)
+    expect(parseAmount('abc')).toBeNaN()
+    expect(cents(519.9 - 12.345)).toBe(507.55)
+    expect(cents(0.1 + 0.2)).toBe(0.3)
+    expect(cents(-5)).toBe(-5)
+    expect(parseDecimal('3,125')).toBe(3.125)
   })
 
   it('choisit une plage ronde et un cran qui va avec', () => {

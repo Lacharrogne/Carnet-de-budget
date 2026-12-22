@@ -54,15 +54,7 @@ export function getAccountFormValues(account: Account): AccountFormValues {
   }
 }
 
-export function parseAmount(value: string) {
-  const normalizedValue = value.trim().replace(',', '.')
-
-  if (!normalizedValue) {
-    return 0
-  }
-
-  return Number(normalizedValue)
-}
+export { parseAmount } from '../../lib/amounts'
 
 export function getAccountTypeLabel(type: AccountType) {
   if (type === 'current') {

@@ -109,15 +109,7 @@ export function getSinkingFundFormValues(fund: SinkingFund): SinkingFundFormValu
   }
 }
 
-export function parseAmount(value: string) {
-  const normalizedValue = value.trim().replace(',', '.')
-
-  if (!normalizedValue) {
-    return 0
-  }
-
-  return Number(normalizedValue)
-}
+export { parseAmount } from '../../lib/amounts'
 
 export function getProgress(currentAmount: number, targetAmount: number) {
   if (targetAmount <= 0) {

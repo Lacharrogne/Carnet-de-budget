@@ -71,15 +71,7 @@ export function normalizeFormValues(
   return getDefaultFormValues(accounts)
 }
 
-export function parseAmount(value: string) {
-  const normalizedValue = value.trim().replace(',', '.')
-
-  if (!normalizedValue) {
-    return 0
-  }
-
-  return Number(normalizedValue)
-}
+export { parseAmount } from '../../lib/amounts'
 
 export function getLastDayOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()

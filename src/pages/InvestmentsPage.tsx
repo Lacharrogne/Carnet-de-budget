@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { parseAmount } from '../lib/amounts'
 import { useSearchParams } from 'react-router'
 import {
   ArrowDownRight,
@@ -73,15 +74,6 @@ function getInvestmentFormValues(investment: Investment): InvestmentFormValues {
   }
 }
 
-function parseAmount(value: string) {
-  const normalizedValue = value.trim().replace(',', '.')
-
-  if (!normalizedValue) {
-    return 0
-  }
-
-  return Number(normalizedValue)
-}
 
 function getInvestmentTypeLabel(type: InvestmentType) {
   if (type === 'etf') {
