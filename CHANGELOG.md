@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-22
+
+### Budgets mensuels enregistrés sans contrainte en base (#61)
+
+- **Ce qui change** : fixer ou modifier un budget mensuel met à jour la ligne existante, ou la crée s'il n'y en a pas. L'import d'un relevé écarte les dates impossibles (31/02) au lieu de laisser la base les refuser.
+- **Pourquoi** : vérification de tous les enregistrements après une panne dans le carnet de sport. L'enregistrement s'appuyait sur une contrainte unique qui n'apparaît dans aucune migration ; sans elle, la base refuse chaque budget.
+- **À savoir** : ne pas utiliser `upsert` avec `onConflict` sur des colonnes sans contrainte unique ou clé primaire dans les migrations.
+
 ## 2026-12-19
 
 ### Accueil : derniers textes trop lisses réécrits (#60)
