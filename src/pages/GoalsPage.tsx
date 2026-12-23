@@ -6,12 +6,9 @@ import {
 } from 'react'
 import { useSearchParams } from 'react-router'
 import {
-  CheckCircle2,
   Coins,
   PiggyBank,
   Plus,
-  RefreshCcw,
-  ShieldCheck,
   Target,
   Trash2,
   TrendingUp,
@@ -72,7 +69,6 @@ export default function GoalsPage() {
     updateSinkingFund,
     saveMoneyToSinkingFundFromAccount,
     deleteSinkingFund,
-    resetGoals,
   } = useBudgetData()
 
   const [nowMs] = useState(() => Date.now())
@@ -232,10 +228,6 @@ export default function GoalsPage() {
   const globalSaved = totalSavedInGoals + totalSavedInFunds
   const globalTarget = totalGoalTargets + totalFundTargets
   const globalProgress = getProgress(globalSaved, globalTarget)
-
-  const completedGoals = savingGoals.filter(
-    (goal) => goal.currentAmount >= goal.targetAmount,
-  ).length
 
   function clearActionParam() {
     const nextSearchParams = new URLSearchParams(searchParams)
@@ -506,23 +498,6 @@ export default function GoalsPage() {
     closeFundForm()
   }
 
-  function handleResetGoals() {
-    resetGoals()
-    setGoalFormValues(defaultGoalFormValues)
-    setGoalFormError('')
-    setGoalToEdit(null)
-    setIsGoalFormOpen(false)
-    setFundFormValues(defaultSinkingFundFormValues)
-    setFundFormError('')
-    setFundToEdit(null)
-    setIsFundFormOpen(false)
-    closeSaveMoneyModal()
-
-    if (action === 'new') {
-      clearActionParam()
-    }
-  }
-
   function confirmDeleteGoal() {
     if (!goalToDelete) {
       return
@@ -561,132 +536,86 @@ export default function GoalsPage() {
                 d’un vrai compte et crée une transaction d’épargne.
               </p>
             </div>
-
-            <button
-              type="button"
-              onClick={handleResetGoals}
-              className="pop-btn pop-btn-secondary"
-            >
-              <RefreshCcw className="h-4 w-4" />
-              Réinitialiser
-            </button>
           </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        <StatCard
-          title="Total mis de côté"
-          value={formatCurrency(globalSaved)}
-          description="Objectifs + fonds d’amortissement"
-          icon={<WalletCards className="h-5 w-5" />}
-          variant="emerald"
-        />
-
-        <StatCard
-          title="Objectif global"
-          value={formatCurrency(globalTarget)}
-          description="Montant total visé"
-          icon={<Target className="h-5 w-5" />}
-          variant="violet"
-        />
-
-        <StatCard
-          title="Progression"
-          value={`${globalProgress}\u00a0%`}
-          description="Avancement général"
-          icon={<TrendingUp className="h-5 w-5" />}
-          variant="blue"
-        />
-
-        <StatCard
-          title="Mensualités prévues"
-          value={formatCurrency(totalMonthlyContributions)}
-          description="À mettre de côté chaque mois"
-          icon={<Coins className="h-5 w-5" />}
-          variant="amber"
-        />
-      </section>
-
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="pop-eyebrow">
-                Vue globale
-              </p>
-
-              <h2 className="mt-1 text-slate-950 text-2xl">
-                Épargne réalisée à {globalProgress}&nbsp;%
-              </h2>
-            </div>
-
-            <div className="rounded-2xl bg-violet-50 p-3 text-violet-700">
-              <PiggyBank className="h-5 w-5" />
-            </div>
-          </div>
-
-          <div className="mt-6 h-5 overflow-hidden rounded-full bg-stone-100">
-            <div
-              className="h-full rounded-full bg-violet-500"
-              style={{ width: `${globalProgress}%` }}
+      {(savingGoals.length > 0 || sinkingFunds.length > 0) && (
+        <>
+          <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+            <StatCard
+              title="Total mis de côté"
+              value={formatCurrency(globalSaved)}
+              description="Objectifs + fonds d’amortissement"
+              icon={<WalletCards className="h-5 w-5" />}
+              variant="emerald"
             />
-          </div>
 
-          <p className="mt-4 text-sm leading-6 text-slate-600">
-            Vous avez déjà mis de côté{' '}
-            <span className="tabular font-bold text-slate-950">
-              {formatCurrency(globalSaved)}
-            </span>{' '}
-            sur un objectif total de{' '}
-            <span className="tabular font-bold text-slate-950">
-              {formatCurrency(globalTarget)}
-            </span>
-            .
-          </p>
-        </div>
+            <StatCard
+              title="Objectif global"
+              value={formatCurrency(globalTarget)}
+              description="Montant total visé"
+              icon={<Target className="h-5 w-5" />}
+              variant="violet"
+            />
 
-        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="pop-eyebrow">
-                Défi du mois
+            <StatCard
+              title="Progression"
+              value={`${globalProgress}\u00a0%`}
+              description="Avancement général"
+              icon={<TrendingUp className="h-5 w-5" />}
+              variant="blue"
+            />
+
+            <StatCard
+              title="Mensualités prévues"
+              value={formatCurrency(totalMonthlyContributions)}
+              description="À mettre de côté chaque mois"
+              icon={<Coins className="h-5 w-5" />}
+              variant="amber"
+            />
+          </section>
+
+          <section>
+            <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="pop-eyebrow">
+                    Vue globale
+                  </p>
+
+                  <h2 className="mt-1 text-slate-950 text-2xl">
+                    Épargne réalisée à {globalProgress}&nbsp;%
+                  </h2>
+                </div>
+
+                <div className="rounded-2xl bg-violet-50 p-3 text-violet-700">
+                  <PiggyBank className="h-5 w-5" />
+                </div>
+              </div>
+
+              <div className="mt-6 h-5 overflow-hidden rounded-full bg-stone-100">
+                <div
+                  className="h-full rounded-full bg-violet-500"
+                  style={{ width: `${globalProgress}%` }}
+                />
+              </div>
+
+              <p className="mt-4 text-sm leading-6 text-slate-600">
+                Vous avez déjà mis de côté{' '}
+                <span className="tabular font-bold text-slate-950">
+                  {formatCurrency(globalSaved)}
+                </span>{' '}
+                sur un objectif total de{' '}
+                <span className="tabular font-bold text-slate-950">
+                  {formatCurrency(globalTarget)}
+                </span>
+                .
               </p>
-
-              <h2 className="mt-1 text-slate-950 text-2xl">
-                Mode anti-dépense inutile
-              </h2>
             </div>
-
-            <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-          </div>
-
-          <p className="mt-4 text-sm leading-6 text-slate-600">
-            Objectif simple&nbsp;: mettre de côté au moins{' '}
-            <span className="font-bold text-slate-950">100 €</span> ce mois-ci
-            en réduisant les petites dépenses non prévues.
-          </p>
-
-          <div className="mt-5 rounded-3xl bg-emerald-50 p-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-bold text-emerald-800">
-                Objectifs terminés
-              </p>
-
-              <p className="text-lg font-black text-emerald-950">
-                {completedGoals} / {savingGoals.length}
-              </p>
-            </div>
-
-            <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700">
-              <CheckCircle2 className="h-4 w-4" />
-              Chaque objectif atteint débloquera plus tard un badge.
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">

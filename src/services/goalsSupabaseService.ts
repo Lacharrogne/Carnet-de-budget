@@ -110,17 +110,6 @@ export async function removeSavingGoal(goalId: string) {
   }
 }
 
-export async function removeSavingGoalsForUser(userId: string) {
-  const { error } = await supabase
-    .from('saving_goals')
-    .delete()
-    .eq('user_id', userId)
-
-  if (error) {
-    throw error
-  }
-}
-
 export async function fetchSinkingFunds(userId: string) {
   const { data, error } = await supabase
     .from('sinking_funds')

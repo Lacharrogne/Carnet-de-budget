@@ -647,298 +647,313 @@ export default function TransactionsPage() {
 
       {!hasAccounts && <NoAccountWarning />}
 
-      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        <StatCard
-          title="Nombre total"
-          value={String(localTransactions.length)}
-          description={`${transferCount} virement${
-            transferCount > 1 ? 's' : ''
-          } interne${transferCount > 1 ? 's' : ''}`}
-          icon={<ReceiptText className="h-5 w-5" />}
-          variant="emerald"
-        />
+      {hasAccounts && allTransactions.length === 0 && (
+        <section className="rounded-3xl bg-white p-8 text-center shadow-sm">
+          <p className="text-3xl">🧾</p>
 
-        <StatCard
-          title="Revenus"
-          value={formatCurrency(totalIncome)}
-          description="Total des entrées d’argent"
-          icon={<ArrowUpRight className="h-5 w-5" />}
-          variant="blue"
-        />
+          <h2 className="mt-3 text-xl text-slate-950">
+            Aucun mouvement pour le moment
+          </h2>
 
-        <StatCard
-          title="Dépenses"
-          value={formatCurrency(totalExpenses)}
-          description="Total des sorties d’argent"
-          icon={<ArrowDownLeft className="h-5 w-5" />}
-          variant="rose"
-        />
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Notez une première dépense, ou importez le relevé de votre banque
+            avec le bouton « Importer ».
+          </p>
+        </section>
+      )}
 
-        <StatCard
-          title="Solde net"
-          value={formatCurrency(netBalance)}
-          description="Revenus moins dépenses"
-          icon={<ArrowRightLeft className="h-5 w-5" />}
-          variant="amber"
-        />
-      </section>
-
-      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div>
-            <p className="pop-eyebrow">
-              Recherche et filtres
-            </p>
-
-            <h2 className="mt-1 text-slate-950 text-2xl">
-              Trouver une transaction
-            </h2>
-          </div>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="pop-btn pop-btn-secondary pop-btn-sm"
-            >
-              <XCircle className="h-4 w-4" />
-              Réinitialiser
-            </button>
-          )}
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <label className="relative block">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-
-            <input
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Rechercher : loyer, courses, salaire, livret..."
-              className="pop-field pl-12 pr-4"
+      {allTransactions.length > 0 && (
+        <>
+          <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+            <StatCard
+              title="Nombre total"
+              value={String(localTransactions.length)}
+              description={`${transferCount} virement${
+                transferCount > 1 ? 's' : ''
+              } interne${transferCount > 1 ? 's' : ''}`}
+              icon={<ReceiptText className="h-5 w-5" />}
+              variant="emerald"
             />
-          </label>
 
-          <label className="relative block">
-            <Filter className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-
-            <select
-              aria-label="Filtrer par type"
-              value={typeFilter}
-              onChange={(event) =>
-                setTypeFilter(event.target.value as 'all' | TransactionType)
-              }
-              className="pop-field pl-12 pr-4"
-            >
-              <option value="all">Tous les types</option>
-              <option value="income">Revenus</option>
-              <option value="expense">Dépenses</option>
-              <option value="transfer">Virements</option>
-            </select>
-          </label>
-
-          <label className="relative block">
-            <ReceiptText className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-
-            <select
-              aria-label="Filtrer par catégorie"
-              value={categoryFilter}
-              onChange={(event) =>
-                setCategoryFilter(event.target.value as 'all' | BudgetCategoryId)
-              }
-              className="pop-field pl-12 pr-4"
-            >
-              <option value="all">Toutes les catégories</option>
-
-              {transactionCategoryOptions.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.emoji} {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="relative block">
-            <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-
-            <select
-              aria-label="Trier les transactions"
-              value={sortOption}
-              onChange={(event) =>
-                setSortOption(event.target.value as SortOption)
-              }
-              className="pop-field pl-12 pr-4"
-            >
-              <option value="newest">Plus récentes</option>
-              <option value="oldest">Plus anciennes</option>
-              <option value="highest">Montant le plus élevé</option>
-              <option value="lowest">Montant le plus faible</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <label className="block">
-            <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
-              Du
-            </span>
-
-            <input
-              type="date"
-              value={dateFrom}
-              max={dateTo || undefined}
-              onChange={(event) => setDateFrom(event.target.value)}
-              aria-label="Date de début"
-              className="pop-field"
+            <StatCard
+              title="Revenus"
+              value={formatCurrency(totalIncome)}
+              description="Total des entrées d’argent"
+              icon={<ArrowUpRight className="h-5 w-5" />}
+              variant="blue"
             />
-          </label>
 
-          <label className="block">
-            <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
-              Au
-            </span>
-
-            <input
-              type="date"
-              value={dateTo}
-              min={dateFrom || undefined}
-              onChange={(event) => setDateTo(event.target.value)}
-              aria-label="Date de fin"
-              className="pop-field"
+            <StatCard
+              title="Dépenses"
+              value={formatCurrency(totalExpenses)}
+              description="Total des sorties d’argent"
+              icon={<ArrowDownLeft className="h-5 w-5" />}
+              variant="rose"
             />
-          </label>
 
-          <label className="block">
-            <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
-              Montant min (€)
-            </span>
-
-            <input
-              type="text"
-              inputMode="decimal"
-              value={amountMin}
-              onChange={(event) => setAmountMin(event.target.value)}
-              placeholder="0"
-              aria-label="Montant minimum"
-              className="pop-field"
+            <StatCard
+              title="Solde net"
+              value={formatCurrency(netBalance)}
+              description="Revenus moins dépenses"
+              icon={<ArrowRightLeft className="h-5 w-5" />}
+              variant="amber"
             />
-          </label>
+          </section>
 
-          <label className="block">
-            <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
-              Montant max (€)
-            </span>
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+              <div>
+                <p className="pop-eyebrow">
+                  Recherche et filtres
+                </p>
 
-            <input
-              type="text"
-              inputMode="decimal"
-              value={amountMax}
-              onChange={(event) => setAmountMax(event.target.value)}
-              placeholder="—"
-              aria-label="Montant maximum"
-              className="pop-field"
-            />
-          </label>
-        </div>
-      </section>
+                <h2 className="mt-1 text-slate-950 text-2xl">
+                  Trouver une transaction
+                </h2>
+              </div>
 
-      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="pop-eyebrow">
-              Liste des transactions
-            </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="pop-btn pop-btn-secondary pop-btn-sm"
+                >
+                  <XCircle className="h-4 w-4" />
+                  Réinitialiser
+                </button>
+              )}
+            </div>
 
-            <h2 className="mt-1 text-slate-950 text-2xl">
-              {filteredTransactions.length} résultat
-              {filteredTransactions.length > 1 ? 's' : ''}
-            </h2>
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr]">
+              <label className="relative block">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
 
-            <p className="mt-1 text-sm text-slate-500">
-              {hasActiveFilters
-                ? 'Export limité à votre sélection filtrée.'
-                : 'Exportez vos données comme dans un tableur.'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={filteredTransactions.length === 0}
-              className="pop-btn pop-btn-secondary"
-            >
-              <Download className="h-4 w-4" />
-              Exporter CSV
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportPdf}
-              disabled={filteredTransactions.length === 0}
-              className="pop-btn pop-btn-secondary"
-            >
-              <Printer className="h-4 w-4" />
-              Exporter PDF
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-5 space-y-3">
-          {filteredTransactions.length > 0 ? (
-            <>
-              {visibleTransactions.map((transaction) => (
-                <TransactionCard
-                  key={transaction.id}
-                  transaction={transaction}
-                  accountName={getAccountName(transaction.accountId)}
-                  toAccountName={getAccountName(transaction.toAccountId)}
-                  waiting={
-                    refusedIds.includes(transaction.id)
-                      ? 'refused'
-                      : waitingIds.includes(transaction.id)
-                        ? 'waiting'
-                        : undefined
-                  }
-                  onEditRequest={openEditForm}
-                  onDeleteRequest={setTransactionToDelete}
+                <input
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  placeholder="Rechercher : loyer, courses, salaire, livret..."
+                  className="pop-field pl-12 pr-4"
                 />
-              ))}
+              </label>
 
-              {remainingCount > 0 && (
-                <div className="pt-2 text-center">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setVisibleCount((current) => current + PAGE_SIZE)
-                    }
-                    className="pop-btn pop-btn-secondary"
-                  >
-                    Voir plus de transactions ({remainingCount} restante
-                    {remainingCount > 1 ? 's' : ''})
-                  </button>
+              <label className="relative block">
+                <Filter className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+
+                <select
+                  aria-label="Filtrer par type"
+                  value={typeFilter}
+                  onChange={(event) =>
+                    setTypeFilter(event.target.value as 'all' | TransactionType)
+                  }
+                  className="pop-field pl-12 pr-4"
+                >
+                  <option value="all">Tous les types</option>
+                  <option value="income">Revenus</option>
+                  <option value="expense">Dépenses</option>
+                  <option value="transfer">Virements</option>
+                </select>
+              </label>
+
+              <label className="relative block">
+                <ReceiptText className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+
+                <select
+                  aria-label="Filtrer par catégorie"
+                  value={categoryFilter}
+                  onChange={(event) =>
+                    setCategoryFilter(event.target.value as 'all' | BudgetCategoryId)
+                  }
+                  className="pop-field pl-12 pr-4"
+                >
+                  <option value="all">Toutes les catégories</option>
+
+                  {transactionCategoryOptions.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.emoji} {category.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="relative block">
+                <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+
+                <select
+                  aria-label="Trier les transactions"
+                  value={sortOption}
+                  onChange={(event) =>
+                    setSortOption(event.target.value as SortOption)
+                  }
+                  className="pop-field pl-12 pr-4"
+                >
+                  <option value="newest">Plus récentes</option>
+                  <option value="oldest">Plus anciennes</option>
+                  <option value="highest">Montant le plus élevé</option>
+                  <option value="lowest">Montant le plus faible</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <label className="block">
+                <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
+                  Du
+                </span>
+
+                <input
+                  type="date"
+                  value={dateFrom}
+                  max={dateTo || undefined}
+                  onChange={(event) => setDateFrom(event.target.value)}
+                  aria-label="Date de début"
+                  className="pop-field"
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
+                  Au
+                </span>
+
+                <input
+                  type="date"
+                  value={dateTo}
+                  min={dateFrom || undefined}
+                  onChange={(event) => setDateTo(event.target.value)}
+                  aria-label="Date de fin"
+                  className="pop-field"
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
+                  Montant min (€)
+                </span>
+
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={amountMin}
+                  onChange={(event) => setAmountMin(event.target.value)}
+                  placeholder="0"
+                  aria-label="Montant minimum"
+                  className="pop-field"
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
+                  Montant max (€)
+                </span>
+
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={amountMax}
+                  onChange={(event) => setAmountMax(event.target.value)}
+                  placeholder="—"
+                  aria-label="Montant maximum"
+                  className="pop-field"
+                />
+              </label>
+            </div>
+          </section>
+
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="pop-eyebrow">
+                  Liste des transactions
+                </p>
+
+                <h2 className="mt-1 text-slate-950 text-2xl">
+                  {filteredTransactions.length} résultat
+                  {filteredTransactions.length > 1 ? 's' : ''}
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  {hasActiveFilters
+                    ? 'Export limité à votre sélection filtrée.'
+                    : 'Exportez vos données comme dans un tableur.'}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  disabled={filteredTransactions.length === 0}
+                  className="pop-btn pop-btn-secondary"
+                >
+                  <Download className="h-4 w-4" />
+                  Exporter CSV
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleExportPdf}
+                  disabled={filteredTransactions.length === 0}
+                  className="pop-btn pop-btn-secondary"
+                >
+                  <Printer className="h-4 w-4" />
+                  Exporter PDF
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              {filteredTransactions.length > 0 ? (
+                <>
+                  {visibleTransactions.map((transaction) => (
+                    <TransactionCard
+                      key={transaction.id}
+                      transaction={transaction}
+                      accountName={getAccountName(transaction.accountId)}
+                      toAccountName={getAccountName(transaction.toAccountId)}
+                      waiting={
+                        refusedIds.includes(transaction.id)
+                          ? 'refused'
+                          : waitingIds.includes(transaction.id)
+                            ? 'waiting'
+                            : undefined
+                      }
+                      onEditRequest={openEditForm}
+                      onDeleteRequest={setTransactionToDelete}
+                    />
+                  ))}
+
+                  {remainingCount > 0 && (
+                    <div className="pt-2 text-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVisibleCount((current) => current + PAGE_SIZE)
+                        }
+                        className="pop-btn pop-btn-secondary"
+                      >
+                        Voir plus de transactions ({remainingCount} restante
+                        {remainingCount > 1 ? 's' : ''})
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+                  <p className="text-3xl">🔎</p>
+
+                  <h3 className="mt-3 text-lg text-slate-950">
+                    Aucune transaction trouvée
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    Essayez de modifier votre recherche ou de réinitialiser les filtres.
+                  </p>
                 </div>
               )}
-            </>
-          ) : (
-            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
-              <p className="text-3xl">{hasAccounts ? '🔎' : '🏦'}</p>
-
-              <h3 className="mt-3 text-lg text-slate-950">
-                {hasAccounts
-                  ? 'Aucune transaction trouvée'
-                  : 'Aucun compte disponible'}
-              </h3>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {hasAccounts
-                  ? 'Essayez de modifier votre recherche ou de réinitialiser les filtres.'
-                  : 'Créez votre premier compte pour pouvoir enregistrer des mouvements.'}
-              </p>
             </div>
-          )}
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       {shouldShowForm && (
         <TransactionFormModal

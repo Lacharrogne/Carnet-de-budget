@@ -72,11 +72,12 @@ export async function saveMonthlyBudget(
   return mapMonthlyBudgetFromRow(data as MonthlyBudgetRow)
 }
 
-export async function removeMonthlyBudgetsForUser(userId: string) {
+export async function removeMonthlyBudgetsForMonth(userId: string, month: string) {
   const { error } = await supabase
     .from('monthly_budgets')
     .delete()
     .eq('user_id', userId)
+    .eq('month', month)
 
   if (error) {
     throw error

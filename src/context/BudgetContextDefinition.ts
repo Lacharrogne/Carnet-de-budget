@@ -13,7 +13,10 @@ import type { Debt } from '../types/debt'
 import type { Investment } from '../types/investment'
 
 export type BudgetContextValue = {
+  /** Les données du carnet ouvert ne sont pas encore là. */
   isBudgetLoading: boolean
+  /** Elles n'ont pas pu être lues : ne surtout pas montrer un carnet vide. */
+  hasLoadFailed: boolean
   budgetError: string
   clearBudgetError: () => void
 
@@ -50,7 +53,7 @@ export type BudgetContextValue = {
     limit: number,
     monthKey?: string,
   ) => Promise<string>
-  resetMonthlyBudgets: () => void
+  clearMonthlyBudgets: (monthKey: string) => Promise<string>
 
   addRecurringPayment: (payment: RecurringPayment) => Promise<string>
   updateRecurringPayment: (payment: RecurringPayment) => Promise<string>
@@ -94,9 +97,6 @@ export type BudgetContextValue = {
     currentValue: number,
   ) => void
   deleteInvestment: (investmentId: string) => void
-
-  resetGoals: () => void
-  resetAllDemoData: () => void
 }
 
 export const BudgetContext = createContext<BudgetContextValue | null>(null)
