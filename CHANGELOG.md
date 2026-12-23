@@ -12,6 +12,19 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Clôturer un compte bancaire sans perdre son historique (#73)
+
+- **Ce qui change** : un compte déjà utilisé se clôture. Il n'est plus proposé à
+  la saisie, ses mouvements restent dans les transactions et les statistiques,
+  et on peut le rouvrir depuis « Comptes clôturés ». Il faut un solde à 0 € et
+  aucune charge fixe active dessus. Un compte jamais utilisé se supprime
+  toujours, après une vérification en base.
+- **Pourquoi** : un compte fermé à la banque restait dans toutes les listes pour
+  toujours. Et dans un budget à deux, supprimer un compte que l'autre personne
+  venait d'utiliser aurait effacé ses mouvements avec lui.
+- **À savoir** : demande la migration `0028` de la vitrine (`accounts.closed_at`).
+  Sans elle, le bouton « Clôturer » ne s'affiche pas et rien ne change.
+
 ### « Réinitialiser » n'efface plus tous les mois, et pages vides allégées (#72)
 
 - **Ce qui change** : sur Budgets, « Vider ce mois » supprime les limites du mois

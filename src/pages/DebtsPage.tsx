@@ -20,6 +20,7 @@ import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
 import { parseDecimal } from '../lib/amounts'
 import { useSaving } from '../hooks/useSaving'
+import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import type { Debt } from '../types/debt'
 import { formatCurrency } from '../utils/formatCurrency'
@@ -81,7 +82,7 @@ function NoAccountWarning() {
 export default function DebtsPage() {
   const { isSaving, save } = useSaving()
   const {
-    accounts,
+    accounts: allAccounts,
     debts,
     clearBudgetError,
     addDebt,
@@ -89,6 +90,7 @@ export default function DebtsPage() {
     repayDebtFromAccount,
     deleteDebt,
   } = useBudgetData()
+  const accounts = openAccounts(allAccounts)
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [formValues, setFormValues] =

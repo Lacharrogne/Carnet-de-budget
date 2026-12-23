@@ -35,6 +35,7 @@ import {
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import ImportTransactionsModal from '../components/transactions/ImportTransactionsModal'
 import { useSaving } from '../hooks/useSaving'
+import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { filterTransactionsByHolder } from '../lib/holderFilter'
@@ -117,7 +118,7 @@ function NoAccountWarning() {
 export default function TransactionsPage() {
   const { isSaving, save } = useSaving()
   const {
-    accounts,
+    accounts: allAccounts,
     transactions: allTransactions,
     addTransaction,
     waitingIds,
@@ -127,13 +128,14 @@ export default function TransactionsPage() {
   } = useBudgetData()
 
   const { selectedHolder } = useHolderFilter()
+  const accounts = useMemo(() => openAccounts(allAccounts), [allAccounts])
 
   // Filtre « par personne » : on n'affiche que les transactions rattachées aux
   // comptes du titulaire sélectionné (les comptes restent disponibles pour les
   // formulaires et l'affichage des noms).
   const localTransactions = filterTransactionsByHolder(
     allTransactions,
-    accounts,
+    allAccounts,
     selectedHolder,
   )
 
@@ -245,7 +247,12 @@ export default function TransactionsPage() {
   const action = searchParams.get('action')
   const hasAccounts = accounts.length > 0
   const shouldShowForm = hasAccounts && (isFormOpen || action === 'new')
-  const displayedFormValues = normalizeFormValues(formValues, accounts)
+  // Un ancien mouvement reste modifiable même si son compte est clôturé depuis.
+  const formAccounts = openAccounts(allAccounts, [
+    transactionToEdit?.accountId,
+    transactionToEdit?.toAccountId,
+  ])
+  const displayedFormValues = normalizeFormValues(formValues, formAccounts)
 
   const totalIncome = localTransactions
     .filter((transaction) => transaction.type === 'income')
@@ -289,7 +296,7 @@ export default function TransactionsPage() {
     }
 
     return (
-      accounts.find((account) => account.id === accountId)?.name ??
+      allAccounts.find((account) => account.id === accountId)?.name ??
       'Compte inconnu'
     )
   }
@@ -469,7 +476,7 @@ export default function TransactionsPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const currentFormValues = normalizeFormValues(formValues, accounts)
+    const currentFormValues = normalizeFormValues(formValues, formAccounts)
     let title = currentFormValues.title.trim()
     const amount = parseAmount(currentFormValues.amount)
 
@@ -502,7 +509,7 @@ export default function TransactionsPage() {
     }
 
     if (currentFormValues.type === 'transfer') {
-      if (accounts.length < 2) {
+      if (formAccounts.length < 2) {
         setFormError('Il faut au moins deux comptes pour faire un virement.')
         return
       }
@@ -960,7 +967,7 @@ export default function TransactionsPage() {
           isSaving={isSaving}
           formValues={displayedFormValues}
           formError={formError}
-          accounts={accounts}
+          accounts={formAccounts}
           isEditing={Boolean(transactionToEdit)}
           showDraftNotice={showDraftNotice}
           onDiscardDraft={discardTransactionDraft}

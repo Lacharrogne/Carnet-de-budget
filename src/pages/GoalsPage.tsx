@@ -18,6 +18,7 @@ import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
 import { useSaving } from '../hooks/useSaving'
+import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import type { SavingGoal, SinkingFund } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
@@ -58,7 +59,7 @@ import StatCard from '../components/ui/StatCard'
 export default function GoalsPage() {
   const { isSaving, save } = useSaving()
   const {
-    accounts,
+    accounts: allAccounts,
     savingGoals,
     sinkingFunds,
     addSavingGoal,
@@ -70,6 +71,7 @@ export default function GoalsPage() {
     saveMoneyToSinkingFundFromAccount,
     deleteSinkingFund,
   } = useBudgetData()
+  const accounts = openAccounts(allAccounts)
 
   const [nowMs] = useState(() => Date.now())
   const [isGoalFormOpen, setIsGoalFormOpen] = useState(false)

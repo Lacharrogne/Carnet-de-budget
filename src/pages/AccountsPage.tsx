@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import {
+  Archive,
   Building2,
   CircleDollarSign,
   Coins,
@@ -14,6 +15,7 @@ import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
 import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
+import { getClosingProblem, isClosed, openAccounts } from '../lib/closedAccounts'
 import { useHolderFilter } from '../context/useHolderFilter'
 import {
   filterAccountsByHolder,
@@ -74,13 +76,16 @@ export default function AccountsPage() {
     updateAccount,
     updateAccountBalance,
     deleteAccount,
+    setAccountClosed,
   } = useBudgetData()
 
   const { selectedHolder } = useHolderFilter()
 
   // Filtre global « par personne » : on n'affiche que les comptes du titulaire
   // sélectionné (et les transactions rattachées à ses comptes).
-  const accounts = filterAccountsByHolder(allAccounts, selectedHolder)
+  const holderAccounts = filterAccountsByHolder(allAccounts, selectedHolder)
+  const accounts = openAccounts(holderAccounts)
+  const closedAccounts = holderAccounts.filter(isClosed)
   const transactions = filterTransactionsByHolder(
     allTransactions,
     allAccounts,
@@ -93,6 +98,7 @@ export default function AccountsPage() {
   const [accountFormError, setAccountFormError] = useState('')
   const [accountToEdit, setAccountToEdit] = useState<Account | null>(null)
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null)
+  const [accountToClose, setAccountToClose] = useState<Account | null>(null)
   const [showDraftNotice, setShowDraftNotice] = useState(false)
 
   const { clearDraft } = useFormDraft({
@@ -116,7 +122,7 @@ export default function AccountsPage() {
     setAccountFormError('')
   }
 
-  const totalBalance = accounts.reduce((total, account) => {
+  const totalBalance = holderAccounts.reduce((total, account) => {
     return total + account.balance
   }, 0)
 
@@ -262,6 +268,15 @@ export default function AccountsPage() {
     setAccountToDelete(null)
   }
 
+  const closingProblem = accountToClose
+    ? getClosingProblem(accountToClose, recurringPayments)
+    : ''
+
+  function confirmCloseAccount() {
+    if (accountToClose && !closingProblem) void setAccountClosed(accountToClose.id, true)
+    setAccountToClose(null)
+  }
+
   function renderAccountCard(account: Account) {
     const accountTransactions = transactions.filter((transaction) =>
       isTransactionLinkedToAccount(transaction, account.id),
@@ -286,6 +301,7 @@ export default function AccountsPage() {
         onBalanceChange={updateAccountBalance}
         onEditRequest={openEditAccountForm}
         onDeleteRequest={setAccountToDelete}
+        onCloseRequest={account.closedAt === undefined ? undefined : setAccountToClose}
       />
     )
   }
@@ -407,6 +423,48 @@ export default function AccountsPage() {
               accounts.map(renderAccountCard)
             )}
           </div>
+
+          {closedAccounts.length > 0 && (
+            <div className="mt-8 border-t border-stone-200 pt-6">
+              <h3 className="text-lg text-slate-950">Comptes clôturés</h3>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                Leurs mouvements restent dans vos transactions et vos statistiques.
+              </p>
+
+              <ul className="mt-4 grid grid-cols-1 gap-3">
+                {closedAccounts.map((account) => (
+                  <li
+                    key={account.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-stone-50 p-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-black text-slate-900">
+                        {account.emoji} {account.name}
+                      </p>
+                      <p className="mt-1 text-xs leading-5 text-slate-600">
+                        Clôturé le{' '}
+                        {new Date(account.closedAt ?? '').toLocaleDateString('fr-FR', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                        {account.balance !== 0 && ` · solde ${formatCurrency(account.balance)}`}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => void setAccountClosed(account.id, false)}
+                      aria-label={`Rouvrir le compte ${account.name}`}
+                      className="pop-btn pop-btn-secondary pop-btn-sm shrink-0"
+                    >
+                      Rouvrir
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">
@@ -534,6 +592,27 @@ export default function AccountsPage() {
           onClose={closeAccountForm}
           onChange={setAccountFormValues}
           onSubmit={handleAccountSubmit}
+        />
+      )}
+
+      {accountToClose && (
+        <ConfirmActionModal
+          eyebrow="Clôture"
+          title={
+            closingProblem
+              ? 'Ce compte ne peut pas encore être clôturé'
+              : `Clôturer «\u00a0${accountToClose.name}\u00a0»\u00a0?`
+          }
+          description={
+            closingProblem ||
+            'Il ne sera plus proposé quand vous notez un mouvement. Son historique est gardé, et vous pourrez le rouvrir.'
+          }
+          confirmLabel={closingProblem ? 'Compris' : 'Clôturer le compte'}
+          cancelLabel={closingProblem ? 'Fermer' : 'Annuler'}
+          icon={<Archive className="h-5 w-5" />}
+          variant="warning"
+          onCancel={() => setAccountToClose(null)}
+          onConfirm={confirmCloseAccount}
         />
       )}
 

@@ -42,6 +42,7 @@ export type BudgetContextValue = {
   updateAccount: (account: Account) => Promise<string>
   updateAccountBalance: (accountId: string, balance: number) => void
   deleteAccount: (accountId: string) => void
+  setAccountClosed: (accountId: string, isClosed: boolean) => Promise<string>
 
   addTransaction: (transaction: Transaction) => Promise<string>
   updateTransaction: (transaction: Transaction) => Promise<string>
