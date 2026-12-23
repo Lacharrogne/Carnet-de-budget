@@ -75,7 +75,7 @@ export default function AuthPage() {
       } else {
         await signUp(cleanEmail, password)
         setFormMessage(
-          'Compte créé ! Un email de confirmation peut vous avoir été envoyé : pensez à vérifier votre boîte mail avant de vous connecter.',
+          'Compte créé ! Touchez le bouton de l’e-mail que nous venons de vous envoyer. Il n’est pas là ? Regardez dans les indésirables.',
         )
       }
     } catch {
