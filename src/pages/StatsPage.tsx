@@ -36,7 +36,6 @@ import {
 import type { Transaction } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
 import {
-  type StatVariant,
   type Insight,
   getPercentage,
   getBarWidth,
@@ -54,52 +53,7 @@ import {
   buildSpendingCalendar,
   buildSpendingPace,
 } from '../lib/chartData'
-
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: StatVariant
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-    violet: 'bg-violet-100 text-violet-700',
-  }
-
-  return (
-    <article className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  )
-}
+import StatCard from '../components/ui/StatCard'
 
 function SectionHeader({
   eyebrow,
@@ -115,8 +69,8 @@ function SectionHeader({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-sm font-semibold text-emerald-700">{eyebrow}</p>
-        <h2 className="mt-1 text-2xl font-black text-slate-950">{title}</h2>
+        <p className="pop-eyebrow">{eyebrow}</p>
+        <h2 className="mt-1 text-slate-950 text-2xl">{title}</h2>
       </div>
 
       <div className="flex items-center gap-3">
@@ -132,10 +86,10 @@ function SectionHeader({
 
 function EmptyStatsGuide({ hasAccounts }: { hasAccounts: boolean }) {
   return (
-    <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 shadow-sm">
+    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-amber-700 shadow-sm">
+          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
             {hasAccounts ? (
               <BarChart3 className="h-6 w-6" />
             ) : (
@@ -148,7 +102,7 @@ function EmptyStatsGuide({ hasAccounts }: { hasAccounts: boolean }) {
               Analyse en préparation
             </p>
 
-            <h2 className="mt-1 text-xl font-black text-amber-950">
+            <h2 className="mt-1 text-xl text-amber-950">
               {hasAccounts
                 ? 'Ajoutez quelques mouvements pour obtenir de vraies analyses'
                 : 'Créez d’abord un compte pour commencer l’analyse'}
@@ -165,7 +119,7 @@ function EmptyStatsGuide({ hasAccounts }: { hasAccounts: boolean }) {
         <div className="flex flex-wrap gap-2">
           <Link
             to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-            className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
+            className="pop-btn pop-btn-primary"
           >
             <Plus className="h-4 w-4" />
             {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
@@ -174,7 +128,7 @@ function EmptyStatsGuide({ hasAccounts }: { hasAccounts: boolean }) {
           {hasAccounts && (
             <Link
               to="/budgets?action=new"
-              className="flex w-fit items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-black text-amber-800 shadow-sm transition hover:bg-amber-100"
+              className="pop-btn pop-btn-secondary"
             >
               Créer un budget
             </Link>
@@ -230,7 +184,7 @@ function InsightCard({ insight }: { insight: Insight }) {
   }
 
   return (
-    <article className={`rounded-[1.5rem] border p-4 ${variants[insight.variant]}`}>
+    <article className={`rounded-2xl border p-4 ${variants[insight.variant]}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-black">{insight.title}</p>
@@ -259,7 +213,7 @@ function CategoryExpenseRow({
   const percentage = getPercentage(spent, totalExpenses)
 
   return (
-    <article className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4">
+    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
       <div className="mb-3 flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className={`rounded-2xl border p-3 ${category.colorClass}`}>
@@ -280,7 +234,7 @@ function CategoryExpenseRow({
         <p className="tabular font-black text-rose-700">{formatCurrency(spent)}</p>
       </div>
 
-      <div className="h-3 overflow-hidden rounded-full bg-white">
+      <div className="h-3 overflow-hidden rounded-full bg-slate-100">
         <div
           className="h-full rounded-full bg-rose-500"
           style={{ width: `${getBarWidth(spent, totalExpenses)}%` }}
@@ -309,7 +263,7 @@ function BudgetAlertRow({
   const isWarning = status === 'warning'
 
   return (
-    <article className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4">
+    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
       <div className="mb-3 flex items-center justify-between gap-4">
         <div>
           <p className="font-black text-slate-950">
@@ -334,7 +288,7 @@ function BudgetAlertRow({
         </span>
       </div>
 
-      <div className="h-3 overflow-hidden rounded-full bg-white">
+      <div className="h-3 overflow-hidden rounded-full bg-slate-100">
         <div
           className={`h-full rounded-full ${
             isDanger
@@ -372,7 +326,7 @@ function TransactionLine({ transaction }: { transaction: Transaction }) {
       : 'border-rose-100 bg-rose-50'
 
   return (
-    <article className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4">
+    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className={`rounded-2xl border p-3 ${cardColor}`}>
@@ -792,15 +746,15 @@ export default function StatsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-sky-200 bg-sky-100 shadow-md">
+      <section className="animate-rise overflow-hidden bg-sky-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Analyse financière
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Comprendre votre argent
               </h1>
 
@@ -824,7 +778,7 @@ export default function StatsPage() {
                     ? 'Exporter le relevé du mois en CSV'
                     : 'Aucun mouvement à exporter pour ce mois'
                 }
-                className="flex w-fit items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm ring-1 ring-stone-200 transition hover:-translate-y-0.5 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-white"
+                className="pop-btn pop-btn-secondary"
               >
                 <Download className="h-4 w-4" />
                 Relevé CSV
@@ -839,7 +793,7 @@ export default function StatsPage() {
                     ? 'Ouvrir le relevé du mois (impression / PDF)'
                     : 'Aucun mouvement à exporter pour ce mois'
                 }
-                className="flex w-fit items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm ring-1 ring-stone-200 transition hover:-translate-y-0.5 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-white"
+                className="pop-btn pop-btn-secondary"
               >
                 <FileText className="h-4 w-4" />
                 Relevé PDF
@@ -847,7 +801,7 @@ export default function StatsPage() {
 
               <Link
                 to="/patrimoine"
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary"
               >
                 Voir le patrimoine
               </Link>
@@ -858,8 +812,8 @@ export default function StatsPage() {
 
       {!hasEnoughDataForStats && <EmptyStatsGuide hasAccounts={hasAccounts} />}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Solde du mois"
           value={formatCurrency(netCashFlow)}
           description="Revenus moins dépenses du mois"
@@ -873,7 +827,7 @@ export default function StatsPage() {
           variant={netCashFlow >= 0 ? 'emerald' : 'rose'}
         />
 
-        <PageStatCard
+        <StatCard
           title="Taux d’épargne"
           value={totalIncome > 0 ? `${savingsRate}\u00a0%` : '—'}
           description="Part des revenus conservée"
@@ -889,7 +843,7 @@ export default function StatsPage() {
           }
         />
 
-        <PageStatCard
+        <StatCard
           title="Patrimoine net"
           value={formatCurrency(netWorth)}
           description="Actifs moins dettes"
@@ -897,7 +851,7 @@ export default function StatsPage() {
           variant={netWorth >= 0 ? 'blue' : 'rose'}
         />
 
-        <PageStatCard
+        <StatCard
           title="Alertes budgets"
           value={String(budgetAlerts.length)}
           description="Budgets proches ou dépassés"
@@ -907,7 +861,7 @@ export default function StatsPage() {
       </section>
 
       {hasTransactions && (
-        <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Évolution"
             title="Revenus et dépenses sur 6 mois"
@@ -920,7 +874,7 @@ export default function StatsPage() {
 
       {hasTransactions && (
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.25fr_0.75fr] xl:items-start">
-          <div className="min-w-0 rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="min-w-0 bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <SectionHeader
               eyebrow="Rythme"
               title="Vos dépenses, jour après jour"
@@ -941,7 +895,7 @@ export default function StatsPage() {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="min-w-0 bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <SectionHeader
               eyebrow="Calendrier"
               title="Vos journées du mois"
@@ -954,7 +908,7 @@ export default function StatsPage() {
         </section>
       )}
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <SectionHeader
           eyebrow="Lecture automatique"
           title="Ce que racontent vos chiffres"
@@ -969,7 +923,7 @@ export default function StatsPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Flux du mois"
             title="Revenus contre dépenses"
@@ -995,7 +949,7 @@ export default function StatsPage() {
               />
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="rounded-[1.5rem] bg-stone-50 p-5">
+                <div className="rounded-2xl bg-stone-50 p-5">
                   <p className="text-sm font-semibold text-slate-500">
                     Évolution revenus
                   </p>
@@ -1005,7 +959,7 @@ export default function StatsPage() {
                   </p>
                 </div>
 
-                <div className="rounded-[1.5rem] bg-stone-50 p-5">
+                <div className="rounded-2xl bg-stone-50 p-5">
                   <p className="text-sm font-semibold text-slate-500">
                     Évolution dépenses
                   </p>
@@ -1016,7 +970,7 @@ export default function StatsPage() {
                 </div>
               </div>
 
-              <div className="rounded-[1.5rem] bg-stone-50 p-5">
+              <div className="rounded-2xl bg-stone-50 p-5">
                 <p className="text-sm font-semibold text-slate-500">
                   Résultat du mois
                 </p>
@@ -1038,10 +992,10 @@ export default function StatsPage() {
               </div>
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">📊</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Aucun flux à analyser
               </h3>
 
@@ -1052,7 +1006,7 @@ export default function StatsPage() {
 
               <Link
                 to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary mt-5"
               >
                 {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
               </Link>
@@ -1060,7 +1014,7 @@ export default function StatsPage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Budgets"
             title={
@@ -1070,7 +1024,7 @@ export default function StatsPage() {
             action={
               <Link
                 to="/budgets"
-                className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+                className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
               >
                 Voir
               </Link>
@@ -1118,7 +1072,7 @@ export default function StatsPage() {
                     />
                   ))
                 ) : (
-                  <div className="rounded-[1.5rem] bg-emerald-50 p-5">
+                  <div className="rounded-2xl bg-emerald-50 p-5">
                     <p className="font-black text-emerald-900">
                       Aucun budget critique
                     </p>
@@ -1131,10 +1085,10 @@ export default function StatsPage() {
               </div>
             </>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🐷</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Créez votre premier budget
               </h3>
 
@@ -1145,7 +1099,7 @@ export default function StatsPage() {
 
               <Link
                 to="/budgets?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary mt-5"
               >
                 Créer un budget
               </Link>
@@ -1155,7 +1109,7 @@ export default function StatsPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Dépenses"
             title="Où part votre argent ?"
@@ -1179,10 +1133,10 @@ export default function StatsPage() {
                 />
               ))
             ) : (
-              <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
                 <p className="text-3xl">🧾</p>
 
-                <h3 className="mt-4 text-xl font-black text-slate-950">
+                <h3 className="mt-4 text-xl text-slate-950">
                   Aucune dépense ce mois-ci
                 </h3>
 
@@ -1192,7 +1146,7 @@ export default function StatsPage() {
 
                 <Link
                   to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                  className="mt-5 inline-flex rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+                  className="pop-btn pop-btn-secondary mt-5"
                 >
                   {hasAccounts ? 'Ajouter une dépense' : 'Créer un compte'}
                 </Link>
@@ -1202,7 +1156,7 @@ export default function StatsPage() {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <SectionHeader
               eyebrow="Transactions clés"
               title="Plus gros mouvements du mois"
@@ -1216,7 +1170,7 @@ export default function StatsPage() {
               )}
 
               {!biggestIncome && !biggestExpense && (
-                <div className="rounded-[1.5rem] bg-stone-50 p-5">
+                <div className="rounded-2xl bg-stone-50 p-5">
                   <p className="font-black text-slate-950">
                     Aucun mouvement majeur
                   </p>
@@ -1230,14 +1184,14 @@ export default function StatsPage() {
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <SectionHeader
               eyebrow="Abonnements"
               title="Poids des charges fixes"
               icon={<Repeat2 className="h-5 w-5" />}
             />
 
-            <div className="mt-6 rounded-[1.5rem] bg-rose-50 p-5">
+            <div className="mt-6 rounded-2xl bg-rose-50 p-5">
               <p className="text-sm font-semibold text-rose-700">
                 Charges fixes mensuelles
               </p>
@@ -1255,7 +1209,7 @@ export default function StatsPage() {
 
             <Link
               to={hasAccounts ? '/abonnements?action=new' : '/comptes'}
-              className="mt-5 inline-flex rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+              className="pop-btn pop-btn-secondary mt-5"
             >
               {hasAccounts ? 'Ajouter une charge fixe' : 'Créer un compte'}
             </Link>
@@ -1264,7 +1218,7 @@ export default function StatsPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Patrimoine"
             title="Structure globale"
@@ -1298,7 +1252,7 @@ export default function StatsPage() {
               />
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] bg-stone-50 p-5">
+            <div className="mt-6 rounded-2xl bg-stone-50 p-5">
               <p className="font-black text-slate-950">
                 Patrimoine à construire
               </p>
@@ -1312,13 +1266,13 @@ export default function StatsPage() {
 
           <Link
             to="/patrimoine"
-            className="mt-6 inline-flex rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+            className="pop-btn pop-btn-secondary mt-6"
           >
             Voir le détail
           </Link>
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Investissements"
             title="Performance"
@@ -1327,7 +1281,7 @@ export default function StatsPage() {
 
           {hasInvestments ? (
             <>
-              <div className="mt-6 rounded-[1.5rem] bg-violet-50 p-5">
+              <div className="mt-6 rounded-2xl bg-violet-50 p-5">
                 <p className="text-sm font-semibold text-violet-700">
                   Gain / perte global
                 </p>
@@ -1348,7 +1302,7 @@ export default function StatsPage() {
               </div>
 
               <div className="mt-5 space-y-3">
-                <div className="rounded-[1.5rem] bg-stone-50 p-4">
+                <div className="rounded-2xl bg-stone-50 p-4">
                   <p className="text-sm font-semibold text-slate-500">
                     Meilleur placement
                   </p>
@@ -1360,7 +1314,7 @@ export default function StatsPage() {
                   </p>
                 </div>
 
-                <div className="rounded-[1.5rem] bg-stone-50 p-4">
+                <div className="rounded-2xl bg-stone-50 p-4">
                   <p className="text-sm font-semibold text-slate-500">
                     À surveiller
                   </p>
@@ -1374,10 +1328,10 @@ export default function StatsPage() {
               </div>
             </>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">📈</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Aucun investissement
               </h3>
 
@@ -1387,7 +1341,7 @@ export default function StatsPage() {
 
               <Link
                 to="/investissements?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary mt-5"
               >
                 Ajouter un placement
               </Link>
@@ -1395,7 +1349,7 @@ export default function StatsPage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Objectifs"
             title="Progression réservée"
@@ -1404,7 +1358,7 @@ export default function StatsPage() {
 
           {hasGoals ? (
             <>
-              <div className="mt-6 rounded-[1.5rem] bg-emerald-50 p-5">
+              <div className="mt-6 rounded-2xl bg-emerald-50 p-5">
                 <p className="text-sm font-semibold text-emerald-700">
                   Argent réservé
                 </p>
@@ -1431,10 +1385,10 @@ export default function StatsPage() {
               </p>
             </>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🎯</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Aucun objectif
               </h3>
 
@@ -1444,7 +1398,7 @@ export default function StatsPage() {
 
               <Link
                 to="/objectifs?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary mt-5"
               >
                 Créer un objectif
               </Link>

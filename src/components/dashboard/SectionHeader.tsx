@@ -14,10 +14,10 @@ export function SectionHeader({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+        <p className="pop-eyebrow">
           {eyebrow}
         </p>
-        <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
+        <h2 className="mt-1 text-slate-950 text-2xl">
           {title}
         </h2>
       </div>

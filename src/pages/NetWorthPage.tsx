@@ -20,8 +20,7 @@ import { filterAccountsByHolder } from '../lib/holderFilter'
 import type { Account } from '../types/budget'
 import type { Investment, InvestmentType } from '../types/investment'
 import { formatCurrency } from '../utils/formatCurrency'
-
-type StatVariant = 'emerald' | 'blue' | 'rose' | 'amber' | 'violet'
+import StatCard from '../components/ui/StatCard'
 
 function getAccountTypeLabel(type: Account['type']) {
   if (type === 'current') {
@@ -79,52 +78,6 @@ function getInvestmentReturn(investment: Investment) {
   )
 }
 
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: StatVariant
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-    violet: 'bg-violet-100 text-violet-700',
-  }
-
-  return (
-    <article className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  )
-}
-
 function SectionHeader({
   eyebrow,
   title,
@@ -139,8 +92,8 @@ function SectionHeader({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-sm font-semibold text-emerald-700">{eyebrow}</p>
-        <h2 className="mt-1 text-2xl font-black text-slate-950">{title}</h2>
+        <p className="pop-eyebrow">{eyebrow}</p>
+        <h2 className="mt-1 text-slate-950 text-2xl">{title}</h2>
       </div>
 
       <div className="flex items-center gap-3">
@@ -156,10 +109,10 @@ function SectionHeader({
 
 function EmptyNetWorthGuide() {
   return (
-    <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 shadow-sm">
+    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-amber-700 shadow-sm">
+          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
             <WalletCards className="h-6 w-6" />
           </div>
 
@@ -168,7 +121,7 @@ function EmptyNetWorthGuide() {
               Patrimoine à construire
             </p>
 
-            <h2 className="mt-1 text-xl font-black text-amber-950">
+            <h2 className="mt-1 text-xl text-amber-950">
               Créez votre premier compte pour commencer votre bilan
             </h2>
 
@@ -182,7 +135,7 @@ function EmptyNetWorthGuide() {
 
         <Link
           to="/comptes"
-          className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
+          className="pop-btn pop-btn-primary"
         >
           <Plus className="h-4 w-4" />
           Créer un compte
@@ -205,7 +158,7 @@ function AccountLine({
       : 0
 
   return (
-    <article className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4">
+    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className={`rounded-2xl border p-3 ${account.colorClass}`}>
@@ -248,7 +201,7 @@ function InvestmentLine({
   const isPositive = gain >= 0
 
   return (
-    <article className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4">
+    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-3">
@@ -412,15 +365,15 @@ export default function NetWorthPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-indigo-200 bg-indigo-100 shadow-md">
+      <section className="animate-rise overflow-hidden bg-indigo-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Patrimoine net
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Voyez ce que vous possédez vraiment
               </h1>
 
@@ -435,14 +388,14 @@ export default function NetWorthPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/comptes"
-                className="flex w-fit items-center gap-2 rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+                className="pop-btn pop-btn-secondary"
               >
                 Gérer les comptes
               </Link>
 
               <Link
                 to="/investissements"
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary"
               >
                 Gérer les investissements
               </Link>
@@ -453,8 +406,8 @@ export default function NetWorthPage() {
 
       {!hasAnyData && <EmptyNetWorthGuide />}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Patrimoine net"
           value={formatCurrency(netWorth)}
           description="Actifs moins dettes"
@@ -462,7 +415,7 @@ export default function NetWorthPage() {
           variant={netWorth >= 0 ? 'emerald' : 'rose'}
         />
 
-        <PageStatCard
+        <StatCard
           title="Comptes liquides"
           value={formatCurrency(totalLiquidAssets)}
           description={`${liquidWeight}\u00a0% des actifs`}
@@ -470,7 +423,7 @@ export default function NetWorthPage() {
           variant="blue"
         />
 
-        <PageStatCard
+        <StatCard
           title="Investissements"
           value={formatCurrency(totalInvestments)}
           description={`${investmentWeight}\u00a0% des actifs`}
@@ -478,7 +431,7 @@ export default function NetWorthPage() {
           variant="violet"
         />
 
-        <PageStatCard
+        <StatCard
           title="Dettes restantes"
           value={formatCurrency(totalDebts)}
           description={`${debtWeight}\u00a0% des actifs`}
@@ -488,14 +441,14 @@ export default function NetWorthPage() {
       </section>
 
       {ignoredInvestmentAccountsTotal > 0 && (
-        <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 text-amber-900">
+        <section className="rounded-3xl border border-amber-100 bg-amber-50 p-5 text-amber-900">
           <div className="flex items-start gap-4">
             <div className="rounded-2xl bg-amber-100 p-3 text-amber-700">
               <AlertTriangle className="h-5 w-5" />
             </div>
 
             <div>
-              <h2 className="font-black">
+              <h2 className="">
                 Comptes investissement non recomptés
               </h2>
 
@@ -512,7 +465,7 @@ export default function NetWorthPage() {
       )}
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Vue globale"
             title="Composition du patrimoine"
@@ -542,7 +495,7 @@ export default function NetWorthPage() {
                 colorClass="bg-rose-500"
               />
 
-              <div className="rounded-[1.5rem] bg-emerald-50 p-5">
+              <div className="rounded-2xl bg-emerald-50 p-5">
                 <p className="text-sm font-semibold text-emerald-700">
                   Résultat net
                 </p>
@@ -562,10 +515,10 @@ export default function NetWorthPage() {
               </div>
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🧭</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Rien à analyser pour le moment
               </h3>
 
@@ -576,7 +529,7 @@ export default function NetWorthPage() {
 
               <Link
                 to="/comptes"
-                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary mt-5"
               >
                 Créer un compte
               </Link>
@@ -584,7 +537,7 @@ export default function NetWorthPage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Lecture rapide"
             title="Ce qu’il faut retenir"
@@ -592,7 +545,7 @@ export default function NetWorthPage() {
           />
 
           <div className="mt-6 space-y-3">
-            <div className="rounded-[1.5rem] bg-violet-50 p-5">
+            <div className="rounded-2xl bg-violet-50 p-5">
               <p className="text-sm font-semibold text-violet-700">
                 Performance investissements
               </p>
@@ -612,7 +565,7 @@ export default function NetWorthPage() {
               </p>
             </div>
 
-            <div className="rounded-[1.5rem] bg-blue-50 p-5">
+            <div className="rounded-2xl bg-blue-50 p-5">
               <p className="text-sm font-semibold text-blue-700">
                 Meilleur placement
               </p>
@@ -632,7 +585,7 @@ export default function NetWorthPage() {
               </p>
             </div>
 
-            <div className="rounded-[1.5rem] bg-amber-50 p-5">
+            <div className="rounded-2xl bg-amber-50 p-5">
               <p className="text-sm font-semibold text-amber-700">
                 Plus grosse dette
               </p>
@@ -656,7 +609,7 @@ export default function NetWorthPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Comptes"
             title="Argent liquide disponible"
@@ -664,7 +617,7 @@ export default function NetWorthPage() {
             action={
               <Link
                 to="/comptes"
-                className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+                className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
               >
                 Voir
               </Link>
@@ -681,10 +634,10 @@ export default function NetWorthPage() {
                 />
               ))
             ) : (
-              <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
                 <p className="text-3xl">🏦</p>
 
-                <h3 className="mt-4 text-xl font-black text-slate-950">
+                <h3 className="mt-4 text-xl text-slate-950">
                   Aucun compte liquide
                 </h3>
 
@@ -694,7 +647,7 @@ export default function NetWorthPage() {
 
                 <Link
                   to="/comptes"
-                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                  className="pop-btn pop-btn-primary mt-5"
                 >
                   Créer un compte
                 </Link>
@@ -703,7 +656,7 @@ export default function NetWorthPage() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Investissements"
             title="Placements détaillés"
@@ -711,7 +664,7 @@ export default function NetWorthPage() {
             action={
               <Link
                 to="/investissements"
-                className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+                className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
               >
                 Voir
               </Link>
@@ -728,10 +681,10 @@ export default function NetWorthPage() {
                 />
               ))
             ) : (
-              <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
                 <p className="text-3xl">📈</p>
 
-                <h3 className="mt-4 text-xl font-black text-slate-950">
+                <h3 className="mt-4 text-xl text-slate-950">
                   Aucun investissement
                 </h3>
 
@@ -741,7 +694,7 @@ export default function NetWorthPage() {
 
                 <Link
                   to="/investissements?action=new"
-                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                  className="pop-btn pop-btn-primary mt-5"
                 >
                   Ajouter un placement
                 </Link>
@@ -752,7 +705,7 @@ export default function NetWorthPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Argent réservé"
             title="Objectifs et fonds"
@@ -760,7 +713,7 @@ export default function NetWorthPage() {
           />
 
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-[1.5rem] bg-violet-50 p-5">
+            <div className="rounded-2xl bg-violet-50 p-5">
               <p className="text-sm font-semibold text-violet-700">
                 Objectifs
               </p>
@@ -774,7 +727,7 @@ export default function NetWorthPage() {
               </p>
             </div>
 
-            <div className="rounded-[1.5rem] bg-emerald-50 p-5">
+            <div className="rounded-2xl bg-emerald-50 p-5">
               <p className="text-sm font-semibold text-emerald-700">
                 Fonds d’amortissement
               </p>
@@ -805,13 +758,13 @@ export default function NetWorthPage() {
 
           <Link
             to="/objectifs"
-            className="mt-5 inline-flex rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+            className="pop-btn pop-btn-secondary mt-5"
           >
             Gérer les objectifs
           </Link>
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Prochaines actions"
             title="Améliorer votre bilan"
@@ -820,14 +773,14 @@ export default function NetWorthPage() {
 
           <p className="mt-5 text-sm leading-6 text-slate-600">
             Votre patrimoine devient plus précis quand vous reliez toutes les
-            grandes parties du carnet : comptes, investissements, dettes et
+            grandes parties du carnet&nbsp;: comptes, investissements, dettes et
             objectifs.
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
             <Link
               to="/comptes"
-              className="rounded-[1.5rem] bg-blue-50 p-4 text-blue-900 transition hover:-translate-y-0.5 hover:shadow-sm"
+              className="rounded-2xl bg-blue-50 p-4 text-blue-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Comptes</p>
               <p className="mt-1 text-sm text-blue-800">
@@ -837,7 +790,7 @@ export default function NetWorthPage() {
 
             <Link
               to="/dettes"
-              className="rounded-[1.5rem] bg-rose-50 p-4 text-rose-900 transition hover:-translate-y-0.5 hover:shadow-sm"
+              className="rounded-2xl bg-rose-50 p-4 text-rose-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Dettes</p>
               <p className="mt-1 text-sm text-rose-800">
@@ -847,7 +800,7 @@ export default function NetWorthPage() {
 
             <Link
               to="/investissements"
-              className="rounded-[1.5rem] bg-violet-50 p-4 text-violet-900 transition hover:-translate-y-0.5 hover:shadow-sm"
+              className="rounded-2xl bg-violet-50 p-4 text-violet-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Investissements</p>
               <p className="mt-1 text-sm text-violet-800">
@@ -857,7 +810,7 @@ export default function NetWorthPage() {
 
             <Link
               to="/objectifs"
-              className="rounded-[1.5rem] bg-emerald-50 p-4 text-emerald-900 transition hover:-translate-y-0.5 hover:shadow-sm"
+              className="rounded-2xl bg-emerald-50 p-4 text-emerald-900 transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <p className="font-black">Objectifs</p>
               <p className="mt-1 text-sm text-emerald-800">

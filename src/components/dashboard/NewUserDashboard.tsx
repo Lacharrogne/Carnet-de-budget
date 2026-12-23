@@ -15,7 +15,7 @@ export function SetupStepCard({ step }: { step: SetupStep }) {
   return (
     <Link
       to={step.href}
-      className={`rounded-[1.5rem] border p-4 transition hover:-translate-y-0.5 hover:shadow-sm ${variants[step.variant]}`}
+      className={`rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm ${variants[step.variant]}`}
     >
       <div className="flex items-start gap-4">
         <div className="rounded-2xl bg-white/70 p-3">{step.icon}</div>
@@ -54,24 +54,24 @@ export function SetupProgressSection({
   const completedSteps = steps.filter((step) => step.isCompleted).length
 
   return (
-    <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p className="text-sm font-semibold text-emerald-700">
+          <p className="pop-eyebrow">
             Démarrage du carnet
           </p>
 
-          <h2 className="mt-1 text-2xl font-black text-slate-950">
+          <h2 className="mt-1 text-slate-950 text-2xl">
             Configuration à {setupProgress}&nbsp;%
           </h2>
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Avancez étape par étape : créez un compte, ajoutez vos mouvements,
+            Avancez étape par étape&nbsp;: créez un compte, ajoutez vos mouvements,
             fixez vos budgets puis commencez à prévoir vos projets.
           </p>
         </div>
 
-        <div className="rounded-[1.5rem] bg-emerald-50 p-4 text-emerald-900">
+        <div className="rounded-2xl bg-emerald-50 p-4 text-emerald-900">
           <p className="text-sm font-semibold text-emerald-700">
             Étapes terminées
           </p>
@@ -101,7 +101,7 @@ export function SetupProgressSection({
 export function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-[2rem] border border-slate-900 bg-emerald-500 shadow-lg">
+      <section className="overflow-hidden bg-emerald-500 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           {/* Chloé accueille, tirelire sous le bras */}
           <ChloeBust
@@ -110,11 +110,11 @@ export function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
           />
 
           <div className="relative max-w-3xl md:pr-48">
-            <p className="inline-flex -rotate-2 rounded-full bg-amber-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-900 shadow-sm">
+            <p className="pop-eyebrow">
               Bienvenue dans Carnet de budget
             </p>
 
-            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 md:text-5xl">
+            <h1 className="pop-title mt-3">
               Commencez par votre compte courant
             </h1>
 
@@ -127,7 +127,7 @@ export function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/comptes"
-                className="flex w-fit items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-display text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5"
+                className="pop-btn pop-btn-primary"
               >
                 <Plus className="h-4 w-4" />
                 Créer mon premier compte
@@ -135,7 +135,7 @@ export function NewUserDashboard({ steps }: { steps: SetupStep[] }) {
 
               <Link
                 to="/budgets"
-                className="flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 font-display text-sm font-semibold text-slate-900 shadow-md transition hover:-translate-y-0.5"
+                className="pop-btn pop-btn-secondary"
               >
                 Voir les budgets
               </Link>

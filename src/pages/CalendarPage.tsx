@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import {
   CalendarDays,
@@ -28,6 +28,7 @@ import type {
   TransactionType,
 } from '../types/budget'
 import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
+import StatCard from '../components/ui/StatCard'
 
 type CalendarDay = {
   date: Date
@@ -238,56 +239,12 @@ function createRecurringPaymentCalendarItem(
   }
 }
 
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: 'emerald' | 'blue' | 'rose' | 'amber'
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-  }
-
-  return (
-    <article className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  )
-}
-
 function EmptyCalendarGuide({ hasAccounts }: { hasAccounts: boolean }) {
   return (
-    <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 shadow-sm">
+    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-amber-700 shadow-sm">
+          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
             {hasAccounts ? (
               <CalendarDays className="h-6 w-6" />
             ) : (
@@ -300,7 +257,7 @@ function EmptyCalendarGuide({ hasAccounts }: { hasAccounts: boolean }) {
               Calendrier vide
             </p>
 
-            <h2 className="mt-1 text-xl font-black text-amber-950">
+            <h2 className="mt-1 text-xl text-amber-950">
               {hasAccounts
                 ? 'Ajoutez des mouvements pour alimenter votre calendrier'
                 : 'Créez d’abord un compte pour commencer votre suivi'}
@@ -317,7 +274,7 @@ function EmptyCalendarGuide({ hasAccounts }: { hasAccounts: boolean }) {
         <div className="flex flex-wrap gap-2">
           <Link
             to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-            className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
+            className="pop-btn pop-btn-primary"
           >
             <Plus className="h-4 w-4" />
             {hasAccounts ? 'Nouvelle transaction' : 'Créer un compte'}
@@ -326,7 +283,7 @@ function EmptyCalendarGuide({ hasAccounts }: { hasAccounts: boolean }) {
           {hasAccounts && (
             <Link
               to="/abonnements?action=new"
-              className="flex w-fit items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-black text-amber-800 shadow-sm transition hover:bg-amber-100"
+              className="pop-btn pop-btn-secondary"
             >
               <Repeat2 className="h-4 w-4" />
               Ajouter une charge fixe
@@ -351,7 +308,7 @@ function CalendarItemCard({
 
   return (
     <article
-      className={`rounded-[1.5rem] border border-stone-100 bg-stone-50 ${
+      className={`rounded-2xl border border-stone-100 bg-stone-50 ${
         compact ? 'p-4' : 'p-5'
       }`}
     >
@@ -375,7 +332,7 @@ function CalendarItemCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="truncate font-black text-slate-950">
+              <h3 className="truncate text-slate-950">
                 {item.title}
               </h3>
 
@@ -445,7 +402,7 @@ function CalendarDayButton({
 
   if (!day.isCurrentMonth) {
     return (
-      <div className="min-h-24 rounded-[1.5rem] border border-transparent bg-transparent md:min-h-32" />
+      <div className="min-h-24 rounded-2xl border border-transparent bg-transparent md:min-h-32" />
     )
   }
 
@@ -453,7 +410,7 @@ function CalendarDayButton({
     <button
       type="button"
       onClick={onSelect}
-      className={`min-h-[4.25rem] rounded-2xl border p-1.5 text-left transition md:min-h-32 md:rounded-[1.5rem] md:p-3 ${
+      className={`min-h-[4.25rem] rounded-2xl border p-1.5 text-left transition md:min-h-32 md:rounded-2xl md:p-3 ${
         isSelected
           ? 'border-emerald-300 bg-emerald-50 shadow-sm'
           : 'border-stone-200 bg-white hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-sm'
@@ -463,7 +420,7 @@ function CalendarDayButton({
         <span
           className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-black md:h-9 md:w-9 md:text-sm ${
             day.isToday
-              ? 'bg-emerald-950 text-white'
+              ? 'bg-[var(--brand)] text-slate-900'
               : 'bg-stone-50 text-slate-800'
           }`}
         >
@@ -619,15 +576,15 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-orange-200 bg-orange-100 shadow-md">
+      <section className="animate-rise overflow-hidden bg-orange-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Calendrier financier
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Visualisez votre mois
               </h1>
 
@@ -642,14 +599,14 @@ export default function CalendarPage() {
               <button
                 type="button"
                 onClick={goToCurrentMonth}
-                className="flex w-fit items-center gap-2 rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+                className="pop-btn pop-btn-secondary"
               >
                 Aujourd’hui
               </button>
 
               <Link
                 to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary"
               >
                 <Plus className="h-4 w-4" />
                 {hasAccounts ? 'Nouvelle transaction' : 'Créer un compte'}
@@ -661,8 +618,8 @@ export default function CalendarPage() {
 
       {!hasCalendarData && <EmptyCalendarGuide hasAccounts={hasAccounts} />}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Jours actifs"
           value={String(activeDaysCount)}
           description="Jours avec mouvement ou échéance"
@@ -670,7 +627,7 @@ export default function CalendarPage() {
           variant="emerald"
         />
 
-        <PageStatCard
+        <StatCard
           title="Revenus"
           value={formatCurrency(monthlyIncome)}
           description="Entrées du mois"
@@ -678,7 +635,7 @@ export default function CalendarPage() {
           variant="blue"
         />
 
-        <PageStatCard
+        <StatCard
           title="Dépenses"
           value={formatCurrency(monthlyExpenses)}
           description="Sorties déjà enregistrées"
@@ -686,7 +643,7 @@ export default function CalendarPage() {
           variant="rose"
         />
 
-        <PageStatCard
+        <StatCard
           title="Charges fixes"
           value={formatCurrency(recurringAmount)}
           description="Paiements récurrents actifs"
@@ -696,14 +653,14 @@ export default function CalendarPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_0.8fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Vue mensuelle
               </p>
 
-              <h2 className="mt-1 text-3xl font-black text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 {monthLabel}
               </h2>
             </div>
@@ -775,14 +732,14 @@ export default function CalendarPage() {
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-emerald-700">
+                <p className="pop-eyebrow">
                   Jour sélectionné
                 </p>
 
-                <h2 className="mt-1 text-2xl font-black text-slate-950">
+                <h2 className="mt-1 text-slate-950 text-2xl">
                   {getDateLabel(selectedDateKey)}
                 </h2>
               </div>
@@ -798,12 +755,12 @@ export default function CalendarPage() {
                   <CalendarItemCard key={item.id} item={item} />
                 ))
               ) : (
-                <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+                <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl">
                     ☕
                   </div>
 
-                  <h3 className="mt-4 text-xl font-black text-slate-950">
+                  <h3 className="mt-4 text-xl text-slate-950">
                     Rien de prévu
                   </h3>
 
@@ -813,7 +770,7 @@ export default function CalendarPage() {
 
                   <Link
                     to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                    className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                    className="pop-btn pop-btn-primary mt-5"
                   >
                     {hasAccounts ? 'Ajouter un mouvement' : 'Créer un compte'}
                   </Link>
@@ -822,14 +779,14 @@ export default function CalendarPage() {
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-emerald-700">
+                <p className="pop-eyebrow">
                   À venir
                 </p>
 
-                <h2 className="mt-1 text-2xl font-black text-slate-950">
+                <h2 className="mt-1 text-slate-950 text-2xl">
                   Prochains mouvements
                 </h2>
               </div>
@@ -845,7 +802,7 @@ export default function CalendarPage() {
                   <CalendarItemCard key={item.id} item={item} compact />
                 ))
               ) : (
-                <div className="rounded-[1.5rem] bg-stone-50 p-5">
+                <div className="rounded-2xl bg-stone-50 p-5">
                   <div className="flex items-start gap-3">
                     <div className="rounded-2xl bg-white p-3 text-slate-500">
                       {hasAccounts ? (
@@ -868,7 +825,7 @@ export default function CalendarPage() {
 
                       <Link
                         to={hasAccounts ? '/abonnements?action=new' : '/comptes'}
-                        className="mt-3 inline-flex rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+                        className="pop-btn pop-btn-secondary pop-btn-sm mt-3"
                       >
                         {hasAccounts
                           ? 'Ajouter une charge fixe'

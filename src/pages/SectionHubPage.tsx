@@ -10,12 +10,12 @@ export default function SectionHubPage({ hub }: SectionHubPageProps) {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="pop-hero">
         <div className="relative max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
+          <p className="pop-eyebrow">
             {hub.eyebrow}
           </p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="pop-title mt-2">
             {hub.title}
           </h1>
           <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
@@ -33,7 +33,7 @@ export default function SectionHubPage({ hub }: SectionHubPageProps) {
             <Link
               key={card.to}
               to={card.to}
-              className="group flex flex-col rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+              className="group flex flex-col rounded-3xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
             >
               <span
                 className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-[1.5px] ring-slate-900 ${card.iconClass}`}
@@ -41,7 +41,7 @@ export default function SectionHubPage({ hub }: SectionHubPageProps) {
                 <Icon className="h-5 w-5" />
               </span>
 
-              <h2 className="mt-4 font-display text-xl font-semibold text-slate-950">
+              <h2 className="mt-4 text-xl text-slate-950">
                 {card.label}
               </h2>
 

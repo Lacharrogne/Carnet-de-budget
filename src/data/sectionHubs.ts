@@ -28,7 +28,7 @@ export type SectionHub = {
 
 export const GERER_HUB: SectionHub = {
   eyebrow: 'Gérer',
-  title: 'Tout ce qui fait vivre votre budget.',
+  title: 'Tout ce qui fait vivre votre budget',
   description:
     'Vos comptes, vos charges fixes, vos budgets, vos objectifs et vos dettes.',
   cards: [
@@ -77,7 +77,7 @@ export const GERER_HUB: SectionHub = {
 
 export const ANALYSE_HUB: SectionHub = {
   eyebrow: 'Patrimoine & analyse',
-  title: 'Votre argent sur la durée.',
+  title: 'Votre argent sur la durée',
   description:
     'Vos placements, votre patrimoine net et vos statistiques, pour voir l’évolution mois après mois.',
   cards: [

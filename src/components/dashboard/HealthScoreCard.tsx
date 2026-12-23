@@ -9,7 +9,7 @@ export function HealthScoreCard({ health }: { health: FinancialHealth }) {
   return (
     <div
       data-burst="💚,🪙,✨"
-      className="flex items-center gap-4 rounded-[1.5rem] bg-white p-4 shadow-md"
+      className="flex items-center gap-4 bg-white rounded-3xl shadow-sm p-5 md:p-6"
     >
       <div className="relative flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center">
         <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80">

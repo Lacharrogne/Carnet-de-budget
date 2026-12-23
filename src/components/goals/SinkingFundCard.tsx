@@ -24,7 +24,7 @@ export function SinkingFundCard({
       : 0
 
   return (
-    <article className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="rounded-3xl border border-emerald-100 bg-emerald-50 p-4 text-3xl">
@@ -32,10 +32,10 @@ export function SinkingFundCard({
           </div>
 
           <div>
-            <h2 className="text-lg font-black text-slate-950">{fund.title}</h2>
+            <h2 className="text-lg text-slate-950">{fund.title}</h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Mise de côté prévue :{' '}
+              Mise de côté prévue&nbsp;:{' '}
               <span className="font-bold text-slate-700">
                 {formatCurrency(fund.monthlyContribution)} / mois
               </span>
@@ -54,7 +54,7 @@ export function SinkingFundCard({
         </span>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
         <div className="rounded-2xl bg-stone-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Actuel
@@ -108,7 +108,7 @@ export function SinkingFundCard({
           type="button"
           onClick={() => onSaveRequest(fund)}
           disabled={isCompleted}
-          className="flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+          className="pop-btn pop-btn-secondary pop-btn-sm"
         >
           <PiggyBank className="h-4 w-4" />
           Mettre de côté
@@ -117,7 +117,7 @@ export function SinkingFundCard({
         <button
           type="button"
           onClick={() => onEditRequest(fund)}
-          className="flex items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-black text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+          className="pop-btn pop-btn-secondary pop-btn-sm"
         >
           <Pencil className="h-4 w-4" />
           Modifier
@@ -126,7 +126,7 @@ export function SinkingFundCard({
         <button
           type="button"
           onClick={() => onDeleteRequest(fund)}
-          className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 transition hover:bg-rose-100"
+          className="pop-btn pop-btn-danger pop-btn-sm"
         >
           <Trash2 className="h-4 w-4" />
           Supprimer

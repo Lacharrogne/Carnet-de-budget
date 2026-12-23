@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 
 import { useAuth } from '../../context/useAuth'
 import { useDemoMode } from '../../context/DemoModeContext'
-import DemoBanner from './DemoBanner'
 import AuthPage from '../../pages/AuthPage'
 
 export default function AuthGate({ children }: { children: ReactNode }) {
@@ -12,10 +11,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   if (isAuthLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-8 text-center shadow-sm">
+        <div className="bg-white text-center rounded-3xl shadow-md p-6 md:p-8">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-stone-100 border-t-emerald-700" />
 
-          <h1 className="mt-5 text-xl font-black text-slate-950">
+          <h1 className="pop-title mt-5">
             Chargement du carnet
           </h1>
 
@@ -29,12 +28,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   if (!user) {
     if (isDemo) {
-      return (
-        <>
-          <DemoBanner />
-          {children}
-        </>
-      )
+      return children
     }
     return <AuthPage />
   }

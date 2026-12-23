@@ -44,21 +44,19 @@ export default function TrialBanner() {
 
   return (
     <div
-      className={`mb-5 flex items-center gap-3 rounded-[1.25rem] border-2 border-slate-900 px-4 py-2.5 text-sm shadow-[3px_3px_0_0_#22183a] ${
-        isEnding ? 'bg-amber-300' : 'bg-white'
-      }`}
+      className={`pop-trial ${isEnding ? 'is-ending' : ''}`}
     >
-      <span className="text-base" aria-hidden="true">
+      <span className="text-lg" aria-hidden="true">
         {isEnding ? '⏳' : '🎁'}
       </span>
-      <p className="min-w-0 flex-1 font-bold text-slate-950">
+      <p className="min-w-0 flex-1">
         {isEnding
           ? `Plus que ${days} d’essai : abonnez-vous pour garder votre carnet.`
           : `Essai gratuit, il vous reste ${days}.`}
       </p>
       <a
         href={SUBSCRIPTION_HUB_URL}
-        className="shrink-0 rounded-full border-2 border-slate-900 bg-emerald-500 px-4 py-1.5 font-black text-slate-950 transition hover:-translate-y-0.5"
+        className="pop-btn pop-btn-primary pop-btn-sm shrink-0"
       >
         {isEnding ? 'S’abonner' : 'Voir l’offre'}
       </a>

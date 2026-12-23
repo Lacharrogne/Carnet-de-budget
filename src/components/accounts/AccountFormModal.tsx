@@ -49,18 +49,18 @@ export function AccountFormModal({
         aria-modal="true"
         aria-labelledby="account-modal-title"
         tabIndex={-1}
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-lg"
       >
         <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 {isEditing ? 'Modification' : 'Nouveau compte'}
               </p>
 
               <h2
                 id="account-modal-title"
-                className="mt-1 text-2xl font-black text-slate-950"
+                className="mt-1 text-slate-950 text-2xl"
               >
                 {isEditing
                   ? 'Modifier ce compte'
@@ -106,7 +106,7 @@ export function AccountFormModal({
                 value={formValues.name}
                 onChange={(event) => updateField('name', event.target.value)}
                 placeholder="Ex : Compte courant, Livret A, PEA..."
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+                className="pop-field mt-2"
               />
             </label>
           </div>
@@ -122,7 +122,7 @@ export function AccountFormModal({
                 onChange={(event) =>
                   updateField('type', event.target.value as AccountType)
                 }
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
+                className="pop-field mt-2"
               >
                 <option value="current">Compte courant</option>
                 <option value="savings">Épargne</option>
@@ -141,7 +141,7 @@ export function AccountFormModal({
                 onChange={(event) => updateField('balance', event.target.value)}
                 placeholder="Ex : 1250"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+                className="pop-field mt-2"
               />
             </label>
           </div>
@@ -156,7 +156,7 @@ export function AccountFormModal({
               onChange={(event) => updateField('holder', event.target.value)}
               list="account-holders"
               placeholder="Ex : Alex, Sam, Commun…"
-              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+              className="pop-field mt-2"
             />
 
             <datalist id="account-holders">
@@ -188,7 +188,7 @@ export function AccountFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-stone-200"
+              className="pop-btn pop-btn-secondary"
             >
               Annuler
             </button>
@@ -196,7 +196,7 @@ export function AccountFormModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
+              className="pop-btn pop-btn-primary"
             >
               {isSaving ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Ajouter le compte'}
             </button>

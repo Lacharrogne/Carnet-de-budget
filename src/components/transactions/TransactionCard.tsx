@@ -38,7 +38,7 @@ export function TransactionCard({
   const hasLinkedSinkingFund = Boolean(transaction.linkedSinkingFundId)
 
   return (
-    <article className="rounded-[1.75rem] border border-stone-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <div className={`rounded-2xl border p-4 ${category.colorClass}`}>
@@ -47,7 +47,7 @@ export function TransactionCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-base font-black text-slate-950">
+              <h2 className="truncate text-base text-slate-950">
                 {transaction.title}
               </h2>
 

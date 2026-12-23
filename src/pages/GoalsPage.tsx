@@ -3,7 +3,6 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type ReactNode,
 } from 'react'
 import { useSearchParams } from 'react-router'
 import {
@@ -57,52 +56,7 @@ import { GoalFormModal } from '../components/goals/GoalFormModal'
 import { SinkingFundFormModal } from '../components/goals/SinkingFundFormModal'
 import { GoalCard } from '../components/goals/GoalCard'
 import { SinkingFundCard } from '../components/goals/SinkingFundCard'
-
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: 'emerald' | 'blue' | 'rose' | 'amber' | 'violet'
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-    violet: 'bg-violet-100 text-violet-700',
-  }
-
-  return (
-    <div className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">{value}</p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  )
-}
+import StatCard from '../components/ui/StatCard'
 
 export default function GoalsPage() {
   const { isSaving, save } = useSaving()
@@ -589,15 +543,15 @@ export default function GoalsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-fuchsia-200 bg-fuchsia-100 shadow-md">
+      <section className="animate-rise overflow-hidden bg-fuchsia-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Objectifs et épargne
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Donnez un but à votre argent
               </h1>
 
@@ -611,7 +565,7 @@ export default function GoalsPage() {
             <button
               type="button"
               onClick={handleResetGoals}
-              className="flex w-fit items-center gap-2 rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 shadow-md transition hover:-translate-y-0.5 hover:bg-stone-200"
+              className="pop-btn pop-btn-secondary"
             >
               <RefreshCcw className="h-4 w-4" />
               Réinitialiser
@@ -620,8 +574,8 @@ export default function GoalsPage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Total mis de côté"
           value={formatCurrency(globalSaved)}
           description="Objectifs + fonds d’amortissement"
@@ -629,7 +583,7 @@ export default function GoalsPage() {
           variant="emerald"
         />
 
-        <PageStatCard
+        <StatCard
           title="Objectif global"
           value={formatCurrency(globalTarget)}
           description="Montant total visé"
@@ -637,7 +591,7 @@ export default function GoalsPage() {
           variant="violet"
         />
 
-        <PageStatCard
+        <StatCard
           title="Progression"
           value={`${globalProgress}\u00a0%`}
           description="Avancement général"
@@ -645,7 +599,7 @@ export default function GoalsPage() {
           variant="blue"
         />
 
-        <PageStatCard
+        <StatCard
           title="Mensualités prévues"
           value={formatCurrency(totalMonthlyContributions)}
           description="À mettre de côté chaque mois"
@@ -655,14 +609,14 @@ export default function GoalsPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Vue globale
               </p>
 
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 Épargne réalisée à {globalProgress}&nbsp;%
               </h2>
             </div>
@@ -692,14 +646,14 @@ export default function GoalsPage() {
           </p>
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Défi du mois
               </p>
 
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 Mode anti-dépense inutile
               </h2>
             </div>
@@ -710,7 +664,7 @@ export default function GoalsPage() {
           </div>
 
           <p className="mt-4 text-sm leading-6 text-slate-600">
-            Objectif simple : mettre de côté au moins{' '}
+            Objectif simple&nbsp;: mettre de côté au moins{' '}
             <span className="font-bold text-slate-950">100 €</span> ce mois-ci
             en réduisant les petites dépenses non prévues.
           </p>
@@ -734,14 +688,14 @@ export default function GoalsPage() {
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">
+            <p className="pop-eyebrow">
               Objectifs d’épargne
             </p>
 
-            <h2 className="mt-1 text-2xl font-black text-slate-950">
+            <h2 className="mt-1 text-slate-950 text-2xl">
               Vos projets importants
             </h2>
           </div>
@@ -749,7 +703,7 @@ export default function GoalsPage() {
           <button
             type="button"
             onClick={openGoalForm}
-            className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+            className="pop-btn pop-btn-primary"
           >
             <Plus className="h-4 w-4" />
             Nouvel objectif
@@ -769,10 +723,10 @@ export default function GoalsPage() {
               />
             ))
           ) : (
-            <div className="rounded-[2rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🎯</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Aucun objectif
               </h3>
 
@@ -784,14 +738,14 @@ export default function GoalsPage() {
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">
+            <p className="pop-eyebrow">
               Fonds d’amortissement
             </p>
 
-            <h2 className="mt-1 text-2xl font-black text-slate-950">
+            <h2 className="mt-1 text-slate-950 text-2xl">
               Prévoir les grosses dépenses
             </h2>
           </div>
@@ -799,7 +753,7 @@ export default function GoalsPage() {
           <button
             type="button"
             onClick={openFundForm}
-            className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+            className="pop-btn pop-btn-primary"
           >
             <Plus className="h-4 w-4" />
             Nouveau fonds
@@ -818,10 +772,10 @@ export default function GoalsPage() {
               />
             ))
           ) : (
-            <div className="rounded-[2rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🐖</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Aucun fonds d’amortissement
               </h3>
 

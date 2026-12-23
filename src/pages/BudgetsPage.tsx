@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import EnvelopesCard from '../components/budgets/EnvelopesCard'
 import { useSearchParams } from 'react-router'
 import {
@@ -28,6 +28,7 @@ import { budgetCategories } from '../data/budgetCategories'
 import { getBudgetUsages } from '../services/budgetStatsService'
 import type { BudgetCategoryId, MonthlyBudget } from '../types/budget'
 import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
+import StatCard from '../components/ui/StatCard'
 
 type BudgetFilter = 'all' | 'safe' | 'warning' | 'danger'
 
@@ -91,78 +92,32 @@ function hasBudgetForCategory({
   })
 }
 
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: 'emerald' | 'blue' | 'rose' | 'amber'
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-  }
-
-  return (
-    <article className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">
-            {value}
-          </p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  )
-}
-
 function EmptyBudgetsGuide({
   onCreateBudget,
 }: {
   onCreateBudget: () => void
 }) {
   return (
-    <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 shadow-sm">
+    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-amber-700 shadow-sm">
+          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
             <PiggyBank className="h-6 w-6" />
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">
+            <p className="pop-eyebrow">
               Aucun budget pour ce mois
             </p>
 
-            <h2 className="mt-1 font-display text-xl font-semibold text-amber-950">
+            <h2 className="mt-1 text-xl text-amber-950">
               Créez vos premières limites mensuelles
             </h2>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
               Un budget vous dit en un coup d’œil si une catégorie est maîtrisée,
               proche de la limite ou dépassée. Il se base uniquement sur vos
-              dépenses du mois : les revenus et les virements internes ne
+              dépenses du mois&nbsp;: les revenus et les virements internes ne
               consomment pas de budget.
             </p>
           </div>
@@ -171,7 +126,7 @@ function EmptyBudgetsGuide({
         <button
           type="button"
           onClick={onCreateBudget}
-          className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
+          className="pop-btn pop-btn-primary"
         >
           <Plus className="h-4 w-4" />
           Créer un budget
@@ -194,11 +149,7 @@ function FilterButton({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-2xl px-5 py-3 text-left text-sm font-black transition ${
-        isActive
-          ? 'bg-emerald-950 text-white shadow-sm'
-          : 'bg-stone-50 text-slate-600 hover:bg-stone-100'
-      }`}
+      className={`pop-choice px-5 py-3 text-left text-sm ${isActive ? 'is-active' : ''}`}
     >
       {label}
     </button>
@@ -313,15 +264,15 @@ function BudgetCategoryCard({
   }
 
   return (
-    <article className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm">
+    <article className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-4">
-          <div className="rounded-[1.4rem] border border-stone-200 bg-stone-50 p-4">
+          <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
             <span className="text-3xl">{emoji}</span>
           </div>
 
           <div className="min-w-0">
-            <h3 className="font-display text-xl font-semibold text-slate-950">
+            <h3 className="text-xl text-slate-950">
               {name}
             </h3>
 
@@ -437,18 +388,18 @@ function BudgetFormModal({
         aria-labelledby="budget-modal-title"
         tabIndex={-1}
         onSubmit={onSubmit}
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-lg"
       >
         <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Nouveau budget
               </p>
 
               <h2
                 id="budget-modal-title"
-                className="mt-1 font-display text-2xl font-semibold text-slate-950"
+                className="mt-1 text-slate-950 text-2xl"
               >
                 Ajouter une limite mensuelle
               </h2>
@@ -490,7 +441,7 @@ function BudgetFormModal({
               />
             </>
           ) : (
-            <div className="rounded-[1.5rem] border border-emerald-100 bg-emerald-50 p-5">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5">
               <p className="font-black text-emerald-900">
                 Tous les budgets sont déjà créés
               </p>
@@ -514,7 +465,7 @@ function BudgetFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+            className="pop-btn pop-btn-secondary"
           >
             Annuler
           </button>
@@ -522,7 +473,7 @@ function BudgetFormModal({
           <button
             type="submit"
             disabled={isSaving || availableCategories.length === 0}
-            className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-stone-300"
+            className="pop-btn pop-btn-primary"
           >
               {isSaving ? 'Enregistrement…' : 'Ajouter le budget'}
             </button>
@@ -716,15 +667,15 @@ export default function BudgetsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-violet-200 bg-violet-100 shadow-md">
+      <section className="animate-rise overflow-hidden bg-violet-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Budgets · {monthLabel}
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Vos budgets du mois
               </h1>
 
@@ -741,7 +692,7 @@ export default function BudgetsPage() {
               <button
                 type="button"
                 onClick={openBudgetForm}
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary"
               >
                 <Plus className="h-4 w-4" />
                 Nouveau budget
@@ -750,7 +701,7 @@ export default function BudgetsPage() {
               <button
                 type="button"
                 onClick={() => setIsResetModalOpen(true)}
-                className="flex w-fit items-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-3 text-sm font-bold text-slate-600 transition hover:-translate-y-0.5 hover:border-stone-300 hover:text-slate-950"
+                className="pop-btn pop-btn-secondary"
               >
                 <RotateCcw className="h-4 w-4" />
                 Réinitialiser
@@ -770,8 +721,8 @@ export default function BudgetsPage() {
 
       {!hasBudgets && <EmptyBudgetsGuide onCreateBudget={openBudgetForm} />}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Budget total"
           value={formatCurrency(totalBudget)}
           description="Limite prévue ce mois-ci"
@@ -779,7 +730,7 @@ export default function BudgetsPage() {
           variant="emerald"
         />
 
-        <PageStatCard
+        <StatCard
           title="Dépensé"
           value={formatCurrency(totalSpent)}
           description="Dépenses suivies dans les budgets"
@@ -787,7 +738,7 @@ export default function BudgetsPage() {
           variant="rose"
         />
 
-        <PageStatCard
+        <StatCard
           title="Restant"
           value={formatCurrency(totalRemaining)}
           description="Budget disponible"
@@ -795,7 +746,7 @@ export default function BudgetsPage() {
           variant={totalRemaining >= 0 ? 'blue' : 'rose'}
         />
 
-        <PageStatCard
+        <StatCard
           title="Alertes"
           value={String(alertsCount)}
           description="Budgets proches ou dépassés"
@@ -805,14 +756,14 @@ export default function BudgetsPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Vue globale
               </p>
 
-              <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 {hasBudgets
                   ? `Budget utilisé à ${totalProgress}\u00a0%`
                   : 'Aucun budget à analyser'}
@@ -860,10 +811,10 @@ export default function BudgetsPage() {
               </p>
             </>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🐷</p>
 
-              <h3 className="mt-4 font-display text-xl font-semibold text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Créez un budget pour commencer
               </h3>
 
@@ -875,7 +826,7 @@ export default function BudgetsPage() {
               <button
                 type="button"
                 onClick={openBudgetForm}
-                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary mt-5"
               >
                 Créer un budget
               </button>
@@ -883,14 +834,14 @@ export default function BudgetsPage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Filtrer
               </p>
 
-              <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 Voir les priorités
               </h2>
             </div>
@@ -928,14 +879,14 @@ export default function BudgetsPage() {
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+            <p className="pop-eyebrow">
               Catégories
             </p>
 
-            <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
+            <h2 className="mt-1 text-slate-950 text-2xl">
               {filteredBudgets.length} budget
               {filteredBudgets.length > 1 ? 's' : ''}
             </h2>
@@ -965,12 +916,12 @@ export default function BudgetsPage() {
               />
             ))
           ) : (
-            <div className="rounded-[2rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
 
-              <h3 className="mt-4 font-display text-xl font-semibold text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 {hasBudgets
                   ? 'Aucun budget dans ce filtre'
                   : 'Aucun budget créé'}
@@ -986,7 +937,7 @@ export default function BudgetsPage() {
                 <button
                   type="button"
                   onClick={openBudgetForm}
-                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                  className="pop-btn pop-btn-primary mt-5"
                 >
                   Créer un budget
                 </button>

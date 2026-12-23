@@ -1,4 +1,14 @@
 @import "tailwindcss";
+@import "./pop.css";
+
+/* Couleurs du carnet lues par pop.css (fichier commun aux trois carnets). */
+:root {
+  --brand: #2bc07e;
+  --brand-on: #22183a;
+  --brand-soft: #d5f3e4;
+  --brand-tint: #effbf5;
+  --brand-deep: #1b7048;
+}
 
 /* ==========================================================================
    Carnet de budget — Design system
@@ -68,14 +78,6 @@
   /* Soleil (réussites, badges) */
   --color-amber-300: #ffcc33;
 
-  /* Ombres « autocollant » : contour encre + ombre pleine décalée */
-  --shadow-xs: 0 0 0 1.5px #22183a, 1px 1px 0 0 #22183a;
-  --shadow-sm: 0 0 0 1.5px #22183a, 2px 2px 0 0 #22183a;
-  --shadow: 0 0 0 1.5px #22183a, 3px 3px 0 0 #22183a;
-  --shadow-md: 0 0 0 1.5px #22183a, 4px 4px 0 0 #22183a;
-  --shadow-lg: 0 0 0 1.5px #22183a, 5px 5px 0 0 #22183a;
-  --shadow-xl: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
-  --shadow-2xl: 0 0 0 1.5px #22183a, 6px 6px 0 0 #22183a;
 }
 
 @layer base {
@@ -168,13 +170,6 @@
   .animate-rise {
     animation: cb-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-}
-
-/* Titres en Fredoka partout */
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
 }
 
 /* Identité « Pop autocollant » : pas de halo flou décoratif. */

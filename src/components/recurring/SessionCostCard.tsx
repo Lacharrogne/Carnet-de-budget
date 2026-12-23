@@ -68,14 +68,14 @@ export default function SessionCostCard({ recurringPayments }: SessionCostCardPr
   if (!hasMembership || sports === null) return null
 
   return (
-    <section className="rounded-[2rem] border border-sky-100 bg-white p-6 shadow-sm">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
           <Dumbbell className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-sky-700">Avec le Carnet de sport</p>
-          <h2 className="mt-1 text-2xl font-black text-slate-950">
+          <h2 className="mt-1 text-slate-950 text-2xl">
             Le vrai prix de vos séances
           </h2>
         </div>
@@ -108,7 +108,7 @@ export default function SessionCostCard({ recurringPayments }: SessionCostCardPr
                 </>
               ) : (
                 <p className="mt-2 text-sm leading-6 text-stone-600">
-                  Aucune séance ({kind.label}) notée ce mois-ci : l’abonnement
+                  Aucune séance ({kind.label}) notée ce mois-ci&nbsp;: l’abonnement
                   attend sa première. Chaque séance fera baisser son coût.
                 </p>
               )}
@@ -121,7 +121,7 @@ export default function SessionCostCard({ recurringPayments }: SessionCostCardPr
         href={`${SPORT_APP_URL}/workouts/new`}
         target="_blank"
         rel="noopener"
-        className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-sky-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-sky-800"
+        className="pop-btn pop-btn-secondary mt-5 w-fit"
       >
         Noter une séance dans le Carnet de sport
       </a>

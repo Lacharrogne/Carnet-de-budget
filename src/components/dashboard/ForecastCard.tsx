@@ -44,7 +44,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
   ]
 
   return (
-    <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <SectionHeader
         eyebrow="Prévision"
         title="Votre fin de mois"
@@ -52,7 +52,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
         action={
           <Link
             to="/calendrier"
-            className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+            className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
           >
             Calendrier
           </Link>
@@ -60,7 +60,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
       />
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className={`rounded-[1.75rem] border p-5 ${styles.panel}`}>
+        <div className={`rounded-3xl border p-5 ${styles.panel}`}>
           <div
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${styles.chip}`}
           >
@@ -94,7 +94,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
               </span>
             </div>
 
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/70">
+            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100/70">
               <div
                 className={`h-full rounded-full ${styles.bar}`}
                 style={{ width: `${Math.max(monthProgress, 3)}%` }}
@@ -107,7 +107,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
           {breakdown.map((item) => (
             <div
               key={item.label}
-              className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4"
+              className="rounded-2xl border border-stone-100 bg-stone-50 p-4"
             >
               <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                 {item.label}

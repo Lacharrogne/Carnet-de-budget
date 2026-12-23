@@ -22,14 +22,14 @@ export function DetectedSubscriptions({
   }
 
   return (
-    <section className="overflow-hidden rounded-[2rem] border border-emerald-100 bg-emerald-50/60 p-6 shadow-sm">
+    <section className="overflow-hidden bg-emerald-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+          <p className="pop-eyebrow">
             Détecté pour vous
           </p>
 
-          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
+          <h2 className="mt-1 text-slate-950 text-2xl">
             Abonnements repérés dans vos dépenses
           </h2>
 
@@ -48,7 +48,7 @@ export function DetectedSubscriptions({
         {candidates.map((candidate) => (
           <article
             key={candidate.key}
-            className="flex flex-col gap-4 rounded-[1.5rem] border border-emerald-100 bg-white p-4 shadow-sm"
+            className="flex flex-col gap-4 p-4 rounded-2xl border border-stone-200 bg-white"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -84,7 +84,7 @@ export function DetectedSubscriptions({
               <button
                 type="button"
                 onClick={() => onAdd(candidate)}
-                className="flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary pop-btn-sm"
               >
                 <Plus className="h-4 w-4" />
                 Ajouter en charge fixe
@@ -93,7 +93,7 @@ export function DetectedSubscriptions({
               <button
                 type="button"
                 onClick={() => onDismiss(candidate.key)}
-                className="flex items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-stone-200"
+                className="pop-btn pop-btn-secondary pop-btn-sm"
               >
                 <X className="h-4 w-4" />
                 Ignorer

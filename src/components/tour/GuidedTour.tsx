@@ -61,7 +61,7 @@ export default function GuidedTour() {
           </p>
         </div>
 
-        <h2 className="mt-3 pr-6 font-display text-xl font-semibold tracking-tight text-slate-950">
+        <h2 className="mt-3 pr-6 text-xl tracking-tight text-slate-950">
           {step.title}
         </h2>
 
@@ -95,7 +95,7 @@ export default function GuidedTour() {
               <button
                 type="button"
                 onClick={previous}
-                className="flex items-center gap-1.5 rounded-full bg-stone-100 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-stone-200"
+                className="pop-btn pop-btn-secondary"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Précédent
@@ -105,7 +105,7 @@ export default function GuidedTour() {
             <button
               type="button"
               onClick={next}
-              className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+              className="pop-btn pop-btn-primary"
             >
               {isLast ? 'Terminer' : 'Suivant'}
               {!isLast && <ArrowRight className="h-4 w-4" />}

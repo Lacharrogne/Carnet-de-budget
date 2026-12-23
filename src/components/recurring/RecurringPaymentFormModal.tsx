@@ -55,12 +55,12 @@ export function RecurringPaymentFormModal({
         aria-modal="true"
         aria-labelledby="recurring-modal-title"
         tabIndex={-1}
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-lg"
       >
         <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 {isEditing
                   ? 'Modification'
                   : isIncome
@@ -70,7 +70,7 @@ export function RecurringPaymentFormModal({
 
               <h2
                 id="recurring-modal-title"
-                className="mt-1 text-2xl font-black text-slate-950"
+                className="mt-1 text-slate-950 text-2xl"
               >
                 {isEditing
                   ? isIncome
@@ -147,7 +147,7 @@ export function RecurringPaymentFormModal({
                   ? 'Ex : Salaire, allocation...'
                   : 'Ex : Netflix, loyer, assurance...'
               }
-              className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+              className="pop-field mt-2"
             />
           </label>
 
@@ -163,7 +163,7 @@ export function RecurringPaymentFormModal({
                 placeholder="Ex : 14"
                 inputMode="decimal"
                 aria-label="Montant mensuel en euros"
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+                className="pop-field mt-2"
               />
             </label>
 
@@ -206,7 +206,7 @@ export function RecurringPaymentFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-stone-200"
+              className="pop-btn pop-btn-secondary"
             >
               Annuler
             </button>
@@ -214,7 +214,7 @@ export function RecurringPaymentFormModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
+              className="pop-btn pop-btn-primary"
             >
               {isSaving ? 'Enregistrement…' : isEditing
                 ? 'Enregistrer les modifications'

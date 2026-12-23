@@ -92,7 +92,7 @@ export default function DailyReminder({ reminders }: { reminders: Reminder[] }) 
           ))}
         </ul>
         <button type="button" onClick={() => setOpen(false)} className="daily-reminder-close">
-          Merci Chloé !
+          Merci Chloé&nbsp;!
         </button>
       </div>
     </div>

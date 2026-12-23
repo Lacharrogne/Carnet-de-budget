@@ -98,13 +98,13 @@ export default function BudgetSharingCard() {
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
 
   return (
-    <section className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
           <Users className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold text-slate-950">
+          <h2 className="text-lg text-slate-950">
             Budget à deux
           </h2>
           <p className="text-sm text-slate-500">
@@ -125,7 +125,7 @@ export default function BudgetSharingCard() {
             <p className="text-sm text-slate-600">
               Créez un lien et envoyez-le à la personne de votre choix. Il est
               valable 7 jours et ne sert qu’une fois. Elle verra et pourra
-              modifier tout votre carnet : comptes, dépenses, budgets,
+              modifier tout votre carnet&nbsp;: comptes, dépenses, budgets,
               objectifs.
             </p>
 
@@ -158,7 +158,7 @@ export default function BudgetSharingCard() {
                     <button
                       type="button"
                       onClick={handleShare}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:bg-stone-100"
+                      className="pop-btn pop-btn-secondary"
                     >
                       <Share2 className="h-4 w-4" />
                       Envoyer…
@@ -191,7 +191,7 @@ export default function BudgetSharingCard() {
           {/* Personnes qui partagent mon carnet */}
           {members.length > 0 ? (
             <div>
-              <h3 className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
+              <h3 className="text-[0.65rem] uppercase tracking-wide text-slate-500">
                 Partagé avec
               </h3>
               <ul className="mt-2 space-y-2">
@@ -220,7 +220,7 @@ export default function BudgetSharingCard() {
           {/* Carnets que j'ai rejoints */}
           {joined.length > 0 ? (
             <div>
-              <h3 className="text-[0.65rem] font-bold uppercase tracking-wide text-slate-500">
+              <h3 className="text-[0.65rem] uppercase tracking-wide text-slate-500">
                 Carnets rejoints
               </h3>
               <ul className="mt-2 space-y-2">

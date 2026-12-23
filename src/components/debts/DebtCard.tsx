@@ -26,7 +26,7 @@ export function DebtCard({
   )
 
   return (
-    <article className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <div
@@ -41,7 +41,7 @@ export function DebtCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-xl font-black text-slate-950">
+              <h2 className="truncate text-xl text-slate-950">
                 {debt.title}
               </h2>
 
@@ -57,14 +57,14 @@ export function DebtCard({
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              Mensualité :{' '}
+              Mensualité&nbsp;:{' '}
               <span className="tabular font-bold text-slate-700">
                 {formatCurrency(debt.monthlyPayment)}
               </span>
               {debt.interestRate > 0 && (
                 <>
                   {' '}
-                  · Taux :{' '}
+                  · Taux&nbsp;:{' '}
                   <span className="font-bold text-slate-700">
                     {debt.interestRate}&nbsp;%
                   </span>
@@ -79,7 +79,7 @@ export function DebtCard({
         </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
         <div className="rounded-2xl bg-stone-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Total
@@ -144,7 +144,7 @@ export function DebtCard({
         <button
           type="button"
           onClick={() => onEditRequest(debt)}
-          className="flex items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-black text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+          className="pop-btn pop-btn-secondary pop-btn-sm"
         >
           <Pencil className="h-4 w-4" />
           Modifier
@@ -179,7 +179,7 @@ export function DebtCard({
         <button
           type="button"
           onClick={() => onDeleteRequest(debt)}
-          className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 transition hover:bg-rose-100"
+          className="pop-btn pop-btn-danger pop-btn-sm"
         >
           <Trash2 className="h-4 w-4" />
           Supprimer

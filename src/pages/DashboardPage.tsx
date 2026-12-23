@@ -1,4 +1,3 @@
-import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   BarChart3,
@@ -41,7 +40,6 @@ import { buildTrialReminder } from '../lib/reminders'
 import { useEntitlement } from '../hooks/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 import {
-  type StatVariant,
   type SetupStep,
   formatDate,
   getDaysBeforePayment,
@@ -58,13 +56,14 @@ import {
   SetupProgressSection,
   NewUserDashboard,
 } from '../components/dashboard/NewUserDashboard'
+import StatCard from '../components/ui/StatCard'
 
 function TipCard({ tip }: { tip: FinancialTip }) {
   const styles = tipToneStyles[tip.tone]
   const Icon = styles.Icon
 
   return (
-    <article className={`flex flex-col rounded-[1.5rem] border p-5 ${styles.card}`}>
+    <article className={`flex flex-col rounded-2xl border p-5 ${styles.card}`}>
       <div className="flex items-start gap-3">
         <div className={`shrink-0 rounded-2xl p-2.5 ${styles.icon}`}>
           <Icon className="h-5 w-5" />
@@ -93,54 +92,6 @@ function TipCard({ tip }: { tip: FinancialTip }) {
   )
 }
 
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: StatVariant
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-    violet: 'bg-violet-100 text-violet-700',
-  }
-
-  return (
-    <article className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">
-            {value}
-          </p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  )
-}
-
 function TransactionLine({ transaction }: { transaction: Transaction }) {
   const category = getCategoryById(transaction.category)
   const isIncome = transaction.type === 'income'
@@ -163,7 +114,7 @@ function TransactionLine({ transaction }: { transaction: Transaction }) {
       : 'border-rose-100 bg-rose-50'
 
   return (
-    <article className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4">
+    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className={`rounded-2xl border p-3 ${cardColor}`}>
@@ -435,28 +386,28 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <DailyReminder reminders={dailyReminders} />
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-slate-900 bg-emerald-500 shadow-lg">
+      <section className="animate-rise overflow-hidden bg-emerald-500 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-center">
             <div>
-              <p className="inline-flex -rotate-2 rounded-full bg-amber-300 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-900 shadow-sm">
+              <p className="pop-eyebrow text-slate-900">
                 {getMonthLabel(monthKey)}
               </p>
 
-              <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-950 md:text-[2.6rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-3">
                 Voilà où en est votre argent
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm font-semibold leading-6 text-slate-900">
                 En{' '}
-                <span className="font-bold text-slate-950">{monthLabel}</span> :
+                <span className="font-bold text-slate-950">{monthLabel}</span>&nbsp;:
                 ce qui est entré, ce qui est sorti et ce qu’il vous reste.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                  className="flex w-fit items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-display text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5"
+                  className="pop-btn pop-btn-soft"
                 >
                   <Plus className="h-4 w-4" />
                   {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
@@ -464,7 +415,7 @@ export default function DashboardPage() {
 
                 <Link
                   to="/calendrier"
-                  className="flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 font-display text-sm font-semibold text-slate-900 shadow-md transition hover:-translate-y-0.5"
+                  className="pop-btn pop-btn-secondary"
                 >
                   <CalendarDays className="h-4 w-4" />
                   Voir le calendrier
@@ -482,7 +433,7 @@ export default function DashboardPage() {
             {financialHealth ? (
               <HealthScoreCard health={financialHealth} />
             ) : (
-              <div className="flex items-center gap-4 rounded-[1.5rem] bg-white p-5 shadow-md">
+              <div className="flex items-center gap-4 p-5 rounded-2xl border border-stone-200 bg-white">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
                   <ShieldCheck className="h-6 w-6" />
                 </div>
@@ -505,8 +456,8 @@ export default function DashboardPage() {
         <SetupProgressSection steps={setupSteps} setupProgress={setupProgress} />
       )}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Argent disponible"
           value={formatCurrency(liquidAccountsTotal)}
           description="Comptes hors investissements"
@@ -514,7 +465,7 @@ export default function DashboardPage() {
           variant={liquidAccountsTotal >= 0 ? 'emerald' : 'rose'}
         />
 
-        <PageStatCard
+        <StatCard
           title="Reste du mois"
           value={formatCurrency(monthlyBalance)}
           description="Revenus - dépenses du mois"
@@ -522,7 +473,7 @@ export default function DashboardPage() {
           variant={monthlyBalance >= 0 ? 'amber' : 'rose'}
         />
 
-        <PageStatCard
+        <StatCard
           title="Dépenses du mois"
           value={formatCurrency(monthlyExpenses)}
           description="Sorties du mois en cours"
@@ -530,7 +481,7 @@ export default function DashboardPage() {
           variant="rose"
         />
 
-        <PageStatCard
+        <StatCard
           title="Patrimoine rapide"
           value={formatCurrency(netWorth)}
           description="Disponible + placements - dettes"
@@ -542,7 +493,7 @@ export default function DashboardPage() {
       {endOfMonthForecast && <ForecastCard forecast={endOfMonthForecast} />}
 
       {financialTips.length > 0 && (
-        <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Conseils pour vous"
             title="Vos pistes du moment"
@@ -558,7 +509,7 @@ export default function DashboardPage() {
       )}
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Activité récente"
             title="Dernières transactions"
@@ -566,7 +517,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/transactions"
-                className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+                className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
               >
                 Voir
               </Link>
@@ -582,10 +533,10 @@ export default function DashboardPage() {
                 />
               ))
             ) : (
-              <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
                 <p className="text-3xl">{hasAccounts ? '🧾' : '🏦'}</p>
 
-                <h3 className="mt-4 text-xl font-black text-slate-950">
+                <h3 className="mt-4 text-xl text-slate-950">
                   {hasAccounts ? 'Aucune transaction' : 'Compte requis'}
                 </h3>
 
@@ -597,7 +548,7 @@ export default function DashboardPage() {
 
                 <Link
                   to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                  className="pop-btn pop-btn-primary mt-5"
                 >
                   {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
                 </Link>
@@ -606,7 +557,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Prochaines charges"
             title="À anticiper"
@@ -614,14 +565,14 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/abonnements"
-                className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+                className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
               >
                 Gérer
               </Link>
             }
           />
 
-          <div className="mt-6 rounded-[1.5rem] bg-rose-50 p-5">
+          <div className="mt-6 rounded-2xl bg-rose-50 p-5">
             <p className="text-sm font-semibold text-rose-700">
               Charges fixes mensuelles
             </p>
@@ -642,7 +593,7 @@ export default function DashboardPage() {
               nextRecurringPayments.map((payment) => (
                 <div
                   key={payment.id}
-                  className="rounded-[1.25rem] bg-stone-50 p-4"
+                  className="rounded-2xl bg-stone-50 p-4"
                 >
                   <div className="flex items-center justify-between gap-4">
                     <div>
@@ -662,10 +613,10 @@ export default function DashboardPage() {
                 </div>
               ))
             ) : (
-              <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-6 text-center">
+              <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-6 text-center">
                 <p className="text-3xl">🔁</p>
 
-                <h3 className="mt-3 text-lg font-black text-slate-950">
+                <h3 className="mt-3 text-lg text-slate-950">
                   Aucun abonnement
                 </h3>
 
@@ -679,7 +630,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[0.95fr_1.05fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Budgets"
             title={
@@ -691,7 +642,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/budgets"
-                className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+                className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
               >
                 Voir
               </Link>
@@ -734,10 +685,10 @@ export default function DashboardPage() {
               })}
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🐷</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Créez votre premier budget
               </h3>
 
@@ -747,7 +698,7 @@ export default function DashboardPage() {
 
               <Link
                 to="/budgets?action=new"
-                className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary mt-5"
               >
                 Créer un budget
               </Link>
@@ -755,7 +706,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Objectifs"
             title="Projets à alimenter"
@@ -763,7 +714,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/objectifs"
-                className="hidden rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-stone-200 md:inline-flex"
+                className="pop-btn pop-btn-secondary pop-btn-sm hidden md:inline-flex"
               >
                 Voir
               </Link>
@@ -781,7 +732,7 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={`${goal.label}-${goal.id}`}
-                    className="rounded-[1.5rem] bg-stone-50 p-4"
+                    className="rounded-2xl bg-stone-50 p-4"
                   >
                     <div className="mb-3 flex items-center justify-between gap-4">
                       <div>
@@ -800,7 +751,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
 
-                    <div className="h-3 overflow-hidden rounded-full bg-white">
+                    <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                       <div
                         className="h-full rounded-full bg-violet-500"
                         style={{ width: `${progress}%` }}
@@ -810,10 +761,10 @@ export default function DashboardPage() {
                 )
               })
             ) : (
-              <div className="rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
                 <p className="text-3xl">🎯</p>
 
-                <h3 className="mt-4 text-xl font-black text-slate-950">
+                <h3 className="mt-4 text-xl text-slate-950">
                   Aucun objectif actif
                 </h3>
 
@@ -823,7 +774,7 @@ export default function DashboardPage() {
 
                 <Link
                   to="/objectifs?action=new"
-                  className="mt-5 inline-flex rounded-full bg-emerald-500 shadow-sm px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-emerald-400"
+                  className="pop-btn pop-btn-primary mt-5"
                 >
                   Créer un objectif
                 </Link>

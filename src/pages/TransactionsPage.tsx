@@ -5,7 +5,6 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type ReactNode,
 } from 'react'
 import {
   clearFormDraft,
@@ -75,68 +74,23 @@ import { amountOf } from '../lib/amounts'
 import { getFrequentTransactions } from '../lib/spendingHabits'
 import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
-
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: 'emerald' | 'blue' | 'rose' | 'amber'
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-  }
-
-  return (
-    <div className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">
-            {value}
-          </p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  )
-}
+import StatCard from '../components/ui/StatCard'
 
 function NoAccountWarning() {
   return (
-    <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 shadow-sm">
+    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-amber-700 shadow-sm">
+          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
             <WalletCards className="h-6 w-6" />
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">
+            <p className="pop-eyebrow">
               Compte nécessaire
             </p>
 
-            <h2 className="mt-1 font-display text-xl font-semibold text-amber-950">
+            <h2 className="mt-1 text-xl text-amber-950">
               Créez d’abord un compte pour ajouter des transactions
             </h2>
 
@@ -150,7 +104,7 @@ function NoAccountWarning() {
 
         <Link
           to="/comptes"
-          className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
+          className="pop-btn pop-btn-primary"
         >
           <Plus className="h-4 w-4" />
           Créer un compte
@@ -637,15 +591,15 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-teal-200 bg-teal-100 shadow-md">
+      <section className="animate-rise overflow-hidden border-teal-200 bg-teal-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Transactions
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Tous vos mouvements d’argent
               </h1>
 
@@ -661,7 +615,7 @@ export default function TransactionsPage() {
                 <button
                   type="button"
                   onClick={() => setIsImportOpen(true)}
-                  className="flex w-fit items-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-stone-50"
+                  className="pop-btn pop-btn-secondary"
                 >
                   <FileUp className="h-4 w-4" />
                   Importer
@@ -670,7 +624,7 @@ export default function TransactionsPage() {
                 <button
                   type="button"
                   onClick={openForm}
-                  className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                  className="pop-btn pop-btn-primary"
                 >
                   <Plus className="h-4 w-4" />
                   Nouvelle transaction
@@ -679,7 +633,7 @@ export default function TransactionsPage() {
             ) : (
               <Link
                 to="/comptes"
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary"
               >
                 <Plus className="h-4 w-4" />
                 Créer un compte
@@ -691,8 +645,8 @@ export default function TransactionsPage() {
 
       {!hasAccounts && <NoAccountWarning />}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Nombre total"
           value={String(localTransactions.length)}
           description={`${transferCount} virement${
@@ -702,7 +656,7 @@ export default function TransactionsPage() {
           variant="emerald"
         />
 
-        <PageStatCard
+        <StatCard
           title="Revenus"
           value={formatCurrency(totalIncome)}
           description="Total des entrées d’argent"
@@ -710,7 +664,7 @@ export default function TransactionsPage() {
           variant="blue"
         />
 
-        <PageStatCard
+        <StatCard
           title="Dépenses"
           value={formatCurrency(totalExpenses)}
           description="Total des sorties d’argent"
@@ -718,7 +672,7 @@ export default function TransactionsPage() {
           variant="rose"
         />
 
-        <PageStatCard
+        <StatCard
           title="Solde net"
           value={formatCurrency(netBalance)}
           description="Revenus moins dépenses"
@@ -727,14 +681,14 @@ export default function TransactionsPage() {
         />
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">
+            <p className="pop-eyebrow">
               Recherche et filtres
             </p>
 
-            <h2 className="mt-1 text-2xl font-black text-slate-950">
+            <h2 className="mt-1 text-slate-950 text-2xl">
               Trouver une transaction
             </h2>
           </div>
@@ -743,7 +697,7 @@ export default function TransactionsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="flex w-fit items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-bold text-slate-600 transition hover:bg-stone-200"
+              className="pop-btn pop-btn-secondary pop-btn-sm"
             >
               <XCircle className="h-4 w-4" />
               Réinitialiser
@@ -759,7 +713,7 @@ export default function TransactionsPage() {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Rechercher : loyer, courses, salaire, livret..."
-              className="h-12 w-full rounded-2xl border-2 border-slate-900 bg-white pl-12 pr-4 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+              className="pop-field pl-12 pr-4"
             />
           </label>
 
@@ -772,7 +726,7 @@ export default function TransactionsPage() {
               onChange={(event) =>
                 setTypeFilter(event.target.value as 'all' | TransactionType)
               }
-              className="h-12 w-full appearance-none rounded-2xl border-2 border-slate-900 bg-white pl-12 pr-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
+              className="pop-field pl-12 pr-4"
             >
               <option value="all">Tous les types</option>
               <option value="income">Revenus</option>
@@ -790,7 +744,7 @@ export default function TransactionsPage() {
               onChange={(event) =>
                 setCategoryFilter(event.target.value as 'all' | BudgetCategoryId)
               }
-              className="h-12 w-full appearance-none rounded-2xl border-2 border-slate-900 bg-white pl-12 pr-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
+              className="pop-field pl-12 pr-4"
             >
               <option value="all">Toutes les catégories</option>
 
@@ -811,7 +765,7 @@ export default function TransactionsPage() {
               onChange={(event) =>
                 setSortOption(event.target.value as SortOption)
               }
-              className="h-12 w-full appearance-none rounded-2xl border-2 border-slate-900 bg-white pl-12 pr-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
+              className="pop-field pl-12 pr-4"
             >
               <option value="newest">Plus récentes</option>
               <option value="oldest">Plus anciennes</option>
@@ -833,7 +787,7 @@ export default function TransactionsPage() {
               max={dateTo || undefined}
               onChange={(event) => setDateFrom(event.target.value)}
               aria-label="Date de début"
-              className="h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium text-slate-800 outline-none transition focus:bg-white focus:shadow-md"
+              className="pop-field"
             />
           </label>
 
@@ -848,7 +802,7 @@ export default function TransactionsPage() {
               min={dateFrom || undefined}
               onChange={(event) => setDateTo(event.target.value)}
               aria-label="Date de fin"
-              className="h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium text-slate-800 outline-none transition focus:bg-white focus:shadow-md"
+              className="pop-field"
             />
           </label>
 
@@ -864,7 +818,7 @@ export default function TransactionsPage() {
               onChange={(event) => setAmountMin(event.target.value)}
               placeholder="0"
               aria-label="Montant minimum"
-              className="h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+              className="pop-field"
             />
           </label>
 
@@ -880,20 +834,20 @@ export default function TransactionsPage() {
               onChange={(event) => setAmountMax(event.target.value)}
               placeholder="—"
               aria-label="Montant maximum"
-              className="h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+              className="pop-field"
             />
           </label>
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">
+            <p className="pop-eyebrow">
               Liste des transactions
             </p>
 
-            <h2 className="mt-1 text-2xl font-black text-slate-950">
+            <h2 className="mt-1 text-slate-950 text-2xl">
               {filteredTransactions.length} résultat
               {filteredTransactions.length > 1 ? 's' : ''}
             </h2>
@@ -910,7 +864,7 @@ export default function TransactionsPage() {
               type="button"
               onClick={handleExportCsv}
               disabled={filteredTransactions.length === 0}
-              className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-stone-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="pop-btn pop-btn-secondary"
             >
               <Download className="h-4 w-4" />
               Exporter CSV
@@ -920,7 +874,7 @@ export default function TransactionsPage() {
               type="button"
               onClick={handleExportPdf}
               disabled={filteredTransactions.length === 0}
-              className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-stone-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="pop-btn pop-btn-secondary"
             >
               <Printer className="h-4 w-4" />
               Exporter PDF
@@ -949,7 +903,7 @@ export default function TransactionsPage() {
                     onClick={() =>
                       setVisibleCount((current) => current + PAGE_SIZE)
                     }
-                    className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200"
+                    className="pop-btn pop-btn-secondary"
                   >
                     Voir plus de transactions ({remainingCount} restante
                     {remainingCount > 1 ? 's' : ''})
@@ -958,10 +912,10 @@ export default function TransactionsPage() {
               )}
             </>
           ) : (
-            <div className="rounded-[1.75rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">{hasAccounts ? '🔎' : '🏦'}</p>
 
-              <h3 className="mt-3 text-lg font-black text-slate-950">
+              <h3 className="mt-3 text-lg text-slate-950">
                 {hasAccounts
                   ? 'Aucune transaction trouvée'
                   : 'Aucun compte disponible'}

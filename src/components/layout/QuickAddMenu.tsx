@@ -1,17 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import {
-  BarChart3,
-  CalendarDays,
-  PiggyBank,
-  Plus,
-  ReceiptText,
-  Repeat2,
-  Target,
-  TrendingUp,
-  WalletCards,
-  X,
-} from 'lucide-react'
+
+import { PlusIcon } from '../ui/NavDrawer'
 
 type QuickAddMenuProps = {
   variant?: 'header' | 'bottom'
@@ -21,11 +11,7 @@ type QuickAction = {
   label: string
   description: string
   href: string
-  icon: ReactNode
-  classes: {
-    icon: string
-    badge: string
-  }
+  emoji: string
 }
 
 const quickActions: QuickAction[] = [
@@ -33,81 +19,49 @@ const quickActions: QuickAction[] = [
     label: 'Nouvelle transaction',
     description: 'Ajouter une dépense, un revenu ou un virement.',
     href: '/transactions?action=new',
-    icon: <ReceiptText className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-emerald-50 text-emerald-700',
-      badge: 'bg-emerald-50 text-emerald-700',
-    },
+    emoji: '🧾',
   },
   {
     label: 'Nouvel abonnement',
     description: 'Ajouter un loyer, abonnement ou prélèvement mensuel.',
     href: '/abonnements?action=new',
-    icon: <Repeat2 className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-amber-50 text-amber-700',
-      badge: 'bg-amber-50 text-amber-700',
-    },
+    emoji: '🔁',
   },
   {
     label: 'Nouvelle dette',
     description: 'Ajouter un crédit ou un remboursement à suivre.',
     href: '/dettes?action=new',
-    icon: <WalletCards className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-rose-50 text-rose-700',
-      badge: 'bg-rose-50 text-rose-700',
-    },
+    emoji: '📉',
   },
   {
     label: 'Nouvel investissement',
     description: 'Ajouter un ETF, une action, une crypto ou un placement.',
     href: '/investissements?action=new',
-    icon: <TrendingUp className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-emerald-50 text-emerald-700',
-      badge: 'bg-emerald-50 text-emerald-700',
-    },
+    emoji: '📈',
   },
   {
     label: 'Nouvel objectif',
     description: 'Créer un projet d’épargne ou une nouvelle cible.',
     href: '/objectifs?action=new',
-    icon: <Target className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-violet-50 text-violet-700',
-      badge: 'bg-violet-50 text-violet-700',
-    },
+    emoji: '🎯',
   },
   {
     label: 'Nouveau budget',
     description: 'Créer ou ajuster une limite mensuelle par catégorie.',
     href: '/budgets?action=new',
-    icon: <PiggyBank className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-blue-50 text-blue-700',
-      badge: 'bg-blue-50 text-blue-700',
-    },
+    emoji: '🐷',
   },
   {
     label: 'Voir le calendrier',
     description: 'Consulter les paiements à venir dans le mois.',
     href: '/calendrier',
-    icon: <CalendarDays className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-stone-100 text-slate-700',
-      badge: 'bg-stone-100 text-slate-700',
-    },
+    emoji: '🗓️',
   },
   {
     label: 'Voir l’analyse',
     description: 'Comprendre les dépenses, revenus, alertes et tendances.',
     href: '/statistiques',
-    icon: <BarChart3 className="h-5 w-5" />,
-    classes: {
-      icon: 'bg-rose-50 text-rose-700',
-      badge: 'bg-rose-50 text-rose-700',
-    },
+    emoji: '📊',
   },
 ]
 
@@ -164,21 +118,29 @@ export default function QuickAddMenu({ variant = 'header' }: QuickAddMenuProps) 
   const isBottomVariant = variant === 'bottom'
 
   return (
-    <div className="relative">
+    <div className={isBottomVariant ? 'flex min-w-0 flex-1' : 'relative'}>
       <button
         type="button"
-        data-burst="🪙,✨"
+        data-burst="🪙,💚"
         data-burst-count="8"
         onClick={() => setIsOpen((currentValue) => !currentValue)}
-        className={
-          isBottomVariant
-            ? 'flex h-16 w-16 -translate-y-5 items-center justify-center rounded-full border-2 border-slate-900 bg-emerald-500 text-slate-900 shadow-md transition hover:bg-emerald-400'
-            : 'flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400'
-        }
+        className={isBottomVariant ? 'pop-tab' : 'pop-btn pop-btn-primary'}
         aria-label="Ouvrir le menu d’ajout rapide"
+        aria-expanded={isOpen}
       >
-        <Plus className={isBottomVariant ? 'h-7 w-7' : 'h-4 w-4'} />
-        {!isBottomVariant && 'Ajouter'}
+        {isBottomVariant ? (
+          <>
+            <span className="pop-tab-add">
+              <PlusIcon className="h-6 w-6" />
+            </span>
+            <span>Ajouter</span>
+          </>
+        ) : (
+          <>
+            <PlusIcon />
+            Ajouter
+          </>
+        )}
       </button>
 
       {isOpen && (
@@ -187,80 +149,33 @@ export default function QuickAddMenu({ variant = 'header' }: QuickAddMenuProps) 
             type="button"
             aria-label="Fermer le menu d’ajout"
             onClick={() => setIsOpen(false)}
-            className="fixed inset-0 z-40 cursor-default bg-slate-950/10 sm:bg-transparent"
+            className={`fixed inset-0 z-40 cursor-default ${isBottomVariant ? 'bg-slate-950/40' : ''}`}
           />
 
-          <div className="fixed bottom-24 left-3 right-3 z-50 max-h-[calc(100vh-8rem)] overflow-hidden rounded-[2rem] border border-stone-200 bg-white shadow-2xl sm:absolute sm:bottom-auto sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[min(92vw,30rem)]">
-            <div className="border-b border-stone-100 p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-semibold text-emerald-700">
-                    Ajout rapide
-                  </p>
+          <div
+            className={`pop-menu z-50 overflow-y-auto ${
+              isBottomVariant
+                ? 'fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] mx-auto max-h-[70dvh] max-w-md'
+                : 'absolute right-0 top-full mt-3 max-h-[75dvh] w-[21rem]'
+            }`}
+          >
+            <p className="pop-menu-label">Que souhaitez-vous ajouter&nbsp;?</p>
 
-                  <h2 className="mt-1 text-2xl font-black text-slate-950">
-                    Que souhaitez-vous ajouter ?
-                  </h2>
-
-                  <p className="mt-1 text-sm text-slate-500">
-                    Accédez rapidement aux actions importantes de votre carnet.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
+            <div className="grid grid-cols-1 gap-1">
+              {quickActions.map((action) => (
+                <Link
+                  key={action.label}
+                  to={action.href}
                   onClick={() => setIsOpen(false)}
-                  className="rounded-full bg-stone-100 p-3 text-slate-500 transition hover:bg-stone-200 hover:text-slate-950"
-                  aria-label="Fermer le menu"
+                  className={`pop-menu-item ${action.label === recommendedAction ? 'is-active' : ''}`}
                 >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="max-h-[60vh] overflow-y-auto p-3">
-              <div className="grid grid-cols-1 gap-2">
-                {quickActions.map((action) => {
-                  const isRecommended = action.label === recommendedAction
-
-                  return (
-                    <Link
-                      key={action.label}
-                      to={action.href}
-                      onClick={() => setIsOpen(false)}
-                      className="group rounded-[1.5rem] p-3 transition hover:bg-stone-50"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div
-                          className={`rounded-2xl p-3 ${action.classes.icon}`}
-                        >
-                          {action.icon}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-black text-slate-950">
-                              {action.label}
-                            </p>
-
-                            {isRecommended && (
-                              <span
-                                className={`rounded-full px-2.5 py-1 text-xs font-black ${action.classes.badge}`}
-                              >
-                                Conseillé
-                              </span>
-                            )}
-                          </div>
-
-                          <p className="mt-1 text-sm leading-5 text-slate-500">
-                            {action.description}
-                          </p>
-                        </div>
-                      </div>
-                    </Link>
-                  )
-                })}
-              </div>
+                  <span className="pop-menu-icon">{action.emoji}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate">{action.label}</span>
+                    <span className="pop-menu-hint">{action.description}</span>
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
         </>
