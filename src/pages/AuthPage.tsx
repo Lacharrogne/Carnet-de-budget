@@ -6,7 +6,7 @@ import {
   Mail,
   PiggyBank,
   ShieldCheck,
-  Sparkles,
+  Users,
   UserPlus,
 } from 'lucide-react'
 
@@ -131,10 +131,10 @@ export default function AuthPage() {
                 </div>
 
                 <div className="rounded-2xl bg-amber-50 p-4 text-amber-900">
-                  <Sparkles className="h-5 w-5" />
-                  <p className="mt-3 text-sm font-black">Interface moderne</p>
+                  <Users className="h-5 w-5" />
+                  <p className="mt-3 text-sm font-black">Budget à deux</p>
                   <p className="mt-1 text-xs leading-5 opacity-90">
-                    Plus clair et plus beau qu’un fichier Excel.
+                    Partagez le même carnet avec un proche.
                   </p>
                 </div>
 

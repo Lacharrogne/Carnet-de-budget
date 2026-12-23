@@ -7,7 +7,7 @@ import {
   PiggyBank,
   ReceiptText,
   Repeat2,
-  Sparkles,
+  Hand,
   Target,
   TrendingUp,
   WalletCards,
@@ -29,7 +29,7 @@ export type TourStep = {
 export const tourSteps: TourStep[] = [
   {
     path: '/',
-    icon: Sparkles,
+    icon: Hand,
     title: 'Bienvenue dans votre Carnet de budget 👋',
     description:
       'En quelques étapes, on vous montre tout. Le tableau de bord réunit votre score de santé financière, la prévision de fin de mois et des conseils personnalisés.',
