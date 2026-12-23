@@ -6,6 +6,8 @@ import {
   changeAccountBalance,
   editAccountBalance,
   fetchAccounts,
+  editAccountClosing,
+  isAccountUsed,
   removeAccount,
 } from '../services/accountsSupabaseService'
 import {
@@ -62,6 +64,7 @@ import {
   BudgetContext,
   type BudgetContextValue,
 } from './BudgetContextDefinition'
+import { isClosed } from '../lib/closedAccounts'
 import { useAuth } from './useAuth'
 import { useBudgetSpace } from './useBudgetSpace'
 import { useDemoMode } from './DemoModeContext'
@@ -115,7 +118,7 @@ const SENDING_MESSAGE =
 /** Utilisables sur une copie : le reste repartirait de montants périmés. */
 const ALLOWED_ON_COPY = new Set(['addTransaction', 'updateTransaction', 'deleteTransaction', 'clearBudgetError'])
 /** Écrivent un solde entier : ils effaceraient un mouvement encore en attente. */
-const REPLACES_BALANCES = new Set(['updateAccount', 'updateAccountBalance', 'deleteAccount'])
+const REPLACES_BALANCES = new Set(['updateAccount', 'updateAccountBalance', 'deleteAccount', 'setAccountClosed'])
 
 /** Sans réponse au-delà, on montre la copie en attendant. */
 const DEMO_OWNER = 'demo'
@@ -708,10 +711,36 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function setAccountClosed(accountId: string, closing: boolean): Promise<string> {
+    setBudgetError('')
+
+    try {
+      const saved = await editAccountClosing(accountId, closing ? new Date().toISOString() : null)
+      if (!saved) {
+        await reload.current()
+        return fail('Le solde de ce compte vient de changer : il n’a pas été clôturé.')
+      }
+
+      setAccounts((current) => current.map((account) => (account.id === saved.id ? saved : account)))
+      return ''
+    } catch (error) {
+      console.error('Erreur lors de la clôture du compte :', error)
+      return fail(`Impossible de ${closing ? 'clôturer' : 'rouvrir'} ce compte. ${saveAdvice(error)}`)
+    }
+  }
+
   async function deleteAccount(accountId: string) {
     setBudgetError('')
 
     try {
+      // La base efface les mouvements avec le compte : on lui demande, l'écran
+      // peut ignorer ce que l'autre personne vient d'ajouter.
+      if (await isAccountUsed(accountId)) {
+        await reload.current()
+        setBudgetError('Ce compte vient d’être utilisé pour un mouvement ou une charge fixe : il n’a pas été supprimé.')
+        return
+      }
+
       await removeAccount(accountId)
 
       setAccounts((currentAccounts) =>
@@ -1166,6 +1195,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
 
     setBudgetError('')
+
+    const itsAccount = accounts.find((account) => account.id === paymentToToggle.accountId)
+    if (!paymentToToggle.isActive && itsAccount && isClosed(itsAccount)) {
+      setBudgetError(`Le compte « ${itsAccount.name} » est clôturé. Modifiez d’abord le compte de « ${paymentToToggle.title} ».`)
+      return
+    }
 
     try {
       const savedPayment = await editRecurringPayment({
@@ -1980,6 +2015,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     updateAccount,
     updateAccountBalance,
     deleteAccount,
+    setAccountClosed,
 
     addTransaction,
     updateTransaction,

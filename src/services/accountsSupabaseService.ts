@@ -11,6 +11,7 @@ type AccountRow = {
   color_class: string
   // Colonne ajoutée par migration ; peut être absente sur d'anciens schémas.
   holder?: string | null
+  closed_at?: string | null
 }
 
 function mapAccountFromRow(row: AccountRow): Account {
@@ -22,6 +23,7 @@ function mapAccountFromRow(row: AccountRow): Account {
     emoji: row.emoji,
     colorClass: row.color_class,
     holder: row.holder ?? '',
+    closedAt: row.closed_at,
   }
 }
 
@@ -167,6 +169,32 @@ export async function changeAccountBalance(
   }
 
   return (data ?? []).length > 0
+}
+
+/** Clôture ou rouvre. Rend `null` si le solde n'est plus à zéro en base. */
+export async function editAccountClosing(accountId: string, closedAt: string | null) {
+  let query = supabase.from('accounts').update({ closed_at: closedAt }).eq('id', accountId)
+  if (closedAt) query = query.eq('balance', 0)
+  const { data, error } = await query.select('*')
+
+  if (error) {
+    throw error
+  }
+
+  return data?.[0] ? mapAccountFromRow(data[0] as AccountRow) : null
+}
+
+/** Vrai si un mouvement ou une charge fixe utilise ce compte, d'après la base. */
+export async function isAccountUsed(accountId: string): Promise<boolean> {
+  const answers = await Promise.all([
+    supabase.from('transactions').select('id').or(`account_id.eq.${accountId},to_account_id.eq.${accountId}`).limit(1),
+    supabase.from('recurring_payments').select('id').eq('account_id', accountId).limit(1),
+  ])
+
+  return answers.some(({ data, error }) => {
+    if (error) throw error
+    return (data ?? []).length > 0
+  })
 }
 
 export async function removeAccount(accountId: string) {

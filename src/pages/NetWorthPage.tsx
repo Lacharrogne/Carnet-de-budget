@@ -14,6 +14,7 @@ import {
   WalletCards,
 } from 'lucide-react'
 
+import { isClosed } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { filterAccountsByHolder } from '../lib/holderFilter'
@@ -626,7 +627,7 @@ export default function NetWorthPage() {
 
           <div className="mt-6 space-y-3">
             {liquidAccounts.length > 0 ? (
-              liquidAccounts.map((account) => (
+              liquidAccounts.filter((account) => !isClosed(account) || account.balance !== 0).map((account) => (
                 <AccountLine
                   key={account.id}
                   account={account}

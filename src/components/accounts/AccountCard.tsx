@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Archive, Pencil, Trash2 } from 'lucide-react'
 import type { Account } from '../../types/budget'
 import {
   parseAmount,
@@ -16,6 +16,7 @@ export function AccountCard({
   onBalanceChange,
   onEditRequest,
   onDeleteRequest,
+  onCloseRequest,
 }: {
   account: Account
   transactionCount: number
@@ -24,6 +25,8 @@ export function AccountCard({
   onBalanceChange: (accountId: string, balance: number) => void
   onEditRequest: (account: Account) => void
   onDeleteRequest: (account: Account) => void
+  /** Absent tant que la base ne connaît pas la clôture. */
+  onCloseRequest?: (account: Account) => void
 }) {
   const [balanceInput, setBalanceInput] = useState(formatBalanceInput(account.balance))
   const hasLinkedItems = transactionCount > 0 || recurringPaymentCount > 0
@@ -150,14 +153,26 @@ export function AccountCard({
           Modifier
         </button>
 
-        <button
-          type="button"
-          onClick={() => onDeleteRequest(account)}
-          className="pop-btn pop-btn-danger pop-btn-sm"
-        >
-          <Trash2 className="h-4 w-4" />
-          Supprimer
-        </button>
+        {/* Un compte utilisé ne se supprime pas (ses mouvements partiraient avec) : il se clôture. */}
+        {hasLinkedItems && onCloseRequest ? (
+          <button
+            type="button"
+            onClick={() => onCloseRequest(account)}
+            className="pop-btn pop-btn-secondary pop-btn-sm"
+          >
+            <Archive className="h-4 w-4" />
+            Clôturer
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onDeleteRequest(account)}
+            className="pop-btn pop-btn-danger pop-btn-sm"
+          >
+            <Trash2 className="h-4 w-4" />
+            Supprimer
+          </button>
+        )}
       </div>
     </article>
   )

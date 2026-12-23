@@ -27,6 +27,8 @@ export type Account = {
   colorClass: string
   /** Titulaire du compte (ex. « Alex », « Sam », « Commun »). */
   holder: string
+  /** Date de clôture, `null` si ouvert. Absent tant que la base ne connaît pas la clôture. */
+  closedAt?: string | null
 }
 
 export type BudgetCategory = {

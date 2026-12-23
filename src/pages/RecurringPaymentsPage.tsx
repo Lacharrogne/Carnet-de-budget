@@ -14,6 +14,7 @@ import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import SessionCostCard from '../components/recurring/SessionCostCard'
 import { useFormDraft } from '../lib/useFormDraft'
 import { useSaving } from '../hooks/useSaving'
+import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import {
   detectSubscriptions,
@@ -80,7 +81,7 @@ function NoAccountWarning() {
 export default function RecurringPaymentsPage() {
   const { isSaving, save } = useSaving()
   const {
-    accounts,
+    accounts: allAccounts,
     transactions,
     recurringPayments,
     addRecurringPayment,
@@ -88,6 +89,7 @@ export default function RecurringPaymentsPage() {
     toggleRecurringPayment,
     deleteRecurringPayment,
   } = useBudgetData()
+  const accounts = openAccounts(allAccounts)
 
   const [dismissedCandidateKeys, setDismissedCandidateKeys] = useState<
     string[]
@@ -107,7 +109,8 @@ export default function RecurringPaymentsPage() {
   const action = searchParams.get('action')
   const hasAccounts = accounts.length > 0
   const shouldShowForm = hasAccounts && (isFormOpen || action === 'new')
-  const displayedFormValues = normalizeFormValues(formValues, accounts)
+  const formAccounts = openAccounts(allAccounts, [paymentToEdit?.accountId])
+  const displayedFormValues = normalizeFormValues(formValues, formAccounts)
 
   const { clearDraft } = useFormDraft({
     key: RECURRING_DRAFT_KEY,
@@ -317,7 +320,7 @@ export default function RecurringPaymentsPage() {
 
   function getAccountName(accountId: string) {
     return (
-      accounts.find((account) => account.id === accountId)?.name ??
+      allAccounts.find((account) => account.id === accountId)?.name ??
       'Compte inconnu'
     )
   }
@@ -572,7 +575,7 @@ export default function RecurringPaymentsPage() {
           isSaving={isSaving}
           formValues={displayedFormValues}
           formError={formError}
-          accounts={accounts}
+          accounts={formAccounts}
           isEditing={Boolean(paymentToEdit)}
           showDraftNotice={showDraftNotice}
           onDiscardDraft={discardDraft}
