@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 
+import { authErrorMessage } from '../lib/authErrors'
 import { supabase } from '../lib/supabaseClient'
 import { AuthContext, type AuthContextValue } from './AuthContextDefinition'
 
@@ -21,7 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (error) {
-        setAuthError(error.message)
+        setAuthError(authErrorMessage(error.message))
       }
 
       setSession(data.session)
@@ -54,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     if (error) {
-      setAuthError(error.message)
+      setAuthError(authErrorMessage(error.message))
       throw error
     }
   }
@@ -68,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     if (error) {
-      setAuthError(error.message)
+      setAuthError(authErrorMessage(error.message))
       throw error
     }
   }
@@ -79,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signOut()
 
     if (error) {
-      setAuthError(error.message)
+      setAuthError(authErrorMessage(error.message))
       throw error
     }
   }

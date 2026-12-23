@@ -12,6 +12,7 @@ import {
 
 import { useAuth } from '../context/useAuth'
 import { useDemoMode } from '../context/DemoModeContext'
+import { VITRINE_URL } from '../config/subscription'
 import BrandLogo from '../components/layout/BrandLogo'
 
 /** Posé par le mode démo quand on clique « Créer mon compte ». */
@@ -230,6 +231,15 @@ export default function AuthPage() {
                 />
               </div>
             </label>
+
+            {isSignIn && (
+              <a
+                href={`${VITRINE_URL}/#mot-de-passe`}
+                className="inline-block py-1 text-sm font-bold text-emerald-700 underline"
+              >
+                Mot de passe oublié ?
+              </a>
+            )}
 
             {(formMessage || authError) && (
               <div

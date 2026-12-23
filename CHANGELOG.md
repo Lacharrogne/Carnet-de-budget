@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Mot de passe oublié et messages de connexion en français (#67)
+
+- **Ce qui change** : l'écran de connexion a un lien « Mot de passe oublié ? » qui ouvre la page de `lescarnets.app`. Les refus de connexion s'affichent en français.
+- **Pourquoi** : une personne qui oubliait son mot de passe restait bloquée, avec un message en anglais (« Invalid login credentials »).
+- **À savoir** : la page est dans le dépôt vitrine, car le compte est commun aux trois carnets. Traductions dans `src/lib/authErrors.ts` : un message inconnu est affiché tel quel.
+
 ### Message d'inscription plus clair (#66)
 
 - **Ce qui change** : après une inscription, le message dit de toucher le bouton de l'e-mail reçu et de regarder dans les indésirables s'il n'est pas là.
