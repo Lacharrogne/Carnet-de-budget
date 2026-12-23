@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-23
+
+### Le carnet se met à jour au retour dans l'appli (#65)
+
+- **Ce qui change** : quand on revient dans l'appli, les mouvements ajoutés par l'autre personne du budget ou sur un autre appareil apparaissent sans recharger la page.
+- **Pourquoi** : le carnet n'était lu qu'à l'ouverture, un onglet laissé ouvert montrait des soldes dépassés.
+- **À savoir** : `src/lib/onReturn.ts` (identique dans les trois carnets) : après 30 secondes d'absence, relecture discrète, abandonnée si une fenêtre ou un champ est actif, ou si la personne touche l'écran pendant la lecture.
+
 ## 2026-12-22
 
 ### Soldes justes à deux ou sur deux appareils (#64)
