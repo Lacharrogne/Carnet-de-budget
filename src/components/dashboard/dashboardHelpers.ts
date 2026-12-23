@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { AlertTriangle, Lightbulb, Sparkles } from 'lucide-react'
+import { AlertTriangle, Lightbulb, PiggyBank } from 'lucide-react'
 import { type EndOfMonthForecast } from '../../services/budgetStatsService'
 import { type FinancialTip } from '../../services/financialTipsService'
 import type { Transaction } from '../../types/budget'
@@ -215,7 +215,7 @@ export const tipToneStyles: Record<
     card: 'border-emerald-100 bg-emerald-50',
     icon: 'bg-emerald-100 text-emerald-700',
     link: 'text-emerald-800 hover:text-emerald-950',
-    Icon: Sparkles,
+    Icon: PiggyBank,
   },
   info: {
     card: 'border-blue-100 bg-blue-50',

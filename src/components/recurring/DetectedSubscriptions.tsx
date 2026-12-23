@@ -1,4 +1,4 @@
-import { Plus, Sparkles, X } from 'lucide-react'
+import { Plus, SearchCheck, X } from 'lucide-react'
 import { getCategoryById } from '../../services/budgetStatsService'
 import {
   getCandidateEmoji,
@@ -40,7 +40,7 @@ export function DetectedSubscriptions({
         </div>
 
         <div className="hidden rounded-2xl bg-emerald-100 p-3 text-emerald-700 sm:block">
-          <Sparkles className="h-5 w-5" />
+          <SearchCheck className="h-5 w-5" />
         </div>
       </div>
 

@@ -12,6 +12,15 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Fin des icônes « étincelles » (#69)
+
+- **Ce qui change** : l'écran de connexion, la fin d'essai, les abonnements
+  détectés, les conseils et la visite guidée ont une icône qui dit de quoi il
+  s'agit (deux personnes, calendrier, loupe, tirelire, main). L'encart « Interface
+  moderne » de la connexion présente maintenant le budget à deux.
+- **Pourquoi** : l'icône « étincelles » ne voulait rien dire et est exclue par
+  les règles du dépôt.
+
 ### Le même style visuel dans les trois carnets (#68)
 
 - **Ce qui change** : barre du haut, menus déroulants, menu mobile, barre

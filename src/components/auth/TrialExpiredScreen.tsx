@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { CalendarClock } from 'lucide-react'
 
 import { useAuth } from '../../context/useAuth'
 import { CONTACT_EMAIL, UPGRADE_URL } from '../../config/subscription'
@@ -16,7 +16,7 @@ export default function TrialExpiredScreen() {
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <section className="card-premium animate-rise w-full max-w-lg overflow-hidden p-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-          <Sparkles className="h-7 w-7" />
+          <CalendarClock className="h-7 w-7" />
         </div>
 
         <h1 className="pop-title mt-5">
