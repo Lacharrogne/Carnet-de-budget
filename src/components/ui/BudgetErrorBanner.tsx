@@ -14,11 +14,11 @@ export default function BudgetErrorBanner({
   return (
     <section
       role="alert"
-      className="rounded-[2rem] border border-rose-100 bg-rose-50 p-5 text-rose-900 shadow-sm"
+      className="border-rose-100 bg-rose-50 text-rose-900 rounded-3xl shadow-sm p-5 md:p-6"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-rose-700 shadow-sm">
+          <div className="p-3 text-rose-700 rounded-2xl border border-stone-200 bg-white">
             <AlertTriangle className="h-5 w-5" />
           </div>
 

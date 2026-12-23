@@ -57,7 +57,7 @@ export default function ConfirmActionModal({
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
         tabIndex={-1}
-        className="relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
+        className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-lg"
       >
         <div className="border-b border-stone-100 p-5">
           <div className="flex items-start justify-between gap-4">
@@ -73,7 +73,7 @@ export default function ConfirmActionModal({
 
                 <h2
                   id="confirm-modal-title"
-                  className="mt-1 text-2xl font-black text-slate-950"
+                  className="mt-1 text-slate-950 text-2xl"
                 >
                   {title}
                 </h2>
@@ -99,7 +99,7 @@ export default function ConfirmActionModal({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+            className="pop-btn pop-btn-secondary"
           >
             {cancelLabel}
           </button>

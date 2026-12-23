@@ -132,7 +132,7 @@ export function EmojiPicker({
         <div
           role="dialog"
           aria-label="Choisir un emoji"
-          className="absolute left-0 top-full z-50 mt-2 w-72 max-w-[80vw] rounded-2xl border border-stone-200 bg-white p-3 shadow-xl"
+          className="absolute left-0 top-full z-50 mt-2 w-72 max-w-[80vw] rounded-2xl bg-white p-3 shadow-lg"
         >
           <input
             type="text"
@@ -141,7 +141,7 @@ export function EmojiPicker({
             placeholder="Rechercher (banque, maison, voiture...)"
             aria-label="Rechercher un emoji"
             autoFocus
-            className="mb-3 h-10 w-full rounded-xl border-2 border-slate-900 bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+            className="pop-field mb-3"
           />
 
           <div className="max-h-60 overflow-y-auto pr-1">

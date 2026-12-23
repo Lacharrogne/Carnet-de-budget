@@ -66,7 +66,7 @@ export default function GlobalSearch({ onClose }: Props) {
     >
       <div
         ref={dialogRef}
-        className="flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-[1.75rem] border border-stone-200 bg-white shadow-2xl"
+        className="flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-white shadow-lg"
       >
         {/* Champ de recherche */}
         <div className="flex items-center gap-3 border-b border-stone-200 px-4 py-3">

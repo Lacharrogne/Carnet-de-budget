@@ -97,17 +97,17 @@ export default function AuthPage() {
                 fallbackTextClassName="text-xl"
               />
 
-              <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow mt-6">
                 Carnet de budget
               </p>
 
-              <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold tracking-tight text-slate-950 md:text-6xl md:leading-[1.05]">
-                Savoir où passe votre argent, sans tableur.
+              <h1 className="pop-title mt-3">
+                Savoir où passe votre argent, sans tableur
               </h1>
 
               <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
                 Comptes, dépenses, budgets du mois, dettes, épargne et
-                placements : tout votre argent au même endroit, sur téléphone
+                placements&nbsp;: tout votre argent au même endroit, sur téléphone
                 comme sur ordinateur. Vos données restent privées et vous
                 suivent partout.
               </p>
@@ -115,14 +115,14 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={enterDemo}
-                className="mt-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-5 py-3 text-sm font-black text-emerald-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
+                className="pop-btn pop-btn-secondary mt-6"
               >
                 <Compass className="h-4 w-4" />
                 Explorer un carnet d'exemple, sans compte
               </button>
 
               <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="rounded-[1.5rem] bg-emerald-50 p-4 text-emerald-900">
+                <div className="rounded-2xl bg-emerald-50 p-4 text-emerald-900">
                   <ShieldCheck className="h-5 w-5" />
                   <p className="mt-3 text-sm font-black">Données sécurisées</p>
                   <p className="mt-1 text-xs leading-5 opacity-90">
@@ -130,7 +130,7 @@ export default function AuthPage() {
                   </p>
                 </div>
 
-                <div className="rounded-[1.5rem] bg-amber-50 p-4 text-amber-900">
+                <div className="rounded-2xl bg-amber-50 p-4 text-amber-900">
                   <Sparkles className="h-5 w-5" />
                   <p className="mt-3 text-sm font-black">Interface moderne</p>
                   <p className="mt-1 text-xs leading-5 opacity-90">
@@ -138,7 +138,7 @@ export default function AuthPage() {
                   </p>
                 </div>
 
-                <div className="rounded-[1.5rem] bg-blue-50 p-4 text-blue-900">
+                <div className="rounded-2xl bg-blue-50 p-4 text-blue-900">
                   <PiggyBank className="h-5 w-5" />
                   <p className="mt-3 text-sm font-black">Suivi complet</p>
                   <p className="mt-1 text-xs leading-5 opacity-90">
@@ -151,12 +151,12 @@ export default function AuthPage() {
         </section>
 
         <section className="animate-rise card-premium p-5 md:p-6">
-          <div className="rounded-[2rem] bg-stone-50 p-2">
+          <div className="rounded-3xl bg-stone-50 p-2">
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => switchMode('sign-in')}
-                className={`rounded-[1.5rem] px-4 py-3 text-sm font-black transition ${
+                className={`rounded-2xl px-4 py-3 text-sm font-black transition ${
                   isSignIn
                     ? 'bg-white text-slate-950 shadow-sm'
                     : 'text-slate-500 hover:text-slate-950'
@@ -168,7 +168,7 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={() => switchMode('sign-up')}
-                className={`rounded-[1.5rem] px-4 py-3 text-sm font-black transition ${
+                className={`rounded-2xl px-4 py-3 text-sm font-black transition ${
                   !isSignIn
                     ? 'bg-white text-slate-950 shadow-sm'
                     : 'text-slate-500 hover:text-slate-950'
@@ -180,11 +180,11 @@ export default function AuthPage() {
           </div>
 
           <div className="mt-6">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+            <p className="pop-eyebrow">
               {isSignIn ? 'Heureux de vous revoir' : 'Bienvenue'}
             </p>
 
-            <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950">
+            <h2 className="mt-2 text-slate-950 text-2xl">
               {isSignIn ? 'Connectez-vous' : 'Créez votre carnet'}
             </h2>
 
@@ -237,7 +237,7 @@ export default function AuthPage() {
                 href={`${VITRINE_URL}/#mot-de-passe`}
                 className="inline-block py-1 text-sm font-bold text-emerald-700 underline"
               >
-                Mot de passe oublié ?
+                Mot de passe oublié&nbsp;?
               </a>
             )}
 
@@ -256,7 +256,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className="pop-btn pop-btn-primary w-full"
             >
               {isSignIn ? (
                 <LogIn className="h-4 w-4" />

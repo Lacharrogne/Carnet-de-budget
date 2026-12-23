@@ -105,18 +105,18 @@ export function TransactionFormModal({
         aria-modal="true"
         aria-labelledby="transaction-modal-title"
         tabIndex={-1}
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-lg"
       >
         <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              <p className="pop-eyebrow">
                 {isEditing ? 'Modification' : 'Nouvelle transaction'}
               </p>
 
               <h2
                 id="transaction-modal-title"
-                className="mt-1 font-display text-2xl font-semibold text-slate-950"
+                className="mt-1 text-slate-950 text-2xl"
               >
                 {isEditing ? 'Modifier le mouvement' : 'Ajouter un mouvement'}
               </h2>
@@ -156,7 +156,7 @@ export function TransactionFormModal({
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-1.5 rounded-[1.75rem] bg-stone-50 p-1.5 sm:gap-3 sm:p-2">
+          <div className="grid grid-cols-3 gap-1.5 rounded-3xl bg-stone-50 p-1.5 sm:gap-3 sm:p-2">
             <button
               type="button"
               onClick={() => updateType('expense')}
@@ -233,7 +233,7 @@ export function TransactionFormModal({
                     ? 'Ex : Virement vers Livret A'
                     : 'Ex : Courses, salaire, Netflix...'
                 }
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+                className="pop-field mt-2"
               />
 
               {suggestion && (
@@ -242,7 +242,7 @@ export function TransactionFormModal({
                   onClick={() => updateField('category', suggestion.id)}
                   className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
                 >
-                  Suggestion : {suggestion.emoji} {suggestion.name}
+                  Suggestion&nbsp;: {suggestion.emoji} {suggestion.name}
                   <span className="text-emerald-700">· appliquer</span>
                 </button>
               )}
@@ -256,7 +256,7 @@ export function TransactionFormModal({
                 onChange={(event) => updateField('amount', event.target.value)}
                 placeholder="Ex : 42,50"
                 inputMode="decimal"
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+                className="pop-field mt-2"
               />
             </label>
 
@@ -264,7 +264,7 @@ export function TransactionFormModal({
 
           {formValues.type === 'transfer' ? (
             <p className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-              Virement interne : il ne compte ni comme une dépense, ni comme un
+              Virement interne&nbsp;: il ne compte ni comme une dépense, ni comme un
               revenu.
             </p>
           ) : (
@@ -300,7 +300,7 @@ export function TransactionFormModal({
                 type="date"
                 value={formValues.date}
                 onChange={(event) => updateField('date', event.target.value)}
-                className="mt-2 h-12 w-full rounded-2xl border-2 border-slate-900 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:bg-white focus:shadow-md"
+                className="pop-field mt-2"
               />
             </label>
 
@@ -321,7 +321,7 @@ export function TransactionFormModal({
                   </span>
 
                   <span className="text-xs text-slate-500">
-                    Exemple : loyer, abonnement, salaire.
+                    Exemple&nbsp;: loyer, abonnement, salaire.
                   </span>
                 </span>
               </label>
@@ -338,7 +338,7 @@ export function TransactionFormModal({
               onChange={(event) => updateField('note', event.target.value)}
               placeholder="Ex : mise de côté mensuelle, achat exceptionnel..."
               rows={3}
-              className="mt-2 w-full resize-none rounded-2xl border-2 border-slate-900 bg-white px-4 py-3 text-sm font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:shadow-md"
+              className="pop-field mt-2 resize-none"
             />
           </label>
 
@@ -352,7 +352,7 @@ export function TransactionFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-stone-200"
+              className="pop-btn pop-btn-secondary"
             >
               Annuler
             </button>
@@ -360,7 +360,7 @@ export function TransactionFormModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
+              className="pop-btn pop-btn-primary"
             >
               {isSaving ? 'Enregistrement…' : isEditing
                 ? 'Enregistrer les modifications'

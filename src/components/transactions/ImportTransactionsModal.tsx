@@ -39,8 +39,7 @@ type Props = {
   onClose: () => void
 }
 
-const SELECT_CLASS =
-  'h-11 w-full rounded-xl border-2 border-slate-900 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:bg-white focus:shadow-md'
+const SELECT_CLASS = 'pop-field'
 
 export default function ImportTransactionsModal({
   accounts,
@@ -190,7 +189,7 @@ export default function ImportTransactionsModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] border border-stone-200 bg-white shadow-2xl sm:rounded-[2rem]">
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl shadow-lg">
         {/* En-tête */}
         <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
@@ -198,7 +197,7 @@ export default function ImportTransactionsModal({
               <FileUp className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="font-display text-lg font-semibold text-slate-950">
+              <h2 className="text-lg text-slate-950">
                 Importer un relevé
               </h2>
               <p className="text-xs text-slate-500">
@@ -226,14 +225,14 @@ export default function ImportTransactionsModal({
           {!parsed ? (
             /* Étape 1 : dépôt du fichier */
             <div>
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.5rem] border-2 border-dashed border-stone-300 bg-stone-50 px-6 py-12 text-center transition hover:border-emerald-300 hover:bg-emerald-50/40">
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 px-6 py-12 text-center transition hover:border-emerald-300 hover:bg-emerald-50/40">
                 <Upload className="h-8 w-8 text-emerald-700" />
                 <span className="font-display text-lg font-semibold text-slate-950">
                   Choisir un fichier CSV
                 </span>
                 <span className="max-w-md text-sm text-slate-500">
                   Exportez vos opérations depuis votre banque au format CSV, puis
-                  déposez le fichier ici. Rien n’est envoyé ailleurs : tout est
+                  déposez le fichier ici. Rien n’est envoyé ailleurs&nbsp;: tout est
                   traité dans votre navigateur.
                 </span>
                 <input
@@ -251,7 +250,7 @@ export default function ImportTransactionsModal({
             /* Étape 2 : mappage + aperçu */
             <div className="space-y-5">
               <p className="text-sm text-slate-600">
-                <span className="font-bold text-slate-900">{fileName}</span> :{' '}
+                <span className="font-bold text-slate-900">{fileName}</span>&nbsp;:{' '}
                 {parsed.rows.length} ligne{parsed.rows.length > 1 ? 's' : ''} lue
                 {parsed.rows.length > 1 ? 's' : ''}.
               </p>
@@ -278,7 +277,7 @@ export default function ImportTransactionsModal({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-sm font-bold text-slate-700">
-                    Colonne « Date »
+                    Colonne «&nbsp;Date&nbsp;»
                   </label>
                   <select
                     value={dateCol}
@@ -296,7 +295,7 @@ export default function ImportTransactionsModal({
 
                 <div>
                   <label className="mb-1.5 block text-sm font-bold text-slate-700">
-                    Colonne « Libellé »
+                    Colonne «&nbsp;Libellé&nbsp;»
                   </label>
                   <select
                     value={labelCol}
@@ -354,7 +353,7 @@ export default function ImportTransactionsModal({
                       onChange={(event) => setDebitCol(Number(event.target.value))}
                       className={SELECT_CLASS}
                     >
-                      <option value={-1}>Débit : aucune</option>
+                      <option value={-1}>Débit&nbsp;: aucune</option>
                       {parsed.headers.map((header, i) => (
                         <option key={i} value={i}>
                           {header || `Colonne ${i + 1}`}
@@ -366,7 +365,7 @@ export default function ImportTransactionsModal({
                       onChange={(event) => setCreditCol(Number(event.target.value))}
                       className={SELECT_CLASS}
                     >
-                      <option value={-1}>Crédit : aucune</option>
+                      <option value={-1}>Crédit&nbsp;: aucune</option>
                       {parsed.headers.map((header, i) => (
                         <option key={i} value={i}>
                           {header || `Colonne ${i + 1}`}
@@ -380,7 +379,7 @@ export default function ImportTransactionsModal({
               {/* Aperçu */}
               <div>
                 <p className="mb-2 text-sm font-bold text-slate-700">
-                  Aperçu :{' '}
+                  Aperçu&nbsp;:{' '}
                   <span className="text-emerald-700">
                     {included.length} transaction{included.length > 1 ? 's' : ''}
                   </span>{' '}
@@ -446,7 +445,7 @@ export default function ImportTransactionsModal({
                                       return next
                                     })
                                   }
-                                  className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                                  className="pop-field"
                                 >
                                   {budgetCategories.map((category) => (
                                     <option key={category.id} value={category.id}>
@@ -499,7 +498,7 @@ export default function ImportTransactionsModal({
               type="button"
               onClick={handleImport}
               disabled={importing || included.length === 0 || !accountId}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="pop-btn pop-btn-primary"
             >
               {importing
                 ? `Import… ${progress}/${included.length}`

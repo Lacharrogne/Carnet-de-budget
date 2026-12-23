@@ -53,7 +53,7 @@ export default function EnvelopesCard({
   const isBalanced = Math.abs(summary.toAssign) < 0.005
 
   return (
-    <section className="rounded-[2rem] border border-emerald-100 bg-white p-6 shadow-sm">
+    <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
@@ -62,12 +62,12 @@ export default function EnvelopesCard({
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Méthode des enveloppes</p>
             {summary.source === 'none' ? (
-              <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 Donnez un rôle à chaque euro
               </h2>
             ) : (
               <>
-                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-950">
+                <h2 className="mt-1 text-slate-950 text-2xl">
                   {isBalanced
                     ? 'Chaque euro a son enveloppe 🎉'
                     : isOver
@@ -75,8 +75,8 @@ export default function EnvelopesCard({
                       : `${formatCurrency(summary.toAssign)} à répartir`}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-slate-600">
-                  {summary.source === 'received' ? 'Revenus encaissés' : 'Revenus prévus (récurrents)'} :{' '}
-                  {formatCurrency(summary.income)} · dans les enveloppes : {formatCurrency(summary.assigned)}
+                  {summary.source === 'received' ? 'Revenus encaissés' : 'Revenus prévus (récurrents)'}&nbsp;:{' '}
+                  {formatCurrency(summary.income)} · dans les enveloppes&nbsp;: {formatCurrency(summary.assigned)}
                   {isOver
                     ? '. Réduisez une enveloppe, ou attendez la prochaine rentrée d’argent.'
                     : !isBalanced
@@ -93,7 +93,7 @@ export default function EnvelopesCard({
             type="button"
             onClick={() => void copyPreviousEnvelopes()}
             disabled={copying}
-            className="flex w-fit shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400 disabled:opacity-60"
+            className="pop-btn pop-btn-primary shrink-0"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
             {copying ? 'Reprise…' : `Reprendre les ${toCopy.length} enveloppe${toCopy.length > 1 ? 's' : ''} de ${previousLabel}`}

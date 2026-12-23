@@ -54,10 +54,10 @@ export default function Footer() {
   // La page « Avis » note d'où l'on vient, pour situer un « ça ne marche pas ».
   const { pathname } = useLocation()
   return (
-    <footer className="relative mt-24 border-t-2 border-slate-900 bg-stone-50 print:hidden">
+    <footer className="relative mt-24 border-t-2 border-slate-900 bg-[#fff6e9] print:hidden">
       <ChloePeek
         className="-top-[5.5rem] right-4 sm:right-10"
-        emojis={['💚', '🪙', '✨']}
+        emojis={['💚', '🪙', '🎉']}
         messages={[
           'Tout roule !',
           'Bien géré, ce mois-ci ?',
@@ -74,8 +74,8 @@ export default function Footer() {
             />
 
             <div>
-              <p className="font-black text-slate-950">Carnet de budget</p>
-              <p className="text-sm font-semibold text-slate-500">
+              <p className="pop-brand-name">Carnet de budget</p>
+              <p className="pop-brand-tagline">
                 Votre argent, au clair
               </p>
             </div>
@@ -139,7 +139,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-stone-200/70">
+      <div className="border-t border-stone-200">
         <p className="mx-auto max-w-6xl px-6 py-4 text-sm text-slate-500">
           © 2026 Carnet de budget
         </p>

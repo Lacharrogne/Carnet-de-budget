@@ -30,7 +30,7 @@ export function RecentAccountTransaction({
     : `${isIncome ? '+' : '-'}${formatCurrency(transaction.amount)}`
 
   return (
-    <article className="rounded-[1.5rem] border border-stone-100 bg-stone-50 p-4">
+    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div

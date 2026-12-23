@@ -11,12 +11,12 @@ export default function CursorSelector() {
     <section
       aria-labelledby="cursor-selector-title"
       // Écran tactile seul (téléphone, tablette) : pas de curseur, rien à régler.
-      className="[@media(hover:none)]:hidden rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm"
+      className="[@media(hover:none)]:hidden bg-white rounded-3xl shadow-sm p-5 md:p-6"
     >
-      <p className="text-sm font-bold text-emerald-700">Apparence</p>
+      <p className="pop-eyebrow">Apparence</p>
       <h2
         id="cursor-selector-title"
-        className="mt-1 font-display text-xl font-bold text-slate-950"
+        className="mt-1 text-xl text-slate-950"
       >
         Curseur de la souris
       </h2>
@@ -39,7 +39,7 @@ export default function CursorSelector() {
               role="radio"
               aria-checked={selected}
               onClick={() => setCursor(option.id)}
-              className={`flex items-center gap-4 rounded-[1.5rem] border-2 border-slate-900 p-4 text-left transition ${
+              className={`flex items-center gap-4 rounded-2xl border-2 border-slate-900 p-4 text-left transition ${
                 selected ? 'bg-emerald-100 shadow-md' : 'bg-white hover:-translate-y-0.5'
               }`}
             >

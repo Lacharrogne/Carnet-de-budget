@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
   CalendarDays,
@@ -36,59 +36,14 @@ import {
 import { RecurringPaymentFormModal } from '../components/recurring/RecurringPaymentFormModal'
 import { RecurringPaymentCard } from '../components/recurring/RecurringPaymentCard'
 import { DetectedSubscriptions } from '../components/recurring/DetectedSubscriptions'
-
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: 'emerald' | 'blue' | 'rose' | 'amber'
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-  }
-
-  return (
-    <article className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">
-            {value}
-          </p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  )
-}
+import StatCard from '../components/ui/StatCard'
 
 function NoAccountWarning() {
   return (
-    <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 shadow-sm">
+    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-amber-700 shadow-sm">
+          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
             <WalletCards className="h-6 w-6" />
           </div>
 
@@ -97,7 +52,7 @@ function NoAccountWarning() {
               Compte nécessaire
             </p>
 
-            <h2 className="mt-1 text-xl font-black text-amber-950">
+            <h2 className="mt-1 text-xl text-amber-950">
               Créez d’abord un compte pour ajouter une charge fixe
             </h2>
 
@@ -112,7 +67,7 @@ function NoAccountWarning() {
 
         <Link
           to="/comptes"
-          className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
+          className="pop-btn pop-btn-primary"
         >
           <Plus className="h-4 w-4" />
           Créer un compte
@@ -369,21 +324,21 @@ export default function RecurringPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-amber-200 bg-amber-100 shadow-md">
+      <section className="animate-rise overflow-hidden bg-amber-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Abonnements et charges fixes
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Anticipez vos charges fixes
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 Suivez vos abonnements, loyers, assurances et prélèvements
-                mensuels. Ce ne sont pas encore des transactions : elles servent
+                mensuels. Ce ne sont pas encore des transactions&nbsp;: elles servent
                 à prévoir ce qui va partir chaque mois.
               </p>
             </div>
@@ -392,7 +347,7 @@ export default function RecurringPaymentsPage() {
               <button
                 type="button"
                 onClick={openForm}
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary"
               >
                 <Plus className="h-4 w-4" />
                 Nouvelle charge fixe
@@ -400,7 +355,7 @@ export default function RecurringPaymentsPage() {
             ) : (
               <Link
                 to="/comptes"
-                className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+                className="pop-btn pop-btn-primary"
               >
                 <Plus className="h-4 w-4" />
                 Créer un compte
@@ -412,8 +367,8 @@ export default function RecurringPaymentsPage() {
 
       {!hasAccounts && <NoAccountWarning />}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Charges /mois"
           value={formatCurrency(monthlyTotal)}
           description="Total mensuel à anticiper"
@@ -421,7 +376,7 @@ export default function RecurringPaymentsPage() {
           variant="rose"
         />
 
-        <PageStatCard
+        <StatCard
           title="Revenus /mois"
           value={formatCurrency(monthlyIncomeTotal)}
           description="Salaire et revenus récurrents"
@@ -429,7 +384,7 @@ export default function RecurringPaymentsPage() {
           variant="emerald"
         />
 
-        <PageStatCard
+        <StatCard
           title="Coût annuel"
           value={formatCurrency(yearlyTotal)}
           description="Charges projetées sur 12 mois"
@@ -437,7 +392,7 @@ export default function RecurringPaymentsPage() {
           variant="amber"
         />
 
-        <PageStatCard
+        <StatCard
           title="Suivis"
           value={String(activePayments.length)}
           description={`${inactivePayments.length} désactivé${
@@ -458,14 +413,14 @@ export default function RecurringPaymentsPage() {
       )}
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Prochaine échéance
               </p>
 
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 À surveiller bientôt
               </h2>
             </div>
@@ -476,7 +431,7 @@ export default function RecurringPaymentsPage() {
           </div>
 
           {nextPayment ? (
-            <div className="mt-6 rounded-[1.5rem] bg-amber-50 p-5">
+            <div className="mt-6 rounded-2xl bg-amber-50 p-5">
               <p className="text-sm font-semibold text-amber-700">
                 {getNextPaymentLabel(nextPayment.dayOfMonth)}
               </p>
@@ -486,18 +441,18 @@ export default function RecurringPaymentsPage() {
               </p>
 
               <p className="mt-2 text-sm text-amber-800">
-                Montant prévu :{' '}
+                Montant prévu&nbsp;:{' '}
                 <span className="tabular">
                   {formatCurrency(nextPayment.amount)}
                 </span>{' '}
-                depuis « {getAccountName(nextPayment.accountId)} ».
+                depuis «&nbsp;{getAccountName(nextPayment.accountId)}&nbsp;».
               </p>
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.5rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">☕</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Rien de prévu
               </h3>
 
@@ -508,14 +463,14 @@ export default function RecurringPaymentsPage() {
           )}
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Lecture rapide
               </p>
 
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 Poids des charges fixes
               </h2>
             </div>
@@ -532,7 +487,7 @@ export default function RecurringPaymentsPage() {
             automatiquement des transactions.
           </p>
 
-          <div className="mt-5 rounded-[1.5rem] bg-rose-50 p-5">
+          <div className="mt-5 rounded-2xl bg-rose-50 p-5">
             <p className="text-sm font-semibold text-rose-700">
               Total à anticiper
             </p>
@@ -546,14 +501,14 @@ export default function RecurringPaymentsPage() {
 
       <SessionCostCard recurringPayments={recurringPayments} />
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">
+            <p className="pop-eyebrow">
               Liste des charges fixes
             </p>
 
-            <h2 className="mt-1 text-2xl font-black text-slate-950">
+            <h2 className="mt-1 text-slate-950 text-2xl">
               {recurringPayments.length} charge
               {recurringPayments.length > 1 ? 's' : ''} fixe
               {recurringPayments.length > 1 ? 's' : ''}
@@ -564,7 +519,7 @@ export default function RecurringPaymentsPage() {
             <button
               type="button"
               onClick={openForm}
-              className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              className="pop-btn pop-btn-primary"
             >
               <Plus className="h-4 w-4" />
               Ajouter
@@ -572,7 +527,7 @@ export default function RecurringPaymentsPage() {
           ) : (
             <Link
               to="/comptes"
-              className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+              className="pop-btn pop-btn-primary"
             >
               <Plus className="h-4 w-4" />
               Créer un compte
@@ -593,10 +548,10 @@ export default function RecurringPaymentsPage() {
               />
             ))
           ) : (
-            <div className="rounded-[2rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">{hasAccounts ? '🔁' : '🏦'}</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 {hasAccounts
                   ? 'Aucune charge fixe'
                   : 'Aucun compte disponible'}

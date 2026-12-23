@@ -12,6 +12,24 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Le même style visuel dans les trois carnets (#68)
+
+- **Ce qui change** : barre du haut, menus déroulants, menu mobile, barre
+  d'onglets, bandeaux de page, cartes, chiffres clés, boutons, champs et listes
+  de choix ont maintenant la même forme, les mêmes tailles et les mêmes ombres
+  dans les recettes, le budget et le sport. Seule la couleur change.
+- **Dans ce carnet** : une seule carte pour les chiffres clés (11 copies
+  supprimées), deux par ligne sur téléphone, bandeau sur « Réglages » et sur
+  « Gérer » / « Analyse », nom du carnet lisible en entier dans la barre du
+  haut, bandeau de démo placé sous cette barre.
+- **Pourquoi** : en passant d'un carnet à l'autre, les arrondis, les ombres, les
+  menus et les boutons différaient, et des cartes encadrées s'empilaient les
+  unes dans les autres.
+- **À savoir** : ces styles vivent dans `src/pop.css`, **identique dans les trois
+  dépôts** : une modification se reporte partout, comme pour
+  `ui/PopDropdown.tsx`, `ui/NavDrawer.tsx` et `ui/StatCard.tsx`. Une carte posée
+  dans une carte devient d'office une tuile sans ombre.
+
 ### Mot de passe oublié et messages de connexion en français (#67)
 
 - **Ce qui change** : l'écran de connexion a un lien « Mot de passe oublié ? » qui ouvre la page de `lescarnets.app`. Les refus de connexion s'affichent en français.

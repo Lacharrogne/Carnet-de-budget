@@ -3,7 +3,6 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type ReactNode,
 } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
@@ -40,59 +39,14 @@ import {
 import { DebtFormModal } from '../components/debts/DebtFormModal'
 import { RepaymentFormModal } from '../components/debts/RepaymentFormModal'
 import { DebtCard } from '../components/debts/DebtCard'
-
-function PageStatCard({
-  title,
-  value,
-  description,
-  icon,
-  variant,
-}: {
-  title: string
-  value: string
-  description: string
-  icon: ReactNode
-  variant: 'emerald' | 'blue' | 'rose' | 'amber'
-}) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-  }
-
-  const iconVariants = {
-    emerald: 'bg-emerald-100 text-emerald-700',
-    blue: 'bg-blue-100 text-blue-700',
-    rose: 'bg-rose-100 text-rose-700',
-    amber: 'bg-amber-100 text-amber-700',
-  }
-
-  return (
-    <article className={`rounded-[1.75rem] border p-5 ${variants[variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="tabular mt-3 text-3xl font-black tracking-tight">
-            {value}
-          </p>
-          <p className="mt-2 text-sm opacity-90">{description}</p>
-        </div>
-
-        <div className={`rounded-2xl p-3 ${iconVariants[variant]}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  )
-}
+import StatCard from '../components/ui/StatCard'
 
 function NoAccountWarning() {
   return (
-    <section className="rounded-[2rem] border border-amber-100 bg-amber-50 p-5 shadow-sm">
+    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
-          <div className="rounded-2xl bg-white p-3 text-amber-700 shadow-sm">
+          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
             <WalletCards className="h-6 w-6" />
           </div>
 
@@ -101,7 +55,7 @@ function NoAccountWarning() {
               Compte nécessaire
             </p>
 
-            <h2 className="mt-1 text-xl font-black text-amber-950">
+            <h2 className="mt-1 text-xl text-amber-950">
               Créez d’abord un compte pour rembourser une dette
             </h2>
 
@@ -114,7 +68,7 @@ function NoAccountWarning() {
 
         <Link
           to="/comptes"
-          className="flex w-fit items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-400"
+          className="pop-btn pop-btn-primary"
         >
           <Plus className="h-4 w-4" />
           Créer un compte
@@ -419,15 +373,15 @@ export default function DebtsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise overflow-hidden rounded-[1.75rem] border border-rose-200 bg-rose-100 shadow-md">
+      <section className="animate-rise overflow-hidden border-rose-200 bg-rose-100 rounded-3xl shadow-md">
         <div className="relative p-6 md:p-8">
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="pop-eyebrow">
                 Dettes et remboursements
               </p>
 
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 md:text-[2.4rem] md:leading-[1.1]">
+              <h1 className="pop-title mt-2">
                 Ce qu’il vous reste à rembourser
               </h1>
 
@@ -441,7 +395,7 @@ export default function DebtsPage() {
             <button
               type="button"
               onClick={openForm}
-              className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+              className="pop-btn pop-btn-primary"
             >
               <Plus className="h-4 w-4" />
               Nouvelle dette
@@ -452,8 +406,8 @@ export default function DebtsPage() {
 
       {!canRepay && <NoAccountWarning />}
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <PageStatCard
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+        <StatCard
           title="Dette restante"
           value={formatCurrency(totalRemainingAmount)}
           description="Montant encore à rembourser"
@@ -461,7 +415,7 @@ export default function DebtsPage() {
           variant="rose"
         />
 
-        <PageStatCard
+        <StatCard
           title="Déjà remboursé"
           value={formatCurrency(totalPaidAmount)}
           description="Progression globale"
@@ -469,7 +423,7 @@ export default function DebtsPage() {
           variant="emerald"
         />
 
-        <PageStatCard
+        <StatCard
           title="Mensualités"
           value={formatCurrency(totalMonthlyPayments)}
           description="Remboursement prévu chaque mois"
@@ -477,7 +431,7 @@ export default function DebtsPage() {
           variant="amber"
         />
 
-        <PageStatCard
+        <StatCard
           title="Progression"
           value={`${globalProgress}\u00a0%`}
           description={`${paidDebtsCount} dette${
@@ -489,14 +443,14 @@ export default function DebtsPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Vue globale
               </p>
 
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 Remboursement global à {globalProgress}&nbsp;%
               </h2>
             </div>
@@ -526,14 +480,14 @@ export default function DebtsPage() {
           </p>
         </div>
 
-        <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Analyse rapide
               </p>
 
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
+              <h2 className="mt-1 text-slate-950 text-2xl">
                 Ce qu’il faut surveiller
               </h2>
             </div>
@@ -544,7 +498,7 @@ export default function DebtsPage() {
           </div>
 
           <div className="mt-6 space-y-3">
-            <div className="rounded-[1.5rem] bg-rose-50 p-5">
+            <div className="rounded-2xl bg-rose-50 p-5">
               <p className="text-sm font-semibold text-rose-700">
                 Poids mensuel
               </p>
@@ -559,7 +513,7 @@ export default function DebtsPage() {
               </p>
             </div>
 
-            <div className="rounded-[1.5rem] bg-emerald-50 p-5">
+            <div className="rounded-2xl bg-emerald-50 p-5">
               <p className="text-sm font-semibold text-emerald-700">
                 Logique propre
               </p>
@@ -577,14 +531,14 @@ export default function DebtsPage() {
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">
+            <p className="pop-eyebrow">
               Liste des dettes
             </p>
 
-            <h2 className="mt-1 text-2xl font-black text-slate-950">
+            <h2 className="mt-1 text-slate-950 text-2xl">
               {debts.length} dette{debts.length > 1 ? 's' : ''}
             </h2>
           </div>
@@ -592,7 +546,7 @@ export default function DebtsPage() {
           <button
             type="button"
             onClick={openForm}
-            className="flex w-fit items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400"
+            className="pop-btn pop-btn-primary"
           >
             <Plus className="h-4 w-4" />
             Ajouter
@@ -612,10 +566,10 @@ export default function DebtsPage() {
               />
             ))
           ) : (
-            <div className="rounded-[2rem] border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
               <p className="text-3xl">🎉</p>
 
-              <h3 className="mt-4 text-xl font-black text-slate-950">
+              <h3 className="mt-4 text-xl text-slate-950">
                 Aucune dette enregistrée
               </h3>
 

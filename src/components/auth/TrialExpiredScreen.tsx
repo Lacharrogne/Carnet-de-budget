@@ -19,7 +19,7 @@ export default function TrialExpiredScreen() {
           <Sparkles className="h-7 w-7" />
         </div>
 
-        <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight text-slate-950">
+        <h1 className="pop-title mt-5">
           Votre essai gratuit est terminé
         </h1>
 
@@ -40,7 +40,7 @@ export default function TrialExpiredScreen() {
             {...(hasUpgrade
               ? { target: '_blank', rel: 'noopener noreferrer' }
               : {})}
-            className="w-full rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-400"
+            className="pop-btn pop-btn-primary w-full"
           >
             {hasUpgrade ? 'Passer à l’abonnement' : 'Nous contacter'}
           </a>

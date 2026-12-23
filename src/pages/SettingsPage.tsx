@@ -57,13 +57,13 @@ export default function SettingsPage() {
         : 'Profitez de tout pendant l’essai. Abonnez-vous quand vous voulez pour ne rien perdre.'
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       {/* En-tête */}
-      <header>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
+      <header className="pop-hero">
+        <p className="pop-eyebrow">
           Réglages
         </p>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-slate-950">
+        <h1 className="pop-title mt-1">
           Votre compte
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -72,13 +72,13 @@ export default function SettingsPage() {
       </header>
 
       {/* Compte */}
-      <section className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
             <UserCircle className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-semibold text-slate-950">
+            <h2 className="text-lg text-slate-950">
               Compte
             </h2>
             <p className="text-sm text-slate-500">
@@ -112,13 +112,13 @@ export default function SettingsPage() {
       <BudgetSharingCard />
 
       {/* Abonnement */}
-      <section className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
             <CreditCard className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-semibold text-slate-950">
+            <h2 className="text-lg text-slate-950">
               Abonnement
             </h2>
             <p className="text-sm text-slate-500">
@@ -144,7 +144,7 @@ export default function SettingsPage() {
           href={SUBSCRIPTION_HUB_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-amber-300 px-5 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:scale-[1.01]"
+          className="pop-btn pop-btn-soft mt-4"
         >
           {entitlement.status === 'premium'
             ? 'Gérer mon abonnement'
@@ -159,13 +159,13 @@ export default function SettingsPage() {
       <RemindersToggle />
 
       {/* Devise */}
-      <section className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
             <Coins className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-semibold text-slate-950">
+            <h2 className="text-lg text-slate-950">
               Devise
             </h2>
             <p className="text-sm text-slate-500">
@@ -213,10 +213,10 @@ export default function SettingsPage() {
       </section>
 
       {/* Session */}
-      <section className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-semibold text-slate-950">
+            <h2 className="text-lg text-slate-950">
               Session
             </h2>
             <p className="text-sm text-slate-500">
@@ -227,7 +227,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="inline-flex w-fit items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-5 py-2.5 text-sm font-black text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-rose-50 hover:text-rose-700"
+            className="pop-btn pop-btn-secondary"
           >
             <LogOut className="h-4 w-4" />
             Se déconnecter

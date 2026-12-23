@@ -68,18 +68,18 @@ export function RepaymentFormModal({
         aria-modal="true"
         aria-labelledby="repayment-modal-title"
         tabIndex={-1}
-        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-stone-200 bg-white shadow-2xl"
+        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-lg"
       >
         <div className="sticky top-0 z-10 border-b border-stone-100 bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-emerald-700">
+              <p className="pop-eyebrow">
                 Remboursement
               </p>
 
               <h2
                 id="repayment-modal-title"
-                className="mt-1 text-2xl font-black text-slate-950"
+                className="mt-1 text-slate-950 text-2xl"
               >
                 Rembourser {debt.title}
               </h2>
@@ -179,7 +179,7 @@ export function RepaymentFormModal({
                   String(Math.min(debt.monthlyPayment, debt.remainingAmount)),
                 )
               }
-              className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+              className="pop-btn pop-btn-secondary pop-btn-sm"
             >
               Mensualité
             </button>
@@ -189,7 +189,7 @@ export function RepaymentFormModal({
               onClick={() =>
                 updateField('amount', String(debt.remainingAmount))
               }
-              className="rounded-full bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 transition hover:bg-rose-100"
+              className="pop-btn pop-btn-danger pop-btn-sm"
             >
               Solder la dette
             </button>
@@ -203,7 +203,7 @@ export function RepaymentFormModal({
 
           <div className="rounded-2xl bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-800">
             Pour annuler un remboursement, il suffira de supprimer la
-            transaction liée dans la page Transactions : le solde du compte et
+            transaction liée dans la page Transactions&nbsp;: le solde du compte et
             la dette seront corrigés automatiquement.
           </div>
 
@@ -211,7 +211,7 @@ export function RepaymentFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-stone-100 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-stone-200"
+              className="pop-btn pop-btn-secondary"
             >
               Annuler
             </button>
@@ -219,7 +219,7 @@ export function RepaymentFormModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-full bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60"
+              className="pop-btn pop-btn-primary"
             >
               {isSaving ? 'Enregistrement…' : 'Valider le remboursement'}
             </button>

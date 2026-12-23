@@ -21,7 +21,7 @@ export function RecurringPaymentCard({
   const isIncome = payment.type === 'income'
 
   return (
-    <article className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <div className={`rounded-3xl border p-4 ${category.colorClass}`}>
@@ -30,7 +30,7 @@ export function RecurringPaymentCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-xl font-black text-slate-950">
+              <h2 className="truncate text-xl text-slate-950">
                 {payment.title}
               </h2>
 
@@ -79,7 +79,7 @@ export function RecurringPaymentCard({
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
         <div className="rounded-2xl bg-stone-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Montant
@@ -117,7 +117,7 @@ export function RecurringPaymentCard({
         <button
           type="button"
           onClick={() => onEditRequest(payment)}
-          className="flex items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-black text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+          className="pop-btn pop-btn-secondary pop-btn-sm"
         >
           <Pencil className="h-4 w-4" />
           Modifier
@@ -126,11 +126,7 @@ export function RecurringPaymentCard({
         <button
           type="button"
           onClick={() => onToggle(payment.id)}
-          className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-black transition ${
-            payment.isActive
-              ? 'bg-stone-100 text-slate-600 hover:bg-stone-200'
-              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-          }`}
+          className="pop-btn pop-btn-secondary pop-btn-sm"
         >
           {payment.isActive ? (
             <ToggleLeft className="h-4 w-4" />
@@ -143,7 +139,7 @@ export function RecurringPaymentCard({
         <button
           type="button"
           onClick={() => onDeleteRequest(payment)}
-          className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 transition hover:bg-rose-100"
+          className="pop-btn pop-btn-danger pop-btn-sm"
         >
           <Trash2 className="h-4 w-4" />
           Supprimer

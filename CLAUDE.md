@@ -98,6 +98,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   autre carnet.
 - **Retour dans l'appli** : `src/lib/onReturn.ts` relit le compte après 30 s d'absence, sans toucher à une saisie en cours. Code identique dans les 3 carnets.
 - **Rappels du jour** : `src/lib/reminders.ts` (réglage, une fois par jour) + `src/components/playful/DailyReminder.tsx`, alimentés par `src/lib/budgetReminders.ts` sur la page d'accueil. Rappel dans l'app, pas de notification serveur.
+- **Style commun** : `src/pop.css` (`pop-hero`, `pop-title`, `pop-eyebrow`, `pop-card`, `pop-tile`, `pop-stat`, `pop-mini`, `pop-btn*`, `pop-field`, `pop-choice`, `pop-menu*`, `pop-tabbar`), couleurs du carnet dans `--brand*` (`src/index.css`). Utiliser ces classes avant d'écrire un nouveau style de carte, de bouton ou de champ. Composants : `ui/StatCard.tsx`, `ui/PopDropdown.tsx`, `ui/NavDrawer.tsx`, barre d'onglets `BottomNav.tsx`. `pop.css` et les trois composants `ui/` sont identiques dans les 3 carnets : une modification se reporte partout.
 - **Animations ludiques** : `src/lib/playful.ts` (`data-burst`, `burstAtCenter`, `celebrate`, réglage local) et `src/components/playful/` (`ChloeBust`, `ChloePeek`, `PlayfulToggle`, `CelebrationHost` monté dans `main.tsx`). Code identique dans les 4 dépôts : une modification se reporte partout.
 
 ## Méthode de travail

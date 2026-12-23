@@ -40,7 +40,7 @@ export function AccountCard({
   }
 
   return (
-    <article className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <div
@@ -51,7 +51,7 @@ export function AccountCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="line-clamp-2 break-words text-xl font-black text-slate-950">
+              <h2 className="line-clamp-2 break-words text-xl text-slate-950">
                 {account.name}
               </h2>
 
@@ -108,7 +108,7 @@ export function AccountCard({
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
         <div className="rounded-2xl bg-stone-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             Mouvements
@@ -144,7 +144,7 @@ export function AccountCard({
         <button
           type="button"
           onClick={() => onEditRequest(account)}
-          className="flex items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-black text-slate-600 transition hover:bg-stone-200 hover:text-slate-950"
+          className="pop-btn pop-btn-secondary pop-btn-sm"
         >
           <Pencil className="h-4 w-4" />
           Modifier
@@ -153,7 +153,7 @@ export function AccountCard({
         <button
           type="button"
           onClick={() => onDeleteRequest(account)}
-          className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 transition hover:bg-rose-100"
+          className="pop-btn pop-btn-danger pop-btn-sm"
         >
           <Trash2 className="h-4 w-4" />
           Supprimer

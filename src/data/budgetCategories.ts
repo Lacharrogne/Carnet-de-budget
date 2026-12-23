@@ -88,7 +88,7 @@ export const budgetCategories: BudgetCategory[] = [
   {
     id: 'other',
     name: 'Autre',
-    emoji: '✨',
+    emoji: '📦',
     description: 'Dépenses diverses ou non classées.',
     colorClass: 'bg-stone-50 text-stone-800 border-stone-200',
   },
