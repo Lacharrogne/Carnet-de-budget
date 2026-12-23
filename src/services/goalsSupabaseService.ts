@@ -177,13 +177,3 @@ export async function removeSinkingFund(fundId: string) {
   }
 }
 
-export async function removeSinkingFundsForUser(userId: string) {
-  const { error } = await supabase
-    .from('sinking_funds')
-    .delete()
-    .eq('user_id', userId)
-
-  if (error) {
-    throw error
-  }
-}

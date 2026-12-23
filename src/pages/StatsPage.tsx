@@ -1,4 +1,3 @@
-import { type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   AlertTriangle,
@@ -12,7 +11,6 @@ import {
   Lightbulb,
   Percent,
   PieChart,
-  Plus,
   Repeat2,
   Target,
   TrendingUp,
@@ -23,11 +21,7 @@ import { useBudgetData } from '../context/useBudgetData'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { useSelectedMonth } from '../context/useSelectedMonth'
 import { ALL_HOLDERS, filterTransactionsByHolder } from '../lib/holderFilter'
-import {
-  getBudgetUsages,
-  getCategoryById,
-  getMonthLabel,
-} from '../services/budgetStatsService'
+import { getBudgetUsages, getCategoryById, getMonthLabel } from '../services/budgetStatsService'
 import {
   exportMonthlyReportToCsv,
   exportMonthlyReportToPdf,
@@ -38,9 +32,7 @@ import { formatCurrency } from '../utils/formatCurrency'
 import {
   type Insight,
   getPercentage,
-  getBarWidth,
   getPreviousMonthKey,
-  getTransactionDateLabel,
   getMonthlySeries,
   getEvolutionLabel,
 } from '../components/stats/statsHelpers'
@@ -48,308 +40,15 @@ import CategoryMixBar from '../components/charts/CategoryMixBar'
 import MonthlyFlowChart from '../components/charts/MonthlyFlowChart'
 import SpendingCalendarChart from '../components/charts/SpendingCalendarChart'
 import SpendingPaceChart from '../components/charts/SpendingPaceChart'
-import {
-  buildCategoryMix,
-  buildSpendingCalendar,
-  buildSpendingPace,
-} from '../lib/chartData'
+import { buildCategoryMix, buildSpendingCalendar, buildSpendingPace } from '../lib/chartData'
 import StatCard from '../components/ui/StatCard'
-
-function SectionHeader({
-  eyebrow,
-  title,
-  icon,
-  action,
-}: {
-  eyebrow: string
-  title: string
-  icon: ReactNode
-  action?: ReactNode
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div>
-        <p className="pop-eyebrow">{eyebrow}</p>
-        <h2 className="mt-1 text-slate-950 text-2xl">{title}</h2>
-      </div>
-
-      <div className="flex items-center gap-3">
-        {action}
-
-        <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
-          {icon}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function EmptyStatsGuide({ hasAccounts }: { hasAccounts: boolean }) {
-  return (
-    <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-start gap-4">
-          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
-            {hasAccounts ? (
-              <BarChart3 className="h-6 w-6" />
-            ) : (
-              <WalletCards className="h-6 w-6" />
-            )}
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-amber-700">
-              Analyse en préparation
-            </p>
-
-            <h2 className="mt-1 text-xl text-amber-950">
-              {hasAccounts
-                ? 'Ajoutez quelques mouvements pour obtenir de vraies analyses'
-                : 'Créez d’abord un compte pour commencer l’analyse'}
-            </h2>
-
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
-              {hasAccounts
-                ? 'L’analyse devient utile quand vous ajoutez des revenus, des dépenses, des budgets, des charges fixes, des objectifs ou des investissements.'
-                : 'Un compte sert de base à tout le suivi financier. Ensuite, vous pourrez ajouter vos transactions et obtenir une analyse complète.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to={hasAccounts ? '/transactions?action=new' : '/comptes'}
-            className="pop-btn pop-btn-primary"
-          >
-            <Plus className="h-4 w-4" />
-            {hasAccounts ? 'Ajouter une transaction' : 'Créer un compte'}
-          </Link>
-
-          {hasAccounts && (
-            <Link
-              to="/budgets?action=new"
-              className="pop-btn pop-btn-secondary"
-            >
-              Créer un budget
-            </Link>
-          )}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function ProgressRow({
-  label,
-  value,
-  total,
-  amountLabel,
-  colorClass,
-}: {
-  label: string
-  value: number
-  total: number
-  amountLabel: string
-  colorClass: string
-}) {
-  const percentage = getPercentage(value, total)
-
-  return (
-    <div>
-      <div className="mb-2 flex items-center justify-between gap-4">
-        <p className="font-black text-slate-800">{label}</p>
-
-        <p className="text-sm font-black text-slate-500">
-          {amountLabel} · {percentage}&nbsp;%
-        </p>
-      </div>
-
-      <div className="h-4 overflow-hidden rounded-full bg-stone-100">
-        <div
-          className={`h-full rounded-full ${colorClass}`}
-          style={{ width: `${getBarWidth(value, total)}%` }}
-        />
-      </div>
-    </div>
-  )
-}
-
-function InsightCard({ insight }: { insight: Insight }) {
-  const variants = {
-    emerald: 'border-slate-900 bg-emerald-100 text-emerald-900 shadow-md',
-    blue: 'border-slate-900 bg-blue-100 text-blue-900 shadow-md',
-    rose: 'border-slate-900 bg-rose-100 text-rose-900 shadow-md',
-    amber: 'border-slate-900 bg-amber-100 text-amber-900 shadow-md',
-    violet: 'border-slate-900 bg-violet-100 text-violet-900 shadow-md',
-  }
-
-  return (
-    <article className={`rounded-2xl border p-4 ${variants[insight.variant]}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-black">{insight.title}</p>
-          <p className="mt-2 text-2xl font-black">{insight.value}</p>
-          <p className="mt-2 text-sm leading-5 opacity-90">
-            {insight.description}
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-white/70 p-3">{insight.icon}</div>
-      </div>
-    </article>
-  )
-}
-
-function CategoryExpenseRow({
-  categoryId,
-  spent,
-  totalExpenses,
-}: {
-  categoryId: Transaction['category']
-  spent: number
-  totalExpenses: number
-}) {
-  const category = getCategoryById(categoryId)
-  const percentage = getPercentage(spent, totalExpenses)
-
-  return (
-    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className={`rounded-2xl border p-3 ${category.colorClass}`}>
-            <span className="text-xl">{category.emoji}</span>
-          </div>
-
-          <div className="min-w-0">
-            <p className="truncate font-black text-slate-950">
-              {category.name}
-            </p>
-
-            <p className="mt-1 text-sm text-slate-500">
-              {percentage}&nbsp;% des dépenses du mois
-            </p>
-          </div>
-        </div>
-
-        <p className="tabular font-black text-rose-700">{formatCurrency(spent)}</p>
-      </div>
-
-      <div className="h-3 overflow-hidden rounded-full bg-slate-100">
-        <div
-          className="h-full rounded-full bg-rose-500"
-          style={{ width: `${getBarWidth(spent, totalExpenses)}%` }}
-        />
-      </div>
-    </article>
-  )
-}
-
-function BudgetAlertRow({
-  emoji,
-  name,
-  spent,
-  limit,
-  percentage,
-  status,
-}: {
-  emoji: string
-  name: string
-  spent: number
-  limit: number
-  percentage: number
-  status: string
-}) {
-  const isDanger = status === 'danger'
-  const isWarning = status === 'warning'
-
-  return (
-    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <div>
-          <p className="font-black text-slate-950">
-            {emoji} {name}
-          </p>
-
-          <p className="tabular mt-1 text-sm text-slate-500">
-            {formatCurrency(spent)} / {formatCurrency(limit)}
-          </p>
-        </div>
-
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-black ${
-            isDanger
-              ? 'bg-rose-50 text-rose-700'
-              : isWarning
-                ? 'bg-amber-50 text-amber-700'
-                : 'bg-emerald-50 text-emerald-700'
-          }`}
-        >
-          {percentage}&nbsp;%
-        </span>
-      </div>
-
-      <div className="h-3 overflow-hidden rounded-full bg-slate-100">
-        <div
-          className={`h-full rounded-full ${
-            isDanger
-              ? 'bg-rose-500'
-              : isWarning
-                ? 'bg-amber-400'
-                : 'bg-emerald-500'
-          }`}
-          style={{ width: `${Math.min(percentage, 100)}%` }}
-        />
-      </div>
-    </article>
-  )
-}
-
-function TransactionLine({ transaction }: { transaction: Transaction }) {
-  const category = getCategoryById(transaction.category)
-  const isIncome = transaction.type === 'income'
-  const isTransfer = transaction.type === 'transfer'
-
-  const amountLabel = isTransfer
-    ? `↔ ${formatCurrency(transaction.amount)}`
-    : `${isIncome ? '+' : '-'}${formatCurrency(transaction.amount)}`
-
-  const amountColor = isTransfer
-    ? 'text-blue-700'
-    : isIncome
-      ? 'text-emerald-700'
-      : 'text-rose-700'
-
-  const cardColor = isTransfer
-    ? 'border-blue-100 bg-blue-50'
-    : isIncome
-      ? 'border-emerald-100 bg-emerald-50'
-      : 'border-rose-100 bg-rose-50'
-
-  return (
-    <article className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className={`rounded-2xl border p-3 ${cardColor}`}>
-            <span className="text-xl">{isTransfer ? '↔️' : category.emoji}</span>
-          </div>
-
-          <div className="min-w-0">
-            <p className="truncate font-black text-slate-950">
-              {transaction.title}
-            </p>
-
-            <p className="mt-1 text-sm text-slate-500">
-              {isTransfer ? 'Virement' : category.name} ·{' '}
-              {getTransactionDateLabel(transaction.date)}
-            </p>
-          </div>
-        </div>
-
-        <p className={`tabular font-black ${amountColor}`}>{amountLabel}</p>
-      </div>
-    </article>
-  )
-}
+import { EmptyStatsGuide } from '../components/stats/EmptyStatsGuide'
+import { SectionHeader } from '../components/ui/SectionHeader'
+import { InsightCard } from '../components/stats/InsightCard'
+import { ProgressRow } from '../components/stats/ProgressRow'
+import { BudgetAlertRow } from '../components/stats/BudgetAlertRow'
+import { CategoryExpenseRow } from '../components/stats/CategoryExpenseRow'
+import { TransactionLine } from '../components/transactions/TransactionLine'
 
 export default function StatsPage() {
   const {

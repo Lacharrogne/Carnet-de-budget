@@ -12,6 +12,22 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Grand ménage : gros fichiers découpés, code mort retiré (#75)
+
+- **Ce qui change** : rien à l'écran, sauf l'icône de l'invitation à créer un
+  compte dans la démo. Le fichier central du carnet passe de 2 111 à moins de
+  1 170 lignes : budgets, récurrents, objectifs, dettes et placements ont chacun
+  leur fichier. Les pages Budgets, Calendrier, Investissements, Patrimoine et
+  Statistiques sont découpées en morceaux. Les fonctions copiées à l'identique
+  sont écrites une seule fois.
+- **Pourquoi** : ces fichiers étaient trop longs pour être modifiés sans risque,
+  et une correction devait parfois être faite à trois endroits.
+- **À savoir** : l'ancienne copie du webhook de paiement est supprimée. Elle
+  contenait encore un défaut corrigé en août dans vitrine-carnet (un abonné actif
+  pouvait être bloqué) : la redéployer aurait cassé l'abonnement. La notice
+  `SETUP-PAIEMENT.md`, dépassée, part avec elle. Les fonctions qui écrivent de
+  l'argent ont été déplacées mot pour mot.
+
 ### Un carnet de plus de 1 000 mouvements s’affiche en entier (#74)
 
 - **Ce qui change** : le carnet lit tous les mouvements et tous les budgets, même

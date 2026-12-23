@@ -28,6 +28,5 @@ export const MUTED_COLOR = '#9a8fa8'
 /** Rampe séquentielle Tomate pour l'intensité des dépenses d'un jour. */
 export const EXPENSE_RAMP = ['#f3ede6', '#ffe0d6', '#ffb8a3', '#ff8a6b', '#ff5b3a'] as const
 
-export const INK = '#22183a'
 export const INK_SECONDARY = '#554b6a'
 export const GRID = '#e4dce6'

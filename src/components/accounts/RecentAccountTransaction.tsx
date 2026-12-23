@@ -1,9 +1,7 @@
 import type { Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
-import {
-  getTransactionCategory,
-  getTransactionAccountLabel,
-} from './accountsHelpers'
+import { getTransactionAccountLabel } from './accountsHelpers'
+import { getTransactionCategory } from '../transactions/transactionsHelpers'
 
 export function RecentAccountTransaction({
   transaction,

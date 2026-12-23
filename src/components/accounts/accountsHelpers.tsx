@@ -1,10 +1,8 @@
 import { Banknote, CreditCard, Landmark, TrendingUp } from 'lucide-react'
-import { getCategoryById } from '../../services/budgetStatsService'
 import type {
   Account,
   AccountType,
   BudgetCategory,
-  BudgetCategoryId,
   Transaction,
 } from '../../types/budget'
 
@@ -118,14 +116,6 @@ export function getAccountColorClass(type: AccountType) {
   }
 
   return 'bg-violet-50 text-violet-800 border-violet-100'
-}
-
-export function getTransactionCategory(categoryId: BudgetCategoryId) {
-  if (categoryId === 'transfer') {
-    return transferCategory
-  }
-
-  return getCategoryById(categoryId)
 }
 
 export function isTransactionLinkedToAccount(
