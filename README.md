@@ -1,12 +1,11 @@
 # 🪙 Carnet de budget
 
-Votre argent, enfin clair : la puissance d'un tableur, sans la complexité
-d'Excel. Suivez revenus, dépenses, budgets et épargne, et sachez toujours où
-vous en êtes.
+Revenus, dépenses, budgets du mois et épargne dans un seul carnet : on note ses
+mouvements, on voit ce qu'il reste à dépenser.
 
 Fait partie de l'écosystème **[Les Carnets](https://lescarnets.app)** (un seul
-compte, un seul abonnement débloque tous les carnets). Identité : émeraude,
-thème clair.
+compte, un seul abonnement débloque tous les carnets). Identité : « Pop
+autocollant », couleur reine Pomme, thème clair.
 
 > Déployé sur **budget.lescarnets.app**.
 

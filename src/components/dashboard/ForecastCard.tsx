@@ -3,7 +3,7 @@ import { LineChart } from 'lucide-react'
 import { type EndOfMonthForecast } from '../../services/budgetStatsService'
 import { formatCurrency, formatOutflow } from '../../utils/formatCurrency'
 import { forecastToneStyles } from './dashboardHelpers'
-import { SectionHeader } from './SectionHeader'
+import { SectionHeader } from '../ui/SectionHeader'
 
 export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
   const styles = forecastToneStyles[forecast.tone]

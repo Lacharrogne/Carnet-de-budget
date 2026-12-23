@@ -1,3 +1,4 @@
+import { getPreviousMonthKey as previousMonthKey } from './envelopes'
 import type { BudgetCategoryId, Transaction } from '../types/budget'
 
 /**
@@ -13,12 +14,6 @@ const round = (value: number) => Math.round(value * 100) / 100
 export function daysInMonth(monthKey: string): number {
   const [year, month] = monthKey.split('-').map(Number)
   return new Date(year, month, 0).getDate()
-}
-
-export function previousMonthKey(monthKey: string): string {
-  const [year, month] = monthKey.split('-').map(Number)
-  const date = new Date(year, month - 2, 1)
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
 function expensesOf(transactions: Transaction[], monthKey: string) {

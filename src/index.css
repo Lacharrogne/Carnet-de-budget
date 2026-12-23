@@ -172,12 +172,6 @@
   }
 }
 
-/* Identité « Pop autocollant » : pas de halo flou décoratif. */
-.rounded-full.blur-2xl,
-.rounded-full.blur-3xl {
-  display: none;
-}
-
 @keyframes cb-rise {
   from {
     opacity: 0;

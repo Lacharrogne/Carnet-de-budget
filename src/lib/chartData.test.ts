@@ -9,8 +9,8 @@ import {
   daysInMonth,
   formatAxisMoney,
   moneyTicks,
-  previousMonthKey,
 } from './chartData'
+import { getPreviousMonthKey as previousMonthKey } from './envelopes'
 
 // Jeudi 17 décembre 2026.
 const today = new Date(2026, 11, 17, 15, 0)

@@ -80,6 +80,8 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   (comptes, transactions, budgets, récurrents, objectifs, dettes,
   investissements) et appelle les services `src/services/*SupabaseService.ts`.
   Lecture côté composants : `useBudgetData()`.
+- **Actions du carnet** : `BudgetContext.tsx` garde les comptes, les mouvements, l'envoi différé et le chargement. Budgets du mois, récurrents, objectifs, dettes et placements sont dans `src/context/budget/*Actions.ts` ; ce que le contexte leur prête est décrit dans `budgetActionTools.ts`.
+- **Webhook de paiement** : uniquement dans le dépôt vitrine-carnet. Ne pas en remettre une copie ici.
 - **Enregistrer depuis un formulaire** : les fonctions d'ajout et de modification de `BudgetContext` rendent `''` ou le message d'échec ; `src/hooks/useSaving.ts` garde le formulaire ouvert et bloque le double envoi. Soldes : toujours via `latestAccounts` / `applyBalanceUpdates`, jamais `accounts` directement (imports en série). Les fonctions `save…Updates` relisent le montant en base avant de calculer (budget à deux, deux appareils) : ne pas repartir de l'état affiché. Montants tapés : `parseAmount` de `src/lib/amounts.ts`, au centime.
 - **Chargement du carnet** : `App.tsx` attend `isBudgetLoading` avant d'afficher une page, et montre « Réessayer » si `hasLoadFailed`. Ne jamais remettre `isBudgetLoading` à vrai pendant une relecture : la page serait démontée avec la saisie en cours.
 - **Sans réseau** : `src/lib/movementOutbox.ts` (testé) garde les nouveaux mouvements et les envoie sans jamais compter un solde deux fois : l'étape est notée sur l'appareil **avant** chaque écriture. Tout nouveau mouvement non lié à une dette ou une épargne passe par lui (`addMovement`). `src/lib/budgetCopy.ts` : dernière copie du carnet, **pour l'affichage seul** ; tant que `isCopy` est vrai, les autres modifications sont bloquées. Ne jamais mettre de table en `copies` dans `supabaseClient.ts` : un solde périmé serait réécrit en base. Soldes : écrire par `changeAccountBalance(id, de, à)`.
@@ -96,7 +98,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
   sans Supabase (statistiques, export, catégorisation). Les tests sont à côté
   (`*.test.ts`).
 - **Graphiques** : SVG maison dans `src/components/charts/` (couleurs dans `chartColors.ts`, largeur réelle via `useElementWidth`, bulle `ChartTooltip`), données calculées dans `src/lib/chartData.ts` (testé).
-- **Morceaux de pages** : formulaires, cartes et fonctions propres à une page dans `src/components/<domaine>/` (`goals`, `transactions`, `dashboard`, `debts`, `recurring`, `accounts`, `stats`) ; la page ne garde que l'assemblage et l'état. Calculs déclenchés par une transaction : `src/lib/transactionEffects.ts`.
+- **Morceaux de pages** : formulaires, cartes et fonctions propres à une page dans `src/components/<domaine>/` (`goals`, `transactions`, `dashboard`, `debts`, `recurring`, `accounts`, `stats`, `budgets`, `calendar`, `investments`, `net-worth`) ; la page ne garde que l'assemblage et l'état. Calculs déclenchés par une transaction : `src/lib/transactionEffects.ts`.
 - **Mode démo** : `src/data/budgetDemoData.ts`, en mémoire seulement.
 - **Passerelles** : lit `workouts` (sport) en lecture seule ; reçoit
   `?action=new&…` depuis les recettes. Ne jamais écrire dans les tables d'un

@@ -1,4 +1,3 @@
-import { budgetCategories } from '../../data/budgetCategories'
 import type {
   Account,
   BudgetCategoryId,
@@ -22,10 +21,6 @@ export function recurringDraftHasContent(
 ): boolean {
   return Boolean(values.title.trim() || values.amount.trim())
 }
-
-export const recurringCategoryOptions = budgetCategories.filter((category) => {
-  return category.id !== 'transfer'
-})
 
 export const defaultRecurringPaymentFormValues: RecurringPaymentFormValues = {
   title: '',

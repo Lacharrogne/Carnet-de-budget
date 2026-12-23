@@ -50,14 +50,6 @@ export function getNextPaymentLabel(dayOfMonth: number) {
   return `Dans ${daysBeforePayment} jour${daysBeforePayment > 1 ? 's' : ''}`
 }
 
-export function getProgress(currentAmount: number, targetAmount: number) {
-  if (targetAmount <= 0) {
-    return 0
-  }
-
-  return Math.min(Math.round((currentAmount / targetAmount) * 100), 100)
-}
-
 export function getTransactionDateValue(transaction: Transaction) {
   return new Date(`${transaction.date}T12:00:00`).getTime()
 }
