@@ -149,6 +149,26 @@ export async function editAccountBalance(accountId: string, balance: number) {
   return mapAccountFromRow(data as AccountRow)
 }
 
+/** Écrit `to` si le solde vaut encore `from` ; rend `false` s'il a changé entre-temps. */
+export async function changeAccountBalance(
+  accountId: string,
+  from: number,
+  to: number,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('accounts')
+    .update({ balance: to })
+    .eq('id', accountId)
+    .eq('balance', from)
+    .select('id')
+
+  if (error) {
+    throw error
+  }
+
+  return (data ?? []).length > 0
+}
+
 export async function removeAccount(accountId: string) {
   const { error } = await supabase.from('accounts').delete().eq('id', accountId)
 

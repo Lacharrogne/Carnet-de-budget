@@ -9,6 +9,8 @@ const SHELL_CACHE = `budget-shell-${VERSION}`
 const ASSET_CACHE = `budget-assets-${VERSION}`
 const IMAGE_CACHE = `budget-images-${VERSION}`
 
+const NAVIGATION_PATIENCE_MS = 5000
+
 // Coquille minimale mise en cache dès l'installation.
 const SHELL_URLS = [
   '/',
@@ -60,13 +62,25 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   const sameOrigin = url.origin === self.location.origin
 
-  // Navigations (SPA) : réseau d'abord, repli sur la coquille en cache.
+  // Navigations (SPA) : réseau d'abord, repli sur la coquille en cache. Chaque
+  // page reçue remplace cette coquille : sinon, sans réseau, l'appli rouvrait
+  // la version du jour de l'installation.
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() =>
-        caches.match('/index.html').then((cached) => cached || caches.match('/')),
-      ),
-    )
+    const fromCache = () =>
+      caches.match('/index.html').then((cached) => cached || caches.match('/'))
+    const network = fetch(request).then((response) => {
+      const type = response.headers.get('content-type') || ''
+      if (sameOrigin && response.ok && !response.redirected && type.includes('text/html')) {
+        const copy = response.clone()
+        event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.put('/index.html', copy)))
+      }
+      return response
+    })
+    // Réseau accroché mais muet (sous-sol, supermarché) : on n'attend pas plus.
+    const tooSlow = new Promise((resolve) => setTimeout(resolve, NAVIGATION_PATIENCE_MS))
+      .then(fromCache)
+      .then((cached) => cached || network)
+    event.respondWith(Promise.race([network, tooSlow]).catch(fromCache))
     return
   }
 
@@ -79,7 +93,8 @@ self.addEventListener('fetch', (event) => {
   if (isImageRequest(request, url)) {
     event.respondWith(
       caches.open(IMAGE_CACHE).then((cache) =>
-        cache.match(request).then((cached) => {
+        // `caches.match` : les logos sont dans la coquille, pas dans ce cache.
+        caches.match(request).then((cached) => {
           const network = fetch(request)
             .then((response) => {
               if (response.ok) cache.put(request, response.clone())
@@ -90,6 +105,12 @@ self.addEventListener('fetch', (event) => {
         }),
       ),
     )
+    return
+  }
+
+  // Polices : gardées dès l'installation, elles ne changent pas.
+  if (sameOrigin && url.pathname.startsWith('/fonts/')) {
+    event.respondWith(caches.match(request).then((cached) => cached || fetch(request)))
     return
   }
 

@@ -17,6 +17,14 @@ export type BudgetContextValue = {
   budgetError: string
   clearBudgetError: () => void
 
+  /** Le réseau manque : l'écran montre la dernière copie du carnet. */
+  isCopy: boolean
+  /** Mouvements notés sans réseau, pas encore enregistrés sur le compte. */
+  waitingIds: string[]
+  waitingCount: number
+  /** Parmi eux, ceux que le compte a refusés. */
+  refusedIds: string[]
+
   accounts: Account[]
   transactions: Transaction[]
   monthlyBudgets: MonthlyBudget[]

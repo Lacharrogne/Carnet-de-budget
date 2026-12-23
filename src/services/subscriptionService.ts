@@ -1,3 +1,4 @@
+import { isNetworkDown } from '../lib/networkState'
 import { supabase } from '../lib/supabaseClient'
 import { CARNET } from '../config/subscription'
 
@@ -99,7 +100,8 @@ export async function getSubscription(userId: string): Promise<SubscriptionRead>
       }
     }
 
-    if (attempt >= RETRY_DELAYS_MS.length) {
+    // Sans réseau, réessayer ne ferait que retarder l'ouverture.
+    if (attempt >= RETRY_DELAYS_MS.length || isNetworkDown()) {
       console.error('getSubscription', error)
       return { ok: false, row: null }
     }

@@ -1,8 +1,9 @@
 import { cents } from '../lib/amounts'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   createAccount,
   editAccount,
+  changeAccountBalance,
   editAccountBalance,
   fetchAccounts,
   removeAccount,
@@ -67,7 +68,15 @@ import { useAuth } from './useAuth'
 import { useBudgetSpace } from './useBudgetSpace'
 import { useDemoMode } from './DemoModeContext'
 import * as demoData from '../data/budgetDemoData'
+import { keepBudgetCopy, readBudgetCopy, type BudgetLists } from '../lib/budgetCopy'
+import { isNetworkDown } from '../lib/networkState'
 import { onReturn } from '../lib/onReturn'
+import {
+  canWait,
+  createMovementOutbox,
+  withWaitingBalances,
+  type OutboxEntry,
+} from '../lib/movementOutbox'
 import { saveAdvice } from '../lib/saveAdvice'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { Sparkles } from 'lucide-react'
@@ -95,6 +104,76 @@ import {
 
 const PARTIAL_SAVE_MESSAGE =
   'Le mouvement est enregistré, mais un solde ou un montant lié n’a pas pu être mis à jour. Rechargez la page et vérifiez les soldes.'
+
+const COPY_MESSAGE =
+  'Vous voyez une copie de votre carnet : cette modification demande du réseau. Réessayez une fois la connexion revenue.'
+const REFRESHED_MESSAGE =
+  'Votre carnet vient d’être remis à jour. Vérifiez les montants, puis réessayez.'
+const WAITING_MESSAGE =
+  'Des mouvements attendent encore d’être envoyés. Réessayez une fois le réseau revenu.'
+const SENDING_MESSAGE =
+  'Ce mouvement est en cours d’envoi. Modifiez-le une fois le réseau revenu.'
+
+/** Utilisables sur une copie : le reste repartirait de montants périmés. */
+const ALLOWED_ON_COPY = new Set(['addTransaction', 'updateTransaction', 'deleteTransaction', 'clearBudgetError'])
+/** Écrivent un solde entier : ils effaceraient un mouvement encore en attente. */
+const REPLACES_BALANCES = new Set(['updateAccount', 'updateAccountBalance', 'deleteAccount'])
+
+/** Sans réponse au-delà, on montre la copie en attendant. */
+const LOAD_PATIENCE_MS = 4_000
+/** Sans réponse au-delà, le formulaire se ferme et l'envoi continue derrière. */
+const SAVE_PATIENCE_MS = 6_000
+const RETRY_MS = 45_000
+
+async function fetchLists(ownerId: string): Promise<BudgetLists> {
+  const [
+    accounts,
+    transactions,
+    monthlyBudgets,
+    recurringPayments,
+    savingGoals,
+    sinkingFunds,
+    debts,
+    investments,
+  ] = await Promise.all([
+    fetchAccounts(ownerId),
+    fetchTransactions(ownerId),
+    fetchMonthlyBudgets(ownerId),
+    fetchRecurringPayments(ownerId),
+    fetchSavingGoals(ownerId),
+    fetchSinkingFunds(ownerId),
+    fetchDebts(ownerId),
+    fetchInvestments(ownerId),
+  ])
+  return {
+    accounts,
+    transactions,
+    monthlyBudgets,
+    recurringPayments,
+    savingGoals,
+    sinkingFunds,
+    debts,
+    investments,
+  }
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+let lastSending: Promise<unknown> = Promise.resolve()
+
+const outbox = createMovementOutbox({
+  storage: window.localStorage,
+  insert: createTransaction,
+  readAccounts: fetchAccounts,
+  changeBalance: changeAccountBalance,
+  lock: (run) => {
+    const alone = () =>
+      navigator.locks ? navigator.locks.request('cb-outbox', run) : run()
+    const sending = lastSending.then(alone, alone)
+    lastSending = sending
+    return sending as ReturnType<typeof run>
+  },
+})
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
@@ -125,6 +204,113 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [sinkingFunds, setSinkingFunds] = useState<SinkingFund[]>([])
   const [debts, setDebts] = useState<Debt[]>([])
   const [investments, setInvestments] = useState<Investment[]>([])
+
+  const userId = user?.id ?? ''
+  const [isCopy, setIsCopy] = useState(false)
+  /** Carnet dont les listes affichées viennent du compte (et non d'une copie). */
+  const [liveOwner, setLiveOwner] = useState('')
+  const [waiting, setWaiting] = useState<OutboxEntry[]>([])
+  /** Envois en cours : montrés « à envoyer » seulement s'ils traînent. */
+  const settling = useRef(new Set<string>())
+  /** Compte les écritures : une lecture commencée avant l'une d'elles est à refaire. */
+  const writes = useRef(0)
+  const reload = useRef<() => Promise<boolean>>(async () => false)
+  const openOwner = useRef(budgetOwnerId)
+  useEffect(() => {
+    openOwner.current = budgetOwnerId
+  }, [budgetOwnerId])
+
+  const showWaiting = useCallback(() => {
+    setWaiting(
+      userId
+        ? outbox.list(userId).filter((entry) => !settling.current.has(entry.transaction.id))
+        : [],
+    )
+  }, [userId])
+
+  /** Envoie les mouvements en attente et reporte à l'écran ce qui est parti. */
+  const sendWaiting = useCallback(async () => {
+    if (!userId || outbox.list(userId).length === 0) return null
+    const result = await outbox.flush(userId)
+    const sent = [...result.saved, ...result.doubtful]
+    if (sent.length > 0) {
+      writes.current += 1
+      const here = sent
+        .filter((entry) => entry.ownerId === openOwner.current)
+        .map((entry) => entry.transaction)
+      setTransactions((current) => [
+        ...here.filter((item) => !current.some((known) => known.id === item.id)).reverse(),
+        ...current,
+      ])
+      const withBalances = (list: Account[]) =>
+        list.map((account) =>
+          account.id in result.balances
+            ? { ...account, balance: result.balances[account.id] }
+            : account,
+        )
+      latestAccounts.current = withBalances(latestAccounts.current)
+      setAccounts(withBalances)
+    }
+    if (result.doubtful.length > 0) setBudgetError(PARTIAL_SAVE_MESSAGE)
+    showWaiting()
+    return result
+  }, [userId, showWaiting])
+
+  // Copie du carnet, tenue à jour après chaque changement confirmé.
+  useEffect(() => {
+    if (!userId || isCopy || liveOwner !== budgetOwnerId) return
+    const timer = setTimeout(
+      () =>
+        keepBudgetCopy(userId, budgetOwnerId, {
+          accounts,
+          transactions,
+          monthlyBudgets,
+          recurringPayments,
+          savingGoals,
+          sinkingFunds,
+          debts,
+          investments,
+        }),
+      300,
+    )
+    return () => clearTimeout(timer)
+  }, [
+    userId,
+    budgetOwnerId,
+    isCopy,
+    liveOwner,
+    accounts,
+    transactions,
+    monthlyBudgets,
+    recurringPayments,
+    savingGoals,
+    sinkingFunds,
+    debts,
+    investments,
+  ])
+
+  // Reprise : réseau revenu, ou de temps en temps (« online » manque souvent).
+  const hasWaiting = waiting.some((entry) => !entry.isRefused)
+  useEffect(() => {
+    if (!userId) return
+    const resume = async () => {
+      if (!navigator.onLine) return
+      await sendWaiting()
+      if (isCopy) await reload.current()
+    }
+    const onOnline = () => void resume()
+    window.addEventListener('online', onOnline)
+    const timer =
+      isCopy || hasWaiting
+        ? window.setInterval(() => {
+            if (document.visibilityState === 'visible') void resume()
+          }, RETRY_MS)
+        : undefined
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.clearInterval(timer)
+    }
+  }, [userId, isCopy, hasWaiting, sendWaiting])
 
   /** Affiche le problème et le rend au formulaire, qui reste ouvert avec la saisie. */
   function fail(message: string) {
@@ -162,18 +348,17 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     await Promise.all(
       mergedUpdates.map(async (update) => {
-        const accountToUpdate = freshAccounts.find((account) => {
-          return account.id === update.accountId
-        })
-
-        if (!accountToUpdate) {
-          return
+        // Écrit « de X à Y » : si le solde a bougé entre la lecture et l'écriture,
+        // rien ne part et on repart du nouveau.
+        let known = freshAccounts
+        for (let tries = 0; tries < 5; tries += 1) {
+          const account = known.find((item) => item.id === update.accountId)
+          if (!account) return
+          const next = cents(account.balance + update.amount)
+          if (await changeAccountBalance(account.id, account.balance, next)) return
+          known = await fetchAccounts(budgetOwnerId)
         }
-
-        await editAccountBalance(
-          accountToUpdate.id,
-          cents(accountToUpdate.balance + update.amount),
-        )
+        throw new Error('Le solde change sans arrêt.')
       }),
     )
   }
@@ -346,7 +531,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     // `isIdle` : relecture discrète au retour dans l'appli, sans écran de
     // chargement, abandonnée si la personne a repris la main entre-temps.
-    async function loadBudgetData(isIdle?: () => boolean) {
+    // Rend `true` si le compte a répondu.
+    async function loadBudgetData(isIdle?: () => boolean): Promise<boolean> {
       if (!isIdle) {
         setIsBudgetLoading(true)
         setBudgetError('')
@@ -362,49 +548,54 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setSinkingFunds(isDemo ? demoData.sinkingFunds : [])
         setDebts([])
         setInvestments([])
+        setIsCopy(false)
         setIsBudgetLoading(false)
-        return
+        return false
       }
 
       if (!isSpaceReady) {
         // On attend de savoir quel carnet ouvrir (le sien ou un carnet partagé).
-        return
+        return false
+      }
+
+      const show = (lists: BudgetLists, isFromCopy: boolean) => {
+        latestAccounts.current = lists.accounts
+        setAccounts(lists.accounts)
+        setTransactions(lists.transactions)
+        setMonthlyBudgets(lists.monthlyBudgets)
+        setRecurringPayments(lists.recurringPayments)
+        setSavingGoals(lists.savingGoals)
+        setSinkingFunds(lists.sinkingFunds)
+        setDebts(lists.debts)
+        setInvestments(lists.investments)
+        setIsCopy(isFromCopy)
+        if (!isFromCopy) setLiveOwner(budgetOwnerId)
+        setIsBudgetLoading(false)
+      }
+
+      const copy = isIdle ? null : readBudgetCopy(user.id, budgetOwnerId)
+      let hasAnswered = false
+      if (copy) {
+        void wait(isNetworkDown() ? 0 : LOAD_PATIENCE_MS).then(() => {
+          if (isMounted && !hasAnswered) show(copy, true)
+        })
       }
 
       try {
-        const [
-          supabaseAccounts,
-          supabaseTransactions,
-          supabaseMonthlyBudgets,
-          supabaseRecurringPayments,
-          supabaseSavingGoals,
-          supabaseSinkingFunds,
-          supabaseDebts,
-          supabaseInvestments,
-        ] = await Promise.all([
-          fetchAccounts(budgetOwnerId),
-          fetchTransactions(budgetOwnerId),
-          fetchMonthlyBudgets(budgetOwnerId),
-          fetchRecurringPayments(budgetOwnerId),
-          fetchSavingGoals(budgetOwnerId),
-          fetchSinkingFunds(budgetOwnerId),
-          fetchDebts(budgetOwnerId),
-          fetchInvestments(budgetOwnerId),
-        ])
+        let lists: BudgetLists
+        let writesBefore: number
+        do {
+          writesBefore = writes.current
+          lists = await fetchLists(budgetOwnerId)
+        } while (isMounted && writes.current !== writesBefore)
 
+        hasAnswered = true
         if (!isMounted || (isIdle && !isIdle())) {
-          return
+          return true
         }
 
-        latestAccounts.current = supabaseAccounts
-        setAccounts(supabaseAccounts)
-        setTransactions(supabaseTransactions)
-        setMonthlyBudgets(supabaseMonthlyBudgets)
-        setRecurringPayments(supabaseRecurringPayments)
-        setSavingGoals(supabaseSavingGoals)
-        setSinkingFunds(supabaseSinkingFunds)
-        setDebts(supabaseDebts)
-        setInvestments(supabaseInvestments)
+        show(lists, false)
+        return true
       } catch (error) {
         console.error(
           'Erreur lors du chargement des données Supabase :',
@@ -412,10 +603,16 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         )
 
         if (isMounted && !isIdle) {
-          setBudgetError(
-            `Impossible de charger les données du carnet. ${saveAdvice(error)}`,
-          )
+          if (copy) {
+            if (!hasAnswered) show(copy, true)
+          } else {
+            setBudgetError(
+              `Impossible de charger les données du carnet. ${saveAdvice(error)}`,
+            )
+          }
         }
+        hasAnswered = true
+        return false
       } finally {
         if (isMounted) {
           setIsBudgetLoading(false)
@@ -423,7 +620,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    void loadBudgetData()
+    reload.current = () => loadBudgetData(() => true)
+    showWaiting()
+    void loadBudgetData().then((hasAnswered) => {
+      if (hasAnswered && isMounted) void sendWaiting()
+    })
 
     // L'autre personne du budget, ou un autre appareil, a pu l'enrichir.
     const stopListening = user
@@ -434,7 +635,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       isMounted = false
       stopListening?.()
     }
-  }, [user, isDemo, budgetOwnerId, isSpaceReady])
+  }, [user, isDemo, budgetOwnerId, isSpaceReady, showWaiting, sendWaiting])
 
   async function addAccount(account: Account): Promise<string> {
     if (!user) {
@@ -525,12 +726,48 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  /**
+   * Note le mouvement sur l'appareil, puis l'envoie. Sans réseau il y reste, « à
+   * envoyer », et repartira sans être compté deux fois (`movementOutbox.ts`).
+   */
+  async function addMovement(transaction: Transaction): Promise<string> {
+    settling.current.add(transaction.id)
+    try {
+      outbox.add(userId, budgetOwnerId, transaction)
+      if (!navigator.onLine) return ''
+
+      const sending = sendWaiting()
+      const result = await Promise.race([sending, wait(isNetworkDown() ? 0 : SAVE_PATIENCE_MS).then(() => null)])
+      const refusal = result?.refused.find(({ entry }) => entry.transaction.id === transaction.id)
+      if (refusal) {
+        // Le formulaire est encore ouvert avec la saisie : rien à garder de côté.
+        outbox.remove(userId, transaction.id)
+        return fail(`Impossible de créer cette transaction. ${saveAdvice(refusal.error)}`)
+      }
+      return ''
+    } catch (error) {
+      console.error('Erreur lors de l’enregistrement du mouvement :', error)
+      return fail(`Impossible de créer cette transaction. ${saveAdvice(error)}`)
+    } finally {
+      settling.current.delete(transaction.id)
+      showWaiting()
+    }
+  }
+
   async function addTransaction(transaction: Transaction): Promise<string> {
     if (!user) {
       return ''
     }
 
     setBudgetError('')
+
+    if (canWait(transaction)) {
+      return addMovement({ ...transaction, id: crypto.randomUUID() })
+    }
+
+    if (isCopy) {
+      return fail(COPY_MESSAGE)
+    }
 
     let isCreated = false
 
@@ -589,6 +826,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }
 
   async function updateTransaction(updatedTransaction: Transaction): Promise<string> {
+    if (waiting.some((entry) => entry.transaction.id === updatedTransaction.id)) {
+      setBudgetError('')
+      if (!outbox.replace(userId, updatedTransaction)) return fail(SENDING_MESSAGE)
+      showWaiting()
+      if (navigator.onLine) void sendWaiting()
+      return ''
+    }
+
+    if (isCopy) {
+      return fail(COPY_MESSAGE)
+    }
+
     const previousTransaction = transactions.find((transaction) => {
       return transaction.id === updatedTransaction.id
     })
@@ -679,6 +928,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }
 
   async function deleteTransaction(transactionId: string) {
+    if (waiting.some((entry) => entry.transaction.id === transactionId)) {
+      setBudgetError('')
+      if (!outbox.remove(userId, transactionId)) setBudgetError(SENDING_MESSAGE)
+      showWaiting()
+      return
+    }
+
+    if (isCopy) {
+      setBudgetError(COPY_MESSAGE)
+      return
+    }
+
     const transactionToDelete = transactions.find((transaction) => {
       return transaction.id === transactionId
     })
@@ -1716,13 +1977,45 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setInvestments([])
   }
 
+  /** Avant d'écrire à partir de ce qui est affiché, s'assurer que c'est à jour. */
+  async function checkIsCurrent(): Promise<string> {
+    await sendWaiting()
+    if (isCopy) return fail((await reload.current()) ? REFRESHED_MESSAGE : COPY_MESSAGE)
+    const isStillWaiting = outbox.list(userId).some((entry) => !entry.isRefused)
+    return isStillWaiting ? fail(WAITING_MESSAGE) : ''
+  }
+
+  const waitingHere = useMemo(
+    () => waiting.filter((entry) => entry.ownerId === budgetOwnerId),
+    [waiting, budgetOwnerId],
+  )
+  const waitingIds = waitingHere.map((entry) => entry.transaction.id)
+  const shownAccounts = useMemo(
+    () => withWaitingBalances(accounts, waitingHere),
+    [accounts, waitingHere],
+  )
+  const shownTransactions = useMemo(() => {
+    if (waitingHere.length === 0) return transactions
+    const ids = new Set(waitingHere.map((entry) => entry.transaction.id))
+    return [
+      ...waitingHere.map((entry) => entry.transaction).reverse(),
+      ...transactions.filter((transaction) => !ids.has(transaction.id)),
+    ]
+  }, [transactions, waitingHere])
+
   const value: BudgetContextValue = {
     isBudgetLoading,
     budgetError,
     clearBudgetError,
+    isCopy,
+    waitingIds,
+    waitingCount: waiting.length,
+    refusedIds: waitingHere
+      .filter((entry) => entry.isRefused)
+      .map((entry) => entry.transaction.id),
 
-    accounts,
-    transactions,
+    accounts: shownAccounts,
+    transactions: shownTransactions,
     monthlyBudgets,
     recurringPayments,
     savingGoals,
@@ -1790,7 +2083,22 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
             : entry,
         ]),
       ) as BudgetContextValue)
-    : value
+    : (Object.fromEntries(
+        // eslint-disable-next-line react-hooks/refs -- Les fonctions sont enveloppées, jamais appelées pendant le rendu.
+        Object.entries(value).map(([key, entry]) => {
+          const needsCheck =
+            typeof entry === 'function' &&
+            ((isCopy && !ALLOWED_ON_COPY.has(key)) ||
+              (hasWaiting && REPLACES_BALANCES.has(key)))
+          if (!needsCheck) return [key, entry]
+          const action = entry as (...args: unknown[]) => unknown
+          return [
+            key,
+            // eslint-disable-next-line react-hooks/refs -- Appelée au clic seulement.
+            async (...args: unknown[]) => (await checkIsCurrent()) || action(...args),
+          ]
+        }),
+      ) as BudgetContextValue)
 
   return (
     <BudgetContext.Provider value={exposed}>
