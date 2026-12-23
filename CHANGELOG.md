@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Connexion et menus lisibles par un lecteur d'écran (#71)
+
+- **Ce qui change** : le téléphone propose l'adresse et le mot de passe enregistrés à la connexion. Le bouton « Ajouter », les menus du pied de page et le bandeau de démo ont un nom pour les lecteurs d'écran.
+- **Pourquoi** : contrôle automatique d'accessibilité passé sur toutes les pages, sur téléphone.
+
 ### Le budget s'ouvre et note les dépenses sans réseau (#70)
 
 - **Ce qui change** : sans réseau, le carnet s'ouvre sur sa dernière copie, sans

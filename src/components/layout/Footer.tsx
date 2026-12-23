@@ -103,7 +103,7 @@ export default function Footer() {
 
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {FOOTER_SECTIONS.map((section) => (
-            <nav key={section.title}>
+            <nav key={section.title} aria-label={section.title}>
               <p className="text-xs font-black uppercase tracking-[0.12em] text-emerald-700">
                 {section.title}
               </p>

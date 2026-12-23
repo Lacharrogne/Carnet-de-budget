@@ -204,6 +204,7 @@ export default function AuthPage() {
 
                 <input
                   id="auth-email"
+                  autoComplete="email"
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -223,6 +224,7 @@ export default function AuthPage() {
 
                 <input
                   id="auth-password"
+                  autoComplete={isSignIn ? 'current-password' : 'new-password'}
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
