@@ -12,6 +12,25 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### « Réinitialiser » n'efface plus tous les mois, et pages vides allégées (#72)
+
+- **Ce qui change** : sur Budgets, « Vider ce mois » supprime les limites du mois
+  affiché, et seulement celles-là. Le bouton « Réinitialiser » des objectifs est
+  retiré : on supprime un objectif ou un fonds depuis sa carte, avec
+  confirmation. Le carnet attend ses données avant de s'afficher, et propose
+  « Réessayer » si elles n'ont pas pu être lues. Transactions, budgets et
+  objectifs n'affichent chiffres, filtres et exports que s'il y a quelque chose
+  à montrer. La visite guidée passe de 12 à 5 étapes et ne s'ouvre plus seule
+  pour quelqu'un qui a déjà des comptes. La carte « Défi du mois » disparaît.
+- **Pourquoi** : la fenêtre annonçait le mois affiché, mais effaçait les budgets
+  de tous les mois. Sur les objectifs, un seul toucher effaçait tout, sans
+  question. Pendant le chargement, un carnet rempli montrait « Créez votre
+  premier compte ». Le défi, lui, était figé à 100 € et promettait des badges
+  qui n'existent pas.
+- **À savoir** : `isBudgetLoading` ne redevient vrai qu'en changeant de carnet,
+  jamais pendant une relecture : la page affichée serait démontée, et la saisie
+  en cours avec.
+
 ### Connexion et menus lisibles par un lecteur d'écran (#71)
 
 - **Ce qui change** : le téléphone propose l'adresse et le mot de passe enregistrés à la connexion. Le bouton « Ajouter », les menus du pied de page et le bandeau de démo ont un nom pour les lecteurs d'écran.

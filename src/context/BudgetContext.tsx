@@ -22,9 +22,7 @@ import {
   fetchSavingGoals,
   fetchSinkingFunds,
   removeSavingGoal,
-  removeSavingGoalsForUser,
   removeSinkingFund,
-  removeSinkingFundsForUser,
 } from '../services/goalsSupabaseService'
 import {
   createInvestment,
@@ -34,7 +32,7 @@ import {
 } from '../services/investmentsSupabaseService'
 import {
   fetchMonthlyBudgets,
-  removeMonthlyBudgetsForUser,
+  removeMonthlyBudgetsForMonth,
   saveMonthlyBudget,
 } from '../services/monthlyBudgetsSupabaseService'
 import {
@@ -120,6 +118,7 @@ const ALLOWED_ON_COPY = new Set(['addTransaction', 'updateTransaction', 'deleteT
 const REPLACES_BALANCES = new Set(['updateAccount', 'updateAccountBalance', 'deleteAccount'])
 
 /** Sans réponse au-delà, on montre la copie en attendant. */
+const DEMO_OWNER = 'demo'
 const LOAD_PATIENCE_MS = 4_000
 /** Sans réponse au-delà, le formulaire se ferme et l'envoi continue derrière. */
 const SAVE_PATIENCE_MS = 6_000
@@ -185,7 +184,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   // Invitation affichée quand on tente d'enregistrer pendant la démo.
   const [isDemoPromptOpen, setIsDemoPromptOpen] = useState(false)
 
-  const [isBudgetLoading, setIsBudgetLoading] = useState(true)
+  // Carnet dont les données sont arrivées : une simple relecture ne remet pas l'écran de chargement.
+  const [openedOwner, setOpenedOwner] = useState<string | null>(null)
+  const [hasLoadFailed, setHasLoadFailed] = useState(false)
   const [budgetError, setBudgetError] = useState('')
 
   const [accounts, setAccounts] = useState<Account[]>([])
@@ -534,8 +535,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     // Rend `true` si le compte a répondu.
     async function loadBudgetData(isIdle?: () => boolean): Promise<boolean> {
       if (!isIdle) {
-        setIsBudgetLoading(true)
         setBudgetError('')
+        setHasLoadFailed(false)
       }
 
       if (!user) {
@@ -549,7 +550,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setDebts([])
         setInvestments([])
         setIsCopy(false)
-        setIsBudgetLoading(false)
+        setOpenedOwner(DEMO_OWNER)
         return false
       }
 
@@ -570,7 +571,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setInvestments(lists.investments)
         setIsCopy(isFromCopy)
         if (!isFromCopy) setLiveOwner(budgetOwnerId)
-        setIsBudgetLoading(false)
+        setHasLoadFailed(false)
+        setOpenedOwner(budgetOwnerId)
       }
 
       const copy = isIdle ? null : readBudgetCopy(user.id, budgetOwnerId)
@@ -606,6 +608,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           if (copy) {
             if (!hasAnswered) show(copy, true)
           } else {
+            setHasLoadFailed(true)
             setBudgetError(
               `Impossible de charger les données du carnet. ${saveAdvice(error)}`,
             )
@@ -613,10 +616,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }
         hasAnswered = true
         return false
-      } finally {
-        if (isMounted) {
-          setIsBudgetLoading(false)
-        }
       }
     }
 
@@ -1088,25 +1087,17 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function resetMonthlyBudgets() {
-    if (!user) {
-      setMonthlyBudgets([])
-      return
-    }
-
+  /** Efface les budgets d'un seul mois : les autres mois ne bougent pas. */
+  async function clearMonthlyBudgets(monthKey: string): Promise<string> {
     setBudgetError('')
 
     try {
-      await removeMonthlyBudgetsForUser(budgetOwnerId)
-      setMonthlyBudgets([])
+      if (user) await removeMonthlyBudgetsForMonth(budgetOwnerId, monthKey)
+      setMonthlyBudgets((current) => current.filter((budget) => budget.month !== monthKey))
+      return ''
     } catch (error) {
-      console.error(
-        'Erreur lors de la réinitialisation des budgets Supabase :',
-        error,
-      )
-      setBudgetError(
-        `Impossible de réinitialiser les budgets. ${saveAdvice(error)}`,
-      )
+      console.error('Erreur lors de la suppression des budgets du mois :', error)
+      return fail(`Impossible de supprimer les budgets de ce mois. ${saveAdvice(error)}`)
     }
   }
 
@@ -1938,45 +1929,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function resetGoals() {
-    if (!user) {
-      setSavingGoals([])
-      setSinkingFunds([])
-      return
-    }
-
-    setBudgetError('')
-
-    try {
-      await Promise.all([
-        removeSavingGoalsForUser(budgetOwnerId),
-        removeSinkingFundsForUser(budgetOwnerId),
-      ])
-
-      setSavingGoals([])
-      setSinkingFunds([])
-    } catch (error) {
-      console.error(
-        'Erreur lors de la réinitialisation des objectifs Supabase :',
-        error,
-      )
-      setBudgetError(
-        `Impossible de réinitialiser les objectifs. ${saveAdvice(error)}`,
-      )
-    }
-  }
-
-  function resetAllDemoData() {
-    setAccounts([])
-    setTransactions([])
-    setMonthlyBudgets([])
-    setRecurringPayments([])
-    setSavingGoals([])
-    setSinkingFunds([])
-    setDebts([])
-    setInvestments([])
-  }
-
   /** Avant d'écrire à partir de ce qui est affiché, s'assurer que c'est à jour. */
   async function checkIsCurrent(): Promise<string> {
     await sendWaiting()
@@ -2004,7 +1956,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }, [transactions, waitingHere])
 
   const value: BudgetContextValue = {
-    isBudgetLoading,
+    hasLoadFailed,
+    isBudgetLoading: openedOwner !== (user ? budgetOwnerId : DEMO_OWNER),
     budgetError,
     clearBudgetError,
     isCopy,
@@ -2034,7 +1987,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     addMonthlyBudget,
     updateMonthlyBudgetLimit,
-    resetMonthlyBudgets,
+    clearMonthlyBudgets,
 
     addRecurringPayment,
     updateRecurringPayment,
@@ -2064,8 +2017,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     updateInvestmentCurrentValue,
     deleteInvestment,
 
-    resetGoals,
-    resetAllDemoData,
   }
 
   // En démo, aucune écriture ne part vers la base : chaque action

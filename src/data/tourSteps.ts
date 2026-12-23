@@ -1,16 +1,9 @@
 import {
-  BarChart3,
-  CalendarDays,
   CreditCard,
-  Landmark,
-  PartyPopper,
+  Hand,
   PiggyBank,
   ReceiptText,
   Repeat2,
-  Hand,
-  Target,
-  TrendingUp,
-  WalletCards,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -23,8 +16,8 @@ export type TourStep = {
 }
 
 /**
- * Visite guidée du nouvel utilisateur : on l'amène sur chaque page et on lui
- * explique la fonctionnalité, dans l'ordre logique d'utilisation.
+ * Visite guidée du nouvel utilisateur : les quatre pages utiles la première
+ * semaine, et rien d'autre. Elle finit là où la personne doit agir.
  */
 export const tourSteps: TourStep[] = [
   {
@@ -32,83 +25,34 @@ export const tourSteps: TourStep[] = [
     icon: Hand,
     title: 'Bienvenue dans votre Carnet de budget 👋',
     description:
-      'En quelques étapes, on vous montre tout. Le tableau de bord réunit votre score de santé financière, la prévision de fin de mois et des conseils personnalisés.',
-  },
-  {
-    path: '/comptes',
-    icon: CreditCard,
-    title: 'Vos comptes',
-    description:
-      'Tout commence ici : ajoutez votre compte courant, votre épargne, vos espèces. Les revenus, dépenses et virements ajustent les soldes automatiquement.',
+      'Quatre pages suffisent pour commencer. Voici à quoi elles servent.',
   },
   {
     path: '/transactions',
     icon: ReceiptText,
-    title: 'Vos transactions',
+    title: 'Noter vos mouvements',
     description:
-      'Enregistrez revenus, dépenses et virements. Recherche, filtres, et export CSV/PDF de vos opérations.',
+      'Dépenses, revenus et virements s’ajoutent ici, et le solde du compte suit. Vous pouvez aussi importer le relevé de votre banque.',
   },
   {
     path: '/budgets',
     icon: PiggyBank,
-    title: 'Vos budgets',
+    title: 'Fixer une limite par catégorie',
     description:
-      'Fixez une limite par catégorie et suivez le pourcentage utilisé, avec des alertes douces. Vous pouvez naviguer d’un mois à l’autre.',
+      'Courses, sorties, transport : vous choisissez un montant pour le mois et le carnet prévient quand vous en approchez.',
   },
   {
     path: '/abonnements',
     icon: Repeat2,
-    title: 'Charges fixes & revenus récurrents',
+    title: 'Prévoir les charges fixes',
     description:
-      'Loyer, abonnements, salaire… Le carnet repère même automatiquement les abonnements cachés dans vos dépenses pour vous les proposer.',
+      'Loyer, abonnements, salaire : notez-les une fois. Ils comptent dans la prévision de fin de mois.',
   },
   {
-    path: '/objectifs',
-    icon: Target,
-    title: 'Objectifs & épargne',
+    path: '/comptes',
+    icon: CreditCard,
+    title: 'À vous : créez votre premier compte',
     description:
-      'Mettez de l’argent de côté pour vos projets, avec une échéance : le carnet calcule combien épargner chaque mois pour y arriver.',
-  },
-  {
-    path: '/dettes',
-    icon: WalletCards,
-    title: 'Vos dettes',
-    description:
-      'Suivez ce qu’il vous reste à rembourser et vos mensualités, sans stress, avec une vue claire de la progression.',
-  },
-  {
-    path: '/investissements',
-    icon: TrendingUp,
-    title: 'Vos investissements',
-    description:
-      'Suivez votre portefeuille (ETF, actions, PEA…) et vos plus ou moins-values d’un coup d’œil.',
-  },
-  {
-    path: '/patrimoine',
-    icon: Landmark,
-    title: 'Votre patrimoine',
-    description:
-      'La vue d’ensemble : ce que vous possédez moins ce que vous devez. Votre valeur nette, clairement.',
-  },
-  {
-    path: '/calendrier',
-    icon: CalendarDays,
-    title: 'Le calendrier',
-    description:
-      'Visualisez vos mouvements et vos charges fixes jour par jour sur le mois, pour ne rien anticiper de travers.',
-  },
-  {
-    path: '/statistiques',
-    icon: BarChart3,
-    title: 'Les statistiques',
-    description:
-      'Tendances, évolution sur 6 mois, postes les plus coûteux et insights : comprenez où va votre argent.',
-  },
-  {
-    path: '/',
-    icon: PartyPopper,
-    title: 'Vous êtes prêt ! 🎉',
-    description:
-      'Commencez par créer un compte puis ajoutez une première transaction. Vous pourrez relancer cette visite à tout moment depuis le menu.',
+      'Commencez par votre compte courant, avec son solde d’aujourd’hui. Objectifs, dettes et statistiques sont dans le menu, et cette visite aussi.',
   },
 ]

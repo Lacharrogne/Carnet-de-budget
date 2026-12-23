@@ -491,7 +491,7 @@ export default function BudgetsPage() {
     monthlyBudgets,
     addMonthlyBudget,
     updateMonthlyBudgetLimit,
-    resetMonthlyBudgets,
+    clearMonthlyBudgets,
   } = useBudgetData()
 
   const [activeFilter, setActiveFilter] = useState<BudgetFilter>('all')
@@ -661,7 +661,7 @@ export default function BudgetsPage() {
   }
 
   function confirmResetBudgets() {
-    resetMonthlyBudgets()
+    void clearMonthlyBudgets(monthKey)
     setIsResetModalOpen(false)
   }
 
@@ -698,14 +698,16 @@ export default function BudgetsPage() {
                 Nouveau budget
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsResetModalOpen(true)}
-                className="pop-btn pop-btn-secondary"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Réinitialiser
-              </button>
+              {hasBudgets && (
+                <button
+                  type="button"
+                  onClick={() => setIsResetModalOpen(true)}
+                  className="pop-btn pop-btn-secondary"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Vider ce mois
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -721,231 +723,194 @@ export default function BudgetsPage() {
 
       {!hasBudgets && <EmptyBudgetsGuide onCreateBudget={openBudgetForm} />}
 
-      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        <StatCard
-          title="Budget total"
-          value={formatCurrency(totalBudget)}
-          description="Limite prévue ce mois-ci"
-          icon={<PiggyBank className="h-5 w-5" />}
-          variant="emerald"
-        />
+      {hasBudgets && (
+        <>
+          <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+            <StatCard
+              title="Budget total"
+              value={formatCurrency(totalBudget)}
+              description="Limite prévue ce mois-ci"
+              icon={<PiggyBank className="h-5 w-5" />}
+              variant="emerald"
+            />
 
-        <StatCard
-          title="Dépensé"
-          value={formatCurrency(totalSpent)}
-          description="Dépenses suivies dans les budgets"
-          icon={<ReceiptText className="h-5 w-5" />}
-          variant="rose"
-        />
+            <StatCard
+              title="Dépensé"
+              value={formatCurrency(totalSpent)}
+              description="Dépenses suivies dans les budgets"
+              icon={<ReceiptText className="h-5 w-5" />}
+              variant="rose"
+            />
 
-        <StatCard
-          title="Restant"
-          value={formatCurrency(totalRemaining)}
-          description="Budget disponible"
-          icon={<WalletCards className="h-5 w-5" />}
-          variant={totalRemaining >= 0 ? 'blue' : 'rose'}
-        />
+            <StatCard
+              title="Restant"
+              value={formatCurrency(totalRemaining)}
+              description="Budget disponible"
+              icon={<WalletCards className="h-5 w-5" />}
+              variant={totalRemaining >= 0 ? 'blue' : 'rose'}
+            />
 
-        <StatCard
-          title="Alertes"
-          value={String(alertsCount)}
-          description="Budgets proches ou dépassés"
-          icon={<AlertTriangle className="h-5 w-5" />}
-          variant={alertsCount > 0 ? 'amber' : 'emerald'}
-        />
-      </section>
+            <StatCard
+              title="Alertes"
+              value={String(alertsCount)}
+              description="Budgets proches ou dépassés"
+              icon={<AlertTriangle className="h-5 w-5" />}
+              variant={alertsCount > 0 ? 'amber' : 'emerald'}
+            />
+          </section>
 
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="pop-eyebrow">
-                Vue globale
-              </p>
+          <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+            <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="pop-eyebrow">
+                    Vue globale
+                  </p>
 
-              <h2 className="mt-1 text-slate-950 text-2xl">
-                {hasBudgets
-                  ? `Budget utilisé à ${totalProgress}\u00a0%`
-                  : 'Aucun budget à analyser'}
-              </h2>
-            </div>
+                  <h2 className="mt-1 text-slate-950 text-2xl">
+                    Budget utilisé à {totalProgress}&nbsp;%
+                    </h2>
+                </div>
 
-            <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
-              <Gauge className="h-5 w-5" />
-            </div>
-          </div>
+                <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
+                  <Gauge className="h-5 w-5" />
+                </div>
+              </div>
 
-          {hasBudgets ? (
-            <>
               <div className="mt-6 h-5 overflow-hidden rounded-full bg-stone-100">
-                <div
-                  className={`h-full rounded-full ${
-                    totalProgress >= 100
-                      ? 'bg-rose-500'
-                      : totalProgress >= 75
-                        ? 'bg-amber-400'
-                        : 'bg-emerald-500'
-                  }`}
-                  style={{ width: `${Math.min(totalProgress, 100)}%` }}
+                    <div
+                      className={`h-full rounded-full ${
+                        totalProgress >= 100
+                          ? 'bg-rose-500'
+                          : totalProgress >= 75
+                            ? 'bg-amber-400'
+                            : 'bg-emerald-500'
+                      }`}
+                      style={{ width: `${Math.min(totalProgress, 100)}%` }}
+                    />
+                  </div>
+
+                  <p className="mt-5 text-sm leading-6 text-slate-600">
+                    Vous avez dépensé{' '}
+                    <span className="tabular font-black text-slate-950">
+                      {formatCurrency(totalSpent)}
+                    </span>{' '}
+                    sur un budget prévu de{' '}
+                    <span className="tabular font-black text-slate-950">
+                      {formatCurrency(totalBudget)}
+                    </span>
+                    . Il vous reste donc{' '}
+                    <span
+                      className={`tabular font-black ${
+                        totalRemaining >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                      }`}
+                    >
+                      {formatCurrency(totalRemaining)}
+                    </span>
+                    .
+                  </p>
+            </div>
+
+            <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="pop-eyebrow">
+                    Filtrer
+                  </p>
+
+                  <h2 className="mt-1 text-slate-950 text-2xl">
+                    Voir les priorités
+                  </h2>
+                </div>
+
+                <div className="rounded-2xl bg-amber-50 p-3 text-amber-700">
+                  <TrendingDown className="h-5 w-5" />
+                </div>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-3">
+                <FilterButton
+                  label={`Tous les budgets (${budgetUsages.length})`}
+                  isActive={activeFilter === 'all'}
+                  onClick={() => setActiveFilter('all')}
+                />
+
+                <FilterButton
+                  label={`Maîtrisés (${safeBudgets.length})`}
+                  isActive={activeFilter === 'safe'}
+                  onClick={() => setActiveFilter('safe')}
+                />
+
+                <FilterButton
+                  label={`À surveiller (${warningBudgets.length})`}
+                  isActive={activeFilter === 'warning'}
+                  onClick={() => setActiveFilter('warning')}
+                />
+
+                <FilterButton
+                  label={`Dépassés (${dangerBudgets.length})`}
+                  isActive={activeFilter === 'danger'}
+                  onClick={() => setActiveFilter('danger')}
                 />
               </div>
-
-              <p className="mt-5 text-sm leading-6 text-slate-600">
-                Vous avez dépensé{' '}
-                <span className="tabular font-black text-slate-950">
-                  {formatCurrency(totalSpent)}
-                </span>{' '}
-                sur un budget prévu de{' '}
-                <span className="tabular font-black text-slate-950">
-                  {formatCurrency(totalBudget)}
-                </span>
-                . Il vous reste donc{' '}
-                <span
-                  className={`tabular font-black ${
-                    totalRemaining >= 0 ? 'text-emerald-700' : 'text-rose-700'
-                  }`}
-                >
-                  {formatCurrency(totalRemaining)}
-                </span>
-                .
-              </p>
-            </>
-          ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
-              <p className="text-3xl">🐷</p>
-
-              <h3 className="mt-4 text-xl text-slate-950">
-                Créez un budget pour commencer
-              </h3>
-
-              <p className="mt-2 text-sm text-slate-500">
-                Une fois vos limites créées, cette jauge montrera la part du
-                budget déjà utilisée.
-              </p>
-
-              <button
-                type="button"
-                onClick={openBudgetForm}
-                className="pop-btn pop-btn-primary mt-5"
-              >
-                Créer un budget
-              </button>
             </div>
-          )}
-        </div>
+          </section>
 
-        <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="pop-eyebrow">
-                Filtrer
-              </p>
+          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="pop-eyebrow">
+                  Catégories
+                </p>
 
-              <h2 className="mt-1 text-slate-950 text-2xl">
-                Voir les priorités
-              </h2>
-            </div>
-
-            <div className="rounded-2xl bg-amber-50 p-3 text-amber-700">
-              <TrendingDown className="h-5 w-5" />
-            </div>
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-3">
-            <FilterButton
-              label={`Tous les budgets (${budgetUsages.length})`}
-              isActive={activeFilter === 'all'}
-              onClick={() => setActiveFilter('all')}
-            />
-
-            <FilterButton
-              label={`Maîtrisés (${safeBudgets.length})`}
-              isActive={activeFilter === 'safe'}
-              onClick={() => setActiveFilter('safe')}
-            />
-
-            <FilterButton
-              label={`À surveiller (${warningBudgets.length})`}
-              isActive={activeFilter === 'warning'}
-              onClick={() => setActiveFilter('warning')}
-            />
-
-            <FilterButton
-              label={`Dépassés (${dangerBudgets.length})`}
-              isActive={activeFilter === 'danger'}
-              onClick={() => setActiveFilter('danger')}
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="pop-eyebrow">
-              Catégories
-            </p>
-
-            <h2 className="mt-1 text-slate-950 text-2xl">
-              {filteredBudgets.length} budget
-              {filteredBudgets.length > 1 ? 's' : ''}
-            </h2>
-          </div>
-
-          <p className="text-sm text-slate-500">
-            Les limites sont sauvegardées et modifiables à tout moment.
-          </p>
-        </div>
-
-        <div className="mt-6 space-y-5">
-          {filteredBudgets.length > 0 ? (
-            filteredBudgets.map((budget) => (
-              <BudgetCategoryCard
-                key={`${monthKey}-${budget.category.id}`}
-                categoryId={budget.category.id}
-                emoji={budget.category.emoji}
-                name={budget.category.name}
-                description={budget.category.description}
-                spent={budget.spent}
-                limit={budget.limit}
-                remaining={budget.remaining}
-                percentage={budget.percentage}
-                status={budget.status}
-                average={getAverageSpending(transactions, budget.category.id, monthKey)}
-                onLimitChange={handleLimitChange}
-              />
-            ))
-          ) : (
-            <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-                <CheckCircle2 className="h-6 w-6" />
+                <h2 className="mt-1 text-slate-950 text-2xl">
+                  {filteredBudgets.length} budget
+                  {filteredBudgets.length > 1 ? 's' : ''}
+                </h2>
               </div>
 
-              <h3 className="mt-4 text-xl text-slate-950">
-                {hasBudgets
-                  ? 'Aucun budget dans ce filtre'
-                  : 'Aucun budget créé'}
-              </h3>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {hasBudgets
-                  ? 'Changez de filtre pour afficher les autres catégories.'
-                  : 'Créez une première limite mensuelle pour commencer le suivi.'}
+              <p className="text-sm text-slate-500">
+                Les limites sont sauvegardées et modifiables à tout moment.
               </p>
+            </div>
 
-              {!hasBudgets && (
-                <button
-                  type="button"
-                  onClick={openBudgetForm}
-                  className="pop-btn pop-btn-primary mt-5"
-                >
-                  Créer un budget
-                </button>
+            <div className="mt-6 space-y-5">
+              {filteredBudgets.length > 0 ? (
+                filteredBudgets.map((budget) => (
+                  <BudgetCategoryCard
+                    key={`${monthKey}-${budget.category.id}`}
+                    categoryId={budget.category.id}
+                    emoji={budget.category.emoji}
+                    name={budget.category.name}
+                    description={budget.category.description}
+                    spent={budget.spent}
+                    limit={budget.limit}
+                    remaining={budget.remaining}
+                    percentage={budget.percentage}
+                    status={budget.status}
+                    average={getAverageSpending(transactions, budget.category.id, monthKey)}
+                    onLimitChange={handleLimitChange}
+                  />
+                ))
+              ) : (
+                <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+
+                  <h3 className="mt-4 text-xl text-slate-950">
+                    Aucun budget dans ce filtre
+                  </h3>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    Changez de filtre pour afficher les autres catégories.
+                  </p>
+                </div>
               )}
             </div>
-          )}
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       {shouldShowBudgetForm && (
         <BudgetFormModal
@@ -962,10 +927,10 @@ export default function BudgetsPage() {
 
       {isResetModalOpen && (
         <ConfirmActionModal
-          eyebrow="Réinitialisation"
-          title="Réinitialiser les budgets ?"
-          description={`Vous êtes sur le point de réinitialiser les budgets du mois de ${monthLabel}. Les limites mensuelles seront remises à zéro, mais vos transactions ne seront pas supprimées.`}
-          confirmLabel="Réinitialiser"
+          eyebrow="Budgets du mois"
+          title={`Supprimer les budgets de ${monthLabel} ?`}
+          description="Les limites de ce mois seront supprimées. Les autres mois et vos transactions ne changent pas."
+          confirmLabel="Supprimer"
           cancelLabel="Annuler"
           icon={<RotateCcw className="h-5 w-5" />}
           variant="warning"

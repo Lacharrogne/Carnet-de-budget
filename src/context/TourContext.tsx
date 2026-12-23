@@ -1,6 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { tourSteps } from '../data/tourSteps'
+import { useBudgetData } from './useBudgetData'
+import { useDemoMode } from './DemoModeContext'
 import { TourContext, type TourContextValue } from './TourContextDefinition'
 
 const TOUR_DONE_KEY = 'cb-tour-done'
@@ -34,12 +36,21 @@ export function TourProvider({ children }: { children: ReactNode }) {
   // seulement si l'on arrive sur l'accueil : la visite navigue de page en page
   // et ferait perdre un lien précis (ex. « Ajouter au budget » depuis les
   // recettes, `/transactions?action=new&…`). Elle reste disponible plus tard.
-  const [isActive, setIsActive] = useState(() => !hasFinishedTour() && arrivedOnHome())
+  const [isAutomatic, setIsAutomatic] = useState(() => !hasFinishedTour() && arrivedOnHome())
+  const [isAsked, setIsAsked] = useState(false)
   const [stepIndex, setStepIndex] = useState(0)
+
+  // Un nouvel appareil n'est pas un nouvel utilisateur : avec des comptes déjà
+  // créés, la visite ne s'ouvre pas d'elle-même.
+  const { accounts, isBudgetLoading } = useBudgetData()
+  const { isDemo } = useDemoMode()
+  const isActive =
+    isAsked || (isAutomatic && !isBudgetLoading && (isDemo || accounts.length === 0))
 
   const value = useMemo<TourContextValue>(() => {
     function stop() {
-      setIsActive(false)
+      setIsAutomatic(false)
+      setIsAsked(false)
       markTourDone()
     }
 
@@ -49,7 +60,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       stepCount: tourSteps.length,
       start: () => {
         setStepIndex(0)
-        setIsActive(true)
+        setIsAsked(true)
       },
       stop,
       next: () => {
