@@ -67,6 +67,7 @@ import { useAuth } from './useAuth'
 import { useBudgetSpace } from './useBudgetSpace'
 import { useDemoMode } from './DemoModeContext'
 import * as demoData from '../data/budgetDemoData'
+import { onReturn } from '../lib/onReturn'
 import { saveAdvice } from '../lib/saveAdvice'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { Sparkles } from 'lucide-react'
@@ -343,9 +344,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true
 
-    async function loadBudgetData() {
-      setIsBudgetLoading(true)
-      setBudgetError('')
+    // `isIdle` : relecture discrète au retour dans l'appli, sans écran de
+    // chargement, abandonnée si la personne a repris la main entre-temps.
+    async function loadBudgetData(isIdle?: () => boolean) {
+      if (!isIdle) {
+        setIsBudgetLoading(true)
+        setBudgetError('')
+      }
 
       if (!user) {
         // Mode démo : un carnet d'exemple complet, chargé en mémoire seulement.
@@ -387,10 +392,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           fetchInvestments(budgetOwnerId),
         ])
 
-        if (!isMounted) {
+        if (!isMounted || (isIdle && !isIdle())) {
           return
         }
 
+        latestAccounts.current = supabaseAccounts
         setAccounts(supabaseAccounts)
         setTransactions(supabaseTransactions)
         setMonthlyBudgets(supabaseMonthlyBudgets)
@@ -405,7 +411,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           error,
         )
 
-        if (isMounted) {
+        if (isMounted && !isIdle) {
           setBudgetError(
             `Impossible de charger les données du carnet. ${saveAdvice(error)}`,
           )
@@ -419,8 +425,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     void loadBudgetData()
 
+    // L'autre personne du budget, ou un autre appareil, a pu l'enrichir.
+    const stopListening = user
+      ? onReturn((isIdle) => void loadBudgetData(isIdle))
+      : undefined
+
     return () => {
       isMounted = false
+      stopListening?.()
     }
   }, [user, isDemo, budgetOwnerId, isSpaceReady])
 
