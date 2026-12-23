@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
+import { isNetworkDown } from '../lib/networkState'
 import { reportError } from '../lib/errorReporting'
 
 type ErrorBoundaryProps = {
@@ -12,8 +13,13 @@ type ErrorBoundaryProps = {
 }
 
 type ErrorBoundaryState = {
+  isMissingPage?: boolean
   hasError: boolean
 }
+
+/** Fichier de page pas gardé sur l'appareil, alors que le réseau manque. */
+const isMissingPage = (error: unknown) =>
+  isNetworkDown() && /import|module script/i.test(String((error as Error | null)?.message))
 
 /**
  * Garde-fou global : si un composant plante au rendu, on affiche un écran
@@ -25,8 +31,8 @@ export default class ErrorBoundary extends Component<
 > {
   state: ErrorBoundaryState = { hasError: false }
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true }
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { hasError: true, isMissingPage: isMissingPage(error) }
   }
 
   componentDidUpdate(previousProps: ErrorBoundaryProps) {
@@ -37,6 +43,8 @@ export default class ErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Erreur de rendu interceptée :', error, info)
+    // Page jamais ouverte et réseau absent : ce n'est pas un plantage.
+    if (isMissingPage(error)) return
     // Remonte l'erreur au compte technique : sans cela, un plantage chez
     // un utilisateur resterait invisible.
     reportError(error, 'Erreur de rendu')
@@ -54,12 +62,13 @@ export default class ErrorBoundary extends Component<
         </div>
 
         <h1 className="pop-title mt-5">
-          Oups, un petit accroc
+          {this.state.isMissingPage ? 'Page indisponible sans réseau' : 'Oups, un petit accroc'}
         </h1>
 
         <p className="mt-3 leading-7 text-slate-600">
-          Cette page n'a pas pu s'afficher correctement. Pas de panique, vos
-          données sont en sécurité. Rechargez la page ou revenez à l'accueil.
+          {this.state.isMissingPage
+            ? 'Elle n’est pas encore gardée sur cet appareil. Elle s’ouvrira une fois le réseau revenu.'
+            : "Cette page n'a pas pu s'afficher correctement. Pas de panique, vos données sont en sécurité. Rechargez la page ou revenez à l'accueil."}
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">

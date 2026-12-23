@@ -11,12 +11,15 @@ export function TransactionCard({
   transaction,
   accountName,
   toAccountName,
+  waiting,
   onEditRequest,
   onDeleteRequest,
 }: {
   transaction: Transaction
   accountName: string
   toAccountName?: string
+  /** Noté sans réseau : pas encore sur le compte. */
+  waiting?: 'waiting' | 'refused'
   onEditRequest: (transaction: Transaction) => void
   onDeleteRequest: (transaction: Transaction) => void
 }) {
@@ -50,6 +53,12 @@ export function TransactionCard({
               <h2 className="truncate text-base text-slate-950">
                 {transaction.title}
               </h2>
+
+              {waiting && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-slate-950">
+                  {waiting === 'refused' ? 'Refusé' : 'À envoyer'}
+                </span>
+              )}
 
               {transaction.isRecurring && (
                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">

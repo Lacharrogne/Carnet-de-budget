@@ -9,6 +9,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 
+import { prepareOffline } from './lib/offlineReady'
 import App from './App'
 import AuthGate from './components/auth/AuthGate'
 import TrialGate from './components/auth/TrialGate'
@@ -56,6 +57,8 @@ createRoot(document.getElementById('root')!).render(
 // PWA : enregistrement du service worker (uniquement en production).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    // Au calme, une fois la page affichée.
+    window.setTimeout(() => void prepareOffline(), 3000)
     navigator.serviceWorker.register('/sw.js').catch((error) => {
       console.error('Échec de l’enregistrement du service worker :', error)
     })

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
+import { createOfflineAccess } from './offlineAccess'
 import { isSharedDomain, sharedAuthStorage } from './sharedAuthStorage'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
@@ -21,10 +22,21 @@ if (!supabasePublishableKey) {
   )
 }
 
+// Aucune table en `copies` : un solde relu dans une copie fausserait le suivant.
+// Les copies du carnet, pour l'affichage seul, sont dans `budgetCopy.ts`.
+const offline = createOfflineAccess({
+  url: supabaseUrl,
+  key: supabasePublishableKey,
+  storage: () => (isSharedDomain() ? sharedAuthStorage : window.localStorage),
+})
+
+export const { readStoredUser, readStoredSession } = offline
+
 // Sur `*.lescarnets.app`, la session est partagée entre les sous-domaines
 // (SSO) via un cookie sur le domaine racine ; ailleurs, comportement par défaut.
 const authOptions = isSharedDomain()
   ? {
+      global: { fetch: offline.fetch },
       auth: {
         storage: sharedAuthStorage,
         persistSession: true,
@@ -32,10 +44,8 @@ const authOptions = isSharedDomain()
         detectSessionInUrl: true,
       },
     }
-  : undefined
+  : { global: { fetch: offline.fetch } }
 
-export const supabase = createClient(
-  supabaseUrl,
-  supabasePublishableKey,
-  authOptions,
+export const supabase = offline.attach(
+  createClient(supabaseUrl, supabasePublishableKey, authOptions),
 )

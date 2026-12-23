@@ -57,6 +57,8 @@ export async function fetchTransactions(userId: string) {
   )
 }
 
+const isUuid = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
+
 export async function createTransaction(
   userId: string,
   transaction: Transaction,
@@ -66,6 +68,8 @@ export async function createTransaction(
   const { data, error } = await supabase
     .from('transactions')
     .insert({
+      // Choisi ici : renvoyer un mouvement dont la réponse s'est perdue ne le double pas.
+      ...(isUuid(transaction.id) ? { id: transaction.id } : {}),
       user_id: userId,
       account_id: transaction.accountId,
       to_account_id: isTransfer ? transaction.toAccountId ?? null : null,

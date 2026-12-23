@@ -120,6 +120,8 @@ export default function TransactionsPage() {
     accounts,
     transactions: allTransactions,
     addTransaction,
+    waitingIds,
+    refusedIds,
     updateTransaction,
     deleteTransaction,
   } = useBudgetData()
@@ -891,6 +893,13 @@ export default function TransactionsPage() {
                   transaction={transaction}
                   accountName={getAccountName(transaction.accountId)}
                   toAccountName={getAccountName(transaction.toAccountId)}
+                  waiting={
+                    refusedIds.includes(transaction.id)
+                      ? 'refused'
+                      : waitingIds.includes(transaction.id)
+                        ? 'waiting'
+                        : undefined
+                  }
                   onEditRequest={openEditForm}
                   onDeleteRequest={setTransactionToDelete}
                 />

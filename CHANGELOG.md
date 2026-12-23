@@ -12,6 +12,22 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Le budget s'ouvre et note les dépenses sans réseau (#70)
+
+- **Ce qui change** : sans réseau, le carnet s'ouvre sur sa dernière copie, sans
+  redemander de connexion. On peut noter une dépense, un revenu ou un virement :
+  il porte l'étiquette « À envoyer », compte tout de suite dans les soldes
+  affichés, se corrige ou se supprime, et part au retour du réseau. Un bandeau
+  jaune prévient. Le budget à deux rouvre le bon carnet.
+- **Pourquoi** : hors ligne, le carnet affichait la page de connexion ou un
+  carnet vide, et une dépense notée à la caisse était refusée.
+- **À savoir** : le reste (comptes, budgets, objectifs, dettes, modification d'une
+  dépense déjà enregistrée) demande toujours du réseau. Chaque solde s'écrit
+  maintenant « de X à Y » : s'il a bougé entre-temps, on repart du nouveau. En cas
+  de doute après une coupure, un message demande de vérifier le solde. Les copies
+  s'effacent à la déconnexion ; les mouvements pas encore envoyés restent sur
+  l'appareil et partent à la reconnexion du même compte.
+
 ### Fin des icônes « étincelles » (#69)
 
 - **Ce qui change** : l'écran de connexion, la fin d'essai, les abonnements

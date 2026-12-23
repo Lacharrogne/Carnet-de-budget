@@ -11,6 +11,8 @@ import {
   resolveActiveOwner,
   type BudgetShare,
 } from '../lib/budgetSharing'
+import { keepSharesCopy, readSharesCopy } from '../lib/budgetCopy'
+import { isNetworkDown } from '../lib/networkState'
 import { clearPendingInvite, readPendingInvite } from '../lib/pendingInvite'
 import {
   acceptBudgetInvite,
@@ -68,15 +70,23 @@ export function BudgetSpaceProvider({ children }: { children: ReactNode }) {
       const next = await fetchBudgetShares()
       setShares(next)
       setIsSharingAvailable(true)
+      if (userId) keepSharesCopy(userId, next)
       return next
     } catch (error) {
+      const copy = userId ? readSharesCopy(userId) : null
+      if (copy && isNetworkDown()) {
+        // Sans réseau, on rouvre le même carnet : sinon une dépense notée pour
+        // le budget à deux partirait dans le carnet personnel.
+        setShares(copy)
+        return copy
+      }
       // Migration absente ou réseau coupé : on reste sur son propre carnet.
       console.warn('Partage du budget indisponible :', error)
       setShares([])
       setIsSharingAvailable(false)
       return []
     }
-  }, [])
+  }, [userId])
 
   useEffect(() => {
     if (!userId) return
@@ -86,7 +96,7 @@ export function BudgetSpaceProvider({ children }: { children: ReactNode }) {
       await loadShares()
 
       const code = readPendingInvite()
-      if (code) {
+      if (code && !isNetworkDown()) {
         clearPendingInvite()
         try {
           const ownerId = await acceptBudgetInvite(code)
