@@ -86,6 +86,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Réseau et session** : `src/lib/offlineAccess.ts` (testé) et `networkState.ts`, identiques dans les recettes. Une session vide ne veut pas dire déconnecté (`readStoredSession()`). Pages préparées par `src/lib/offlineReady.ts`, bandeau `components/layout/OfflineNotice.tsx`.
 - **Curseurs et choix au toucher** : `src/components/ui/AmountSlider.tsx` (montants, sur `PopSlider`), `ChoicePills.tsx` (catégories, comptes), calculs dans `src/lib/amounts.ts` et `sliderValues.ts`, habitudes et moyennes dans `src/lib/spendingHabits.ts` (testés). `PopSlider` est le même que dans les recettes, aux couleurs près.
 - **Comptes clôturés** : `src/lib/closedAccounts.ts` (testé). Tout choix de compte dans un formulaire passe par `openAccounts(accounts, idsÀGarder)` ; les noms, les totaux et l'historique gardent la liste complète. Supprimer un compte efface ses mouvements en base : toujours passer par `deleteAccount`, qui vérifie d'abord.
+- **Listes longues** : Supabase rend au plus 1 000 lignes par lecture, sans prévenir. Toute liste qui grandit avec le temps se lit avec `readAllRows` (`src/lib/readAllRows.ts`, testé, identique dans les 3 carnets), triée sur une colonne unique en dernier.
 - **Quel carnet est ouvert** : `src/context/BudgetSpaceContext.tsx`
   (`activeOwnerId`, Budget à deux). Les services reçoivent **toujours**
   `budgetOwnerId`, jamais `user.id` — sauf pour ce qui est personnel

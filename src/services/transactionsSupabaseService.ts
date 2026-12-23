@@ -1,3 +1,4 @@
+import { readAllRows } from '../lib/readAllRows'
 import { supabase } from '../lib/supabaseClient'
 import type {
   BudgetCategoryId,
@@ -41,18 +42,16 @@ function mapTransactionFromRow(row: TransactionRow): Transaction {
 }
 
 export async function fetchTransactions(userId: string) {
-  const { data, error } = await supabase
-    .from('transactions')
-    .select('*')
-    .eq('user_id', userId)
-    .order('date', { ascending: false })
-    .order('created_at', { ascending: false })
+  const data = await readAllRows<TransactionRow>((from, to) => supabase
+      .from('transactions')
+      .select('*')
+      .eq('user_id', userId)
+      .order('date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to))
 
-  if (error) {
-    throw error
-  }
-
-  return (data ?? []).map((row) =>
+  return data.map((row) =>
     mapTransactionFromRow(row as TransactionRow),
   )
 }

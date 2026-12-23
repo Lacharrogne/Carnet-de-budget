@@ -1,3 +1,4 @@
+import { readAllRows } from '../lib/readAllRows'
 import { supabase } from '../lib/supabaseClient'
 import type { BudgetCategoryId, MonthlyBudget } from '../types/budget'
 
@@ -19,18 +20,16 @@ function mapMonthlyBudgetFromRow(row: MonthlyBudgetRow): MonthlyBudget {
 }
 
 export async function fetchMonthlyBudgets(userId: string) {
-  const { data, error } = await supabase
-    .from('monthly_budgets')
-    .select('*')
-    .eq('user_id', userId)
-    .order('month', { ascending: false })
-    .order('created_at', { ascending: false })
+  const data = await readAllRows<MonthlyBudgetRow>((from, to) => supabase
+      .from('monthly_budgets')
+      .select('*')
+      .eq('user_id', userId)
+      .order('month', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to))
 
-  if (error) {
-    throw error
-  }
-
-  return (data ?? []).map((row) =>
+  return data.map((row) =>
     mapMonthlyBudgetFromRow(row as MonthlyBudgetRow),
   )
 }

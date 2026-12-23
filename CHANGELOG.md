@@ -12,6 +12,16 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Un carnet de plus de 1 000 mouvements s’affiche en entier (#74)
+
+- **Ce qui change** : le carnet lit tous les mouvements et tous les budgets, même
+  au-delà de 1 000 lignes.
+- **Pourquoi** : la base rend au plus 1 000 lignes par lecture, sans le dire. Après
+  un import bancaire ou deux ans d'usage, les plus anciens mouvements auraient
+  disparu des listes et des statistiques. Les soldes n'étaient pas concernés.
+- **À savoir** : `src/lib/readAllRows.ts` (testé), identique dans les trois
+  carnets. Toute nouvelle liste qui grandit avec le temps passe par lui.
+
 ### Clôturer un compte bancaire sans perdre son historique (#73)
 
 - **Ce qui change** : un compte déjà utilisé se clôture. Il n'est plus proposé à
