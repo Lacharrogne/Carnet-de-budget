@@ -16,6 +16,8 @@ type RecurringPaymentRow = {
   is_active: boolean
   // Colonne ajoutée par migration ; peut être absente sur d'anciens schémas.
   type?: RecurringType | null
+  // Migration 0030.
+  settled_until?: string
 }
 
 function mapRecurringPaymentFromRow(
@@ -30,6 +32,7 @@ function mapRecurringPaymentFromRow(
     dayOfMonth: row.day_of_month,
     isActive: row.is_active,
     type: row.type === 'income' ? 'income' : 'expense',
+    settledUntil: row.settled_until,
   }
 }
 
@@ -170,6 +173,19 @@ export async function removeRecurringPayment(paymentId: string) {
     .from('recurring_payments')
     .delete()
     .eq('id', paymentId)
+
+  if (error) {
+    throw error
+  }
+}
+
+/** Note qu'une charge est réglée jusqu'à cette date ; ne revient jamais en arrière. */
+export async function settleRecurringPayment(paymentId: string, until: string) {
+  const { error } = await supabase
+    .from('recurring_payments')
+    .update({ settled_until: until })
+    .eq('id', paymentId)
+    .lt('settled_until', until)
 
   if (error) {
     throw error

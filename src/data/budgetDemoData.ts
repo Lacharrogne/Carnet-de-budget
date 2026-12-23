@@ -1,3 +1,4 @@
+import { dayBefore } from '../lib/recurringDue'
 import { getCurrentMonthKey } from '../services/budgetStatsService'
 import type {
   Account,
@@ -238,6 +239,8 @@ export const recurringPayments: RecurringPayment[] = [
     dayOfMonth: 5,
     isActive: true,
     type: 'expense',
+    // Pas encore notée : montre la question « C’est passé ? ».
+    settledUntil: dayBefore(dateInCurrentMonth(1)),
   },
   {
     id: 'recurring-1',
@@ -248,6 +251,7 @@ export const recurringPayments: RecurringPayment[] = [
     dayOfMonth: 3,
     isActive: true,
     type: 'expense',
+    settledUntil: dateInCurrentMonth(31),
   },
   {
     id: 'recurring-2',
@@ -258,6 +262,7 @@ export const recurringPayments: RecurringPayment[] = [
     dayOfMonth: 7,
     isActive: true,
     type: 'expense',
+    settledUntil: dateInCurrentMonth(31),
   },
   {
     id: 'recurring-3',
@@ -268,6 +273,7 @@ export const recurringPayments: RecurringPayment[] = [
     dayOfMonth: 8,
     isActive: true,
     type: 'expense',
+    settledUntil: dateInCurrentMonth(31),
   },
   {
     id: 'recurring-4',
@@ -278,6 +284,7 @@ export const recurringPayments: RecurringPayment[] = [
     dayOfMonth: 1,
     isActive: true,
     type: 'income',
+    settledUntil: dateInCurrentMonth(31),
   },
 ]
 export const sinkingFunds: SinkingFund[] = [

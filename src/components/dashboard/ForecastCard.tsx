@@ -20,7 +20,7 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
     {
       label: 'Charges fixes à venir',
       value: formatOutflow(forecast.upcomingRecurring),
-      hint: 'd’ici la fin du mois',
+      hint: 'ou pas encore confirmées',
     },
     ...(forecast.upcomingRecurringIncome > 0
       ? [

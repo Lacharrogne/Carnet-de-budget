@@ -35,6 +35,7 @@ import {
   getNextPaymentLabel,
 } from '../components/recurring/recurringHelpers'
 import { RecurringPaymentFormModal } from '../components/recurring/RecurringPaymentFormModal'
+import { DuePayments } from '../components/recurring/DuePayments'
 import { RecurringPaymentCard } from '../components/recurring/RecurringPaymentCard'
 import { DetectedSubscriptions } from '../components/recurring/DetectedSubscriptions'
 import StatCard from '../components/ui/StatCard'
@@ -341,8 +342,8 @@ export default function RecurringPaymentsPage() {
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 Suivez vos abonnements, loyers, assurances et prélèvements
-                mensuels. Ce ne sont pas encore des transactions&nbsp;: elles servent
-                à prévoir ce qui va partir chaque mois.
+                mensuels. Le jour venu, le carnet vous demande si c’est passé et
+                note le mouvement pour vous.
               </p>
             </div>
 
@@ -369,6 +370,8 @@ export default function RecurringPaymentsPage() {
       </section>
 
       {!hasAccounts && <NoAccountWarning />}
+
+      <DuePayments payments={recurringPayments} />
 
       <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <StatCard

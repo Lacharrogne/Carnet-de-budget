@@ -12,6 +12,16 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-23
 
+### Charges fixes à confirmer le jour venu (#76)
+
+- **Ce qui change** : quand le jour d'une charge ou d'un revenu fixe arrive, l'accueil et la page « Abonnements » demandent « C'est passé sur votre compte ? ». Un appui note le mouvement et change le solde. On peut corriger le montant et le jour, passer le mois, ou tout noter d'un coup.
+- **Ce qui change** : si un mouvement ressemblant est déjà noté, le carnet demande si c'est le même au lieu d'en ajouter un. Même nom et même montant à moins de 10 jours : il ne demande rien.
+- **Ce qui change** : le calendrier ne montre plus deux fois une charge déjà notée. La prévision de fin de mois compte aussi les charges dont le jour est passé mais qui ne sont pas confirmées.
+- **Pourquoi** : le loyer, le salaire et les abonnements étaient à retaper chaque mois, alors que le carnet connaissait déjà leur montant et leur date.
+- **À savoir** : demande la migration `0030` (vitrine-carnet). Sans elle, rien ne s'affiche et l'ancien calcul reste en place.
+- **À savoir** : rien n'est rattrapé pour les échéances d'avant la migration, d'avant la création de la charge ou pendant une pause. Elles sont supposées déjà comptées dans le solde.
+- **À savoir** : l'identifiant du mouvement se calcule à partir de la charge et du mois (`movementIdFor`). Deux appareils qui confirment la même échéance ne créent qu'un mouvement et ne changent le solde qu'une fois. Cas non couvert : un envoi coupé en route, puis la même échéance confirmée sur un autre appareil avant la reprise ; le solde du compte est alors à vérifier.
+
 ### Grand ménage : gros fichiers découpés, code mort retiré (#75)
 
 - **Ce qui change** : rien à l'écran, sauf l'icône de l'invitation à créer un

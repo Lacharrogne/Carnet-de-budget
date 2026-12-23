@@ -44,6 +44,8 @@ export type BudgetActionTools = {
   /** Affiche le problème et le rend au formulaire. */
   fail: (message: string) => string
 
+  /** Note un mouvement, tout de suite ou dès que le réseau revient. */
+  addMovement: (transaction: Transaction) => Promise<string>
   /** À n'appeler qu'une fois tout enregistré. */
   applyBalanceUpdates: (updates: BalanceUpdate[]) => void
   saveAccountBalanceUpdates: (updates: BalanceUpdate[]) => Promise<void>

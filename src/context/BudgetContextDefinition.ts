@@ -60,6 +60,12 @@ export type BudgetContextValue = {
   updateRecurringPayment: (payment: RecurringPayment) => Promise<string>
   toggleRecurringPayment: (paymentId: string) => void
   deleteRecurringPayment: (paymentId: string) => void
+  confirmRecurringPayment: (
+    paymentId: string,
+    dueDate: string,
+    changes?: { amount?: number; date?: string },
+  ) => Promise<string>
+  skipRecurringPayment: (paymentId: string, dueDate: string) => Promise<string>
 
   addSavingGoal: (goal: SavingGoal) => Promise<string>
   updateSavingGoal: (goal: SavingGoal) => Promise<string>

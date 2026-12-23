@@ -83,6 +83,8 @@ export type RecurringPayment = {
   isActive: boolean
   /** Charge (sortie) ou revenu (entrée) récurrent. */
   type: RecurringType
+  /** Réglée jusqu’à cette date (AAAA-MM-JJ). Absent tant que la migration 0030 n’est pas passée. */
+  settledUntil?: string
 }
 
 export type SinkingFund = {

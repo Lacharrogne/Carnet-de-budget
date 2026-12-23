@@ -1,3 +1,4 @@
+import { isHandledIn } from '../lib/recurringDue'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -72,7 +73,12 @@ export default function CalendarPage() {
     return transaction.date.startsWith(monthKey)
   })
 
-  const monthRecurringItems = activeRecurringPayments.map((payment) => {
+  // Une échéance déjà notée est dans les mouvements : ne pas la montrer deux fois.
+  const plannedPayments = activeRecurringPayments.filter(
+    (payment) => !isHandledIn(payment, monthKey, transactions),
+  )
+
+  const monthRecurringItems = plannedPayments.map((payment) => {
     return createRecurringPaymentCalendarItem(payment, monthDate)
   })
 
@@ -98,7 +104,7 @@ export default function CalendarPage() {
   const calendarDays = getCalendarDays(
     monthDate,
     holderTransactions,
-    activeRecurringPayments,
+    plannedPayments,
   )
 
   const activeDaysCount = new Set([

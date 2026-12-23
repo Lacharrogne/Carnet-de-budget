@@ -1,3 +1,4 @@
+import { getExpectedThisMonth, toDateKey } from '../lib/recurringDue'
 import { budgetCategories } from '../data/budgetCategories'
 import type {
   BudgetCategory,
@@ -165,8 +166,10 @@ export function getEndOfMonthForecast({
   const dailyPace = everydayExpensesSoFar / Math.max(daysElapsed, 1)
   const projectedEverydayRest = dailyPace * daysRemaining
 
-  const upcomingPayments = recurringPayments.filter(
-    (payment) => payment.isActive && payment.dayOfMonth > daysElapsed,
+  const upcomingPayments = getExpectedThisMonth(
+    recurringPayments,
+    transactions,
+    toDateKey(today),
   )
 
   const upcomingRecurring = upcomingPayments

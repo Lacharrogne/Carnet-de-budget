@@ -48,6 +48,8 @@ import {
 } from '../components/dashboard/dashboardHelpers'
 import { getProgress } from '../components/goals/goalsHelpers'
 import { HealthScoreCard } from '../components/dashboard/HealthScoreCard'
+import { dueDateIn, toDateKey } from '../lib/recurringDue'
+import { DuePayments } from '../components/recurring/DuePayments'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { ForecastCard } from '../components/dashboard/ForecastCard'
 import {
@@ -329,9 +331,17 @@ export default function DashboardPage() {
     entitlement.daysLeft,
     SUBSCRIPTION_HUB_URL,
   )
+  const todayKey = toDateKey(new Date())
   const dailyReminders = [
     ...(trialReminder ? [trialReminder] : []),
-    ...buildBudgetReminders(allRecurringPayments, new Date(), formatCurrency),
+    // Ce qui tombe aujourd'hui est déjà demandé par la carte « À confirmer ».
+    ...buildBudgetReminders(
+      allRecurringPayments.filter(
+        (payment) => payment.settledUntil === undefined || dueDateIn(payment, todayKey) !== todayKey,
+      ),
+      new Date(),
+      formatCurrency,
+    ),
   ]
 
   return (
@@ -402,6 +412,8 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      <DuePayments payments={recurringPayments} />
 
       {setupProgress < 100 && (
         <SetupProgressSection steps={setupSteps} setupProgress={setupProgress} />
