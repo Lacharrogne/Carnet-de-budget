@@ -38,6 +38,8 @@ export type FlushResult = {
   /** Enregistrés, mais dont un solde est à vérifier. */
   doubtful: OutboxEntry[]
   refused: { entry: OutboxEntry; error: unknown }[]
+  /** Déjà notés depuis un autre appareil (même échéance) : rien n'a été écrit ici. */
+  duplicates: OutboxEntry[]
   /** Derniers soldes écrits. */
   balances: Record<string, number>
   /** Ce qui a interrompu l'envoi : il reprendra. */
@@ -157,18 +159,27 @@ export function createMovementOutbox({
   }
 
   async function sendAll(userId: string): Promise<FlushResult> {
-    const result: FlushResult = { saved: [], doubtful: [], refused: [], balances: {} }
+    const result: FlushResult = { saved: [], doubtful: [], refused: [], duplicates: [], balances: {} }
     // Relu à chaque tour : un autre onglet a pu avancer.
     for (;;) {
       const entry = list(userId).find((item) => !item.isRefused)
       if (!entry) return result
       try {
         if (!entry.isInserted) {
+          const wasSent = entry.isSent
           entry.isSent = true
           put(userId, entry)
+          let isElsewhere = false
           await insert(entry.ownerId, entry.transaction).catch((error) => {
             if (!isAlreadyThere(error)) throw error
+            // Connu dès le premier essai : un autre appareil l'a créé, et a changé les soldes.
+            isElsewhere = !wasSent
           })
+          if (isElsewhere) {
+            drop(userId, entry.transaction.id)
+            result.duplicates.push(entry)
+            continue
+          }
           entry.isInserted = true
           put(userId, entry)
         }
@@ -195,6 +206,8 @@ export function createMovementOutbox({
     list,
 
     add(userId: string, ownerId: string, transaction: Transaction) {
+      // Une échéance garde le même identifiant : un second appui ne compte pas.
+      if (list(userId).some((item) => item.transaction.id === transaction.id)) return
       const entry: OutboxEntry = {
         ownerId,
         transaction,

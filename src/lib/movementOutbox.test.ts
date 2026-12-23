@@ -152,3 +152,26 @@ describe('withWaitingBalances', () => {
     ).toBe(90)
   })
 })
+
+describe('échéance confirmée sur deux appareils', () => {
+  it('ne touche pas au solde quand le mouvement existe déjà', async () => {
+    rows = [expense('loyer-12', 30)]
+    balances.courant = 70
+    const outbox = open()
+    outbox.add(USER, USER, expense('loyer-12', 30))
+    const result = await outbox.flush(USER)
+    expect(result.duplicates).toHaveLength(1)
+    expect(balances.courant).toBe(70)
+    expect(rows).toHaveLength(1)
+    expect(outbox.list(USER)).toEqual([])
+  })
+
+  it('ignore un second appui avant l’envoi', async () => {
+    const outbox = open()
+    outbox.add(USER, USER, expense('loyer-12', 30))
+    outbox.add(USER, USER, expense('loyer-12', 30))
+    await outbox.flush(USER)
+    expect(balances.courant).toBe(70)
+    expect(rows).toHaveLength(1)
+  })
+})

@@ -94,7 +94,7 @@ const SENDING_MESSAGE =
   'Ce mouvement est en cours d’envoi. Modifiez-le une fois le réseau revenu.'
 
 /** Utilisables sur une copie : le reste repartirait de montants périmés. */
-const ALLOWED_ON_COPY = new Set(['addTransaction', 'updateTransaction', 'deleteTransaction', 'clearBudgetError'])
+const ALLOWED_ON_COPY = new Set(['confirmRecurringPayment', 'addTransaction', 'updateTransaction', 'deleteTransaction', 'clearBudgetError'])
 /** Écrivent un solde entier : ils effaceraient un mouvement encore en attente. */
 const REPLACES_BALANCES = new Set(['updateAccount', 'updateAccountBalance', 'deleteAccount', 'setAccountClosed'])
 
@@ -235,6 +235,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
     if (result.doubtful.length > 0) setBudgetError(PARTIAL_SAVE_MESSAGE)
     showWaiting()
+    // Déjà noté ailleurs : on affiche ce que contient le compte.
+    if (result.duplicates.length > 0) void reload.current()
     return result
   }, [userId, showWaiting])
 
@@ -1042,6 +1044,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }, [transactions, waitingHere])
 
   const tools: BudgetActionTools = {
+    addMovement,
     user,
     budgetOwnerId,
     setBudgetError,
