@@ -12,11 +12,7 @@ import { cents } from '../../lib/amounts'
 import {
   createTransactionId,
   getTodayDate,
-  getTransactionBalanceUpdates,
-  hydrateTransactionForBalance,
 } from '../../lib/transactionEffects'
-import { createTransaction } from '../../services/transactionsSupabaseService'
-import { PARTIAL_SAVE_MESSAGE } from './budgetMessages'
 import type { BudgetActionTools } from './budgetActionTools'
 
 /** Objectifs d’épargne et enveloppes de prévision. Recréées à chaque rendu : elles lisent l'état affiché. */
@@ -25,16 +21,12 @@ export function createGoalActions({
   budgetOwnerId,
   setBudgetError,
   accounts,
-  setTransactions,
   savingGoals,
   setSavingGoals,
   sinkingFunds,
   setSinkingFunds,
   fail,
-  applyBalanceUpdates,
-  saveAccountBalanceUpdates,
-  saveSavingGoalAmountUpdates,
-  saveSinkingFundAmountUpdates,
+  createLinkedMovement,
 }: BudgetActionTools) {
   async function addSavingGoal(goal: SavingGoal): Promise<string> {
     if (!user) {
@@ -177,49 +169,7 @@ export function createGoalActions({
 
     setBudgetError('')
 
-    let isCreated = false
-
-    try {
-      const createdTransaction = await createTransaction(
-        budgetOwnerId,
-        savingTransaction,
-      )
-      isCreated = true
-
-      const transactionToStore = hydrateTransactionForBalance(
-        createdTransaction,
-        savingTransaction,
-      )
-
-      const balanceUpdates = getTransactionBalanceUpdates(transactionToStore)
-
-      await Promise.all([
-        saveSavingGoalAmountUpdates([{ goalId: goalToUpdate.id, amount: amountToSave }]),
-        saveAccountBalanceUpdates(balanceUpdates),
-      ])
-
-      setTransactions((currentTransactions) => [
-        transactionToStore,
-        ...currentTransactions,
-      ])
-
-      applyBalanceUpdates(balanceUpdates)
-
-      return ''
-    } catch (error) {
-      console.error(
-        'Erreur lors de la mise de côté vers l’objectif Supabase :',
-        error,
-      )
-      if (isCreated) {
-        // Garder le formulaire ouvert ferait créer le mouvement une 2e fois.
-        setBudgetError(PARTIAL_SAVE_MESSAGE)
-        return ''
-      }
-      return fail(
-        `Impossible d’enregistrer cette mise de côté. ${saveAdvice(error)}`,
-      )
-    }
+    return createLinkedMovement(savingTransaction, 'Impossible d’enregistrer cette mise de côté.')
   }
 
   async function deleteSavingGoal(goalId: string) {
@@ -374,49 +324,7 @@ export function createGoalActions({
 
     setBudgetError('')
 
-    let isCreated = false
-
-    try {
-      const createdTransaction = await createTransaction(
-        budgetOwnerId,
-        savingTransaction,
-      )
-      isCreated = true
-
-      const transactionToStore = hydrateTransactionForBalance(
-        createdTransaction,
-        savingTransaction,
-      )
-
-      const balanceUpdates = getTransactionBalanceUpdates(transactionToStore)
-
-      await Promise.all([
-        saveSinkingFundAmountUpdates([{ fundId: fundToUpdate.id, amount: amountToSave }]),
-        saveAccountBalanceUpdates(balanceUpdates),
-      ])
-
-      setTransactions((currentTransactions) => [
-        transactionToStore,
-        ...currentTransactions,
-      ])
-
-      applyBalanceUpdates(balanceUpdates)
-
-      return ''
-    } catch (error) {
-      console.error(
-        'Erreur lors de la mise de côté vers le fonds Supabase :',
-        error,
-      )
-      if (isCreated) {
-        // Garder le formulaire ouvert ferait créer le mouvement une 2e fois.
-        setBudgetError(PARTIAL_SAVE_MESSAGE)
-        return ''
-      }
-      return fail(
-        `Impossible d’enregistrer cette mise de côté. ${saveAdvice(error)}`,
-      )
-    }
+    return createLinkedMovement(savingTransaction, 'Impossible d’enregistrer cette mise de côté.')
   }
 
   async function deleteSinkingFund(fundId: string) {

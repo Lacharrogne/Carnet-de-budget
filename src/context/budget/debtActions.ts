@@ -10,11 +10,7 @@ import type { Transaction } from '../../types/budget'
 import {
   createTransactionId,
   getTodayDate,
-  getTransactionBalanceUpdates,
-  hydrateTransactionForBalance,
 } from '../../lib/transactionEffects'
-import { createTransaction } from '../../services/transactionsSupabaseService'
-import { PARTIAL_SAVE_MESSAGE } from './budgetMessages'
 import type { BudgetActionTools } from './budgetActionTools'
 
 /** Dettes et remboursements. Recréées à chaque rendu : elles lisent l'état affiché. */
@@ -23,13 +19,10 @@ export function createDebtActions({
   budgetOwnerId,
   setBudgetError,
   accounts,
-  setTransactions,
   debts,
   setDebts,
   fail,
-  applyBalanceUpdates,
-  saveAccountBalanceUpdates,
-  saveDebtRemainingUpdates,
+  createLinkedMovement,
 }: BudgetActionTools) {
   async function addDebt(debt: Debt): Promise<string> {
     if (!user) {
@@ -165,49 +158,7 @@ export function createDebtActions({
 
     setBudgetError('')
 
-    let isCreated = false
-
-    try {
-      const createdTransaction = await createTransaction(
-        budgetOwnerId,
-        repaymentTransaction,
-      )
-      isCreated = true
-
-      const transactionToStore = hydrateTransactionForBalance(
-        createdTransaction,
-        repaymentTransaction,
-      )
-
-      const balanceUpdates = getTransactionBalanceUpdates(transactionToStore)
-
-      await Promise.all([
-        saveDebtRemainingUpdates([{ debtId: debtToUpdate.id, amount: -repaymentAmount }]),
-        saveAccountBalanceUpdates(balanceUpdates),
-      ])
-
-      setTransactions((currentTransactions) => [
-        transactionToStore,
-        ...currentTransactions,
-      ])
-
-      applyBalanceUpdates(balanceUpdates)
-
-      return ''
-    } catch (error) {
-      console.error(
-        'Erreur lors du remboursement de la dette Supabase :',
-        error,
-      )
-      if (isCreated) {
-        // Garder le formulaire ouvert ferait créer le mouvement une 2e fois.
-        setBudgetError(PARTIAL_SAVE_MESSAGE)
-        return ''
-      }
-      return fail(
-        `Impossible d’enregistrer ce remboursement. ${saveAdvice(error)}`,
-      )
-    }
+    return createLinkedMovement(repaymentTransaction, 'Impossible d’enregistrer ce remboursement.')
   }
 
   async function deleteDebt(debtId: string) {

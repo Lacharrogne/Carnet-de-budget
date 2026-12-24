@@ -10,6 +10,17 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-24
+
+### Un mouvement et ses soldes enregistrés ensemble (#77)
+
+- **Ce qui change** : ajouter, modifier ou supprimer un mouvement se fait en une seule écriture : la ligne, les soldes des comptes, la dette ou l'épargne liée. Tout passe, ou rien ne change.
+- **Ce qui change** : si la réponse se perd en route, le carnet renvoie la même demande sans la compter deux fois. Cela vaut aussi quand on revalide un remboursement ou une mise de côté après un échec.
+- **Pourquoi** : le carnet faisait trois à cinq écritures à la suite. Une coupure au milieu laissait un solde faux, avec le message « rechargez la page et vérifiez les soldes ».
+- **À savoir** : demande la migration `0031` (vitrine-carnet). Sans elle, l'ancien chemin sert encore. Un envoi commencé avec une méthode se termine toujours avec la même.
+- **À savoir** : règle le cas noté au #76 (envoi coupé, puis même échéance confirmée sur un autre appareil).
+- **À savoir** : la base calcule à partir du mouvement qu'elle contient, pas de celui affiché. Les règles de `transactionEffects.ts` et de `save_movement` doivent rester identiques.
+
 ## 2026-12-23
 
 ### Charges fixes à confirmer le jour venu (#76)

@@ -1,12 +1,6 @@
 import type { User } from '@supabase/supabase-js'
 import type { Dispatch, SetStateAction } from 'react'
 import type {
-  BalanceUpdate,
-  DebtRemainingUpdate,
-  SavingGoalAmountUpdate,
-  SinkingFundAmountUpdate,
-} from '../../lib/transactionEffects'
-import type {
   Account,
   MonthlyBudget,
   RecurringPayment,
@@ -46,10 +40,6 @@ export type BudgetActionTools = {
 
   /** Note un mouvement, tout de suite ou dès que le réseau revient. */
   addMovement: (transaction: Transaction) => Promise<string>
-  /** À n'appeler qu'une fois tout enregistré. */
-  applyBalanceUpdates: (updates: BalanceUpdate[]) => void
-  saveAccountBalanceUpdates: (updates: BalanceUpdate[]) => Promise<void>
-  saveDebtRemainingUpdates: (updates: DebtRemainingUpdate[]) => Promise<void>
-  saveSavingGoalAmountUpdates: (updates: SavingGoalAmountUpdate[]) => Promise<void>
-  saveSinkingFundAmountUpdates: (updates: SinkingFundAmountUpdate[]) => Promise<void>
+  /** Mouvement lié à une dette ou une épargne ; `failure` ouvre le message d'échec. */
+  createLinkedMovement: (transaction: Transaction, failure: string) => Promise<string>
 }

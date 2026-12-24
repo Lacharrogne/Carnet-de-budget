@@ -1,4 +1,5 @@
 import { cents } from './amounts'
+import type { SavedMovement } from './movementSaver'
 import { getTransactionBalanceUpdates, mergeBalanceUpdates } from './transactionEffects'
 import type { Account, Transaction } from '../types/budget'
 
@@ -13,6 +14,10 @@ import type { Account, Transaction } from '../types/budget'
  * - chaque solde est changé « de X à Y » seulement s'il vaut encore X. En
  *   reprenant, un solde à Y est déjà fait, un solde à X reste à faire. Toute
  *   autre valeur est un doute : on le signale au lieu de deviner.
+ *
+ * Depuis la migration 0031, `saveWhole` écrit tout en une fois et ce détour ne
+ * sert plus. Il reste pour une base sans la fonction, et pour finir un envoi
+ * commencé avant elle : on ne change jamais de méthode en cours de route.
  */
 export type BalanceStep = {
   accountId: string
@@ -29,6 +34,8 @@ export type OutboxEntry = {
   /** Un envoi a commencé : la base connaît peut-être déjà ce mouvement. */
   isSent: boolean
   isInserted: boolean
+  /** Envoyé d'un seul bloc (`saveWhole`) : le renvoyer tel quel ne compte rien deux fois. */
+  isWhole?: boolean
   /** La base a refusé ce mouvement : il ne partira pas tel quel. */
   isRefused?: boolean
 }
@@ -47,6 +54,8 @@ export type FlushResult = {
 }
 
 type OutboxOptions = {
+  /** Écrit la ligne et les soldes ensemble ; `null` si la base ne sait pas le faire. */
+  saveWhole?: (ownerId: string, transaction: Transaction) => Promise<SavedMovement | null>
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
   insert: (ownerId: string, transaction: Transaction) => Promise<unknown>
   readAccounts: (ownerId: string) => Promise<Pick<Account, 'id' | 'balance'>[]>
@@ -90,6 +99,7 @@ export function withWaitingBalances(accounts: Account[], entries: OutboxEntry[])
 }
 
 export function createMovementOutbox({
+  saveWhole,
   storage,
   insert,
   readAccounts,
@@ -165,6 +175,22 @@ export function createMovementOutbox({
       const entry = list(userId).find((item) => !item.isRefused)
       if (!entry) return result
       try {
+        if (saveWhole && (!entry.isSent || entry.isWhole)) {
+          entry.isSent = true
+          entry.isWhole = true
+          put(userId, entry)
+          const whole = await saveWhole(entry.ownerId, entry.transaction)
+          if (whole) {
+            drop(userId, entry.transaction.id)
+            Object.assign(result.balances, whole.accounts)
+            // Peut différer du nôtre si un autre appareil a noté la même échéance.
+            result.saved.push({ ...entry, transaction: whole.transaction ?? entry.transaction })
+            continue
+          }
+          // Rien n'a été écrit : on reprend par l'ancien chemin.
+          entry.isSent = false
+          entry.isWhole = false
+        }
         if (!entry.isInserted) {
           const wasSent = entry.isSent
           entry.isSent = true
