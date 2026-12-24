@@ -6,6 +6,8 @@ import CelebrationHost from './components/playful/CelebrationHost'
 import { initCursor } from './lib/cursorPreference'
 import './lib/pendingInvite'
 import { StrictMode } from 'react'
+import { keepPush } from './lib/push'
+import { readStoredUser, supabase } from './lib/supabaseClient'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 
@@ -59,6 +61,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     // Au calme, une fois la page affichée.
     window.setTimeout(() => void prepareOffline(), 3000)
+    window.setTimeout(
+      () => void keepPush(supabase, 'budget', readStoredUser()?.id ?? null),
+      4000,
+    )
     navigator.serviceWorker.register('/sw.js').catch((error) => {
       console.error('Échec de l’enregistrement du service worker :', error)
     })

@@ -14,6 +14,8 @@ import { useEntitlement } from '../hooks/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 import { CURRENCIES, useCurrency } from '../lib/currencyPreference'
 import PlayfulToggle from '../components/playful/PlayfulToggle'
+import PushCard from '../components/playful/PushCard'
+import { supabase } from '../lib/supabaseClient'
 import RemindersToggle from '../components/playful/RemindersToggle'
 import CursorSelector from '../components/settings/CursorSelector'
 
@@ -157,6 +159,15 @@ export default function SettingsPage() {
 
       <PlayfulToggle />
       <RemindersToggle />
+      {user && (
+        <PushCard
+          db={supabase}
+          carnet="budget"
+          userId={user.id}
+          description="Le jour d’une charge ou d’un revenu fixe, une notification vous le rappelle, même carnet fermé. Les montants n’y sont jamais écrits."
+          defaultHour={9}
+        />
+      )}
 
       {/* Devise */}
       <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">

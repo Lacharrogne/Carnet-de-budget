@@ -1,3 +1,4 @@
+import { pausePush } from '../lib/push'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 
@@ -94,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const userId = readStoredSession()?.user.id
+    await pausePush(supabase)
     const { error } = await supabase.auth.signOut()
 
     if (error && readStoredSession()) {
