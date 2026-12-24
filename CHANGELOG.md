@@ -12,6 +12,18 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-24
 
+### Notifications sur téléphone (#78)
+
+- **Ce qui change** : le jour d'une charge ou d'un revenu fixe, une notification le
+  rappelle, même carnet fermé. L'heure se choisit, et l'interrupteur est coupé
+  par défaut (Réglages).
+- **Pourquoi** : les rappels du jour ne se voyaient qu'en ouvrant le carnet.
+- **À savoir** : demande la fonction `send-push` et la migration `0033` (dépôt
+  vitrine-carnet) ; sans elles, rien n'est proposé. Le réglage vaut pour un
+  appareil. Sur iPhone, le carnet doit être sur l'écran d'accueil. Se
+  déconnecter arrête les envois sur l'appareil. Les montants n'y sont
+  jamais écrits, car un écran verrouillé se lit par-dessus l'épaule.
+
 ### Un mouvement et ses soldes enregistrés ensemble (#77)
 
 - **Ce qui change** : ajouter, modifier ou supprimer un mouvement se fait en une seule écriture : la ligne, les soldes des comptes, la dette ou l'épargne liée. Tout passe, ou rien ne change.
