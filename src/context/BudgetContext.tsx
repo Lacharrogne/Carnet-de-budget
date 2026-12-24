@@ -27,6 +27,7 @@ import {
   editTransaction,
   fetchTransactions,
   removeTransaction,
+  sendMovement,
 } from '../services/transactionsSupabaseService'
 import type {
   Account,
@@ -55,6 +56,7 @@ import { useDemoMode } from './DemoModeContext'
 import * as demoData from '../data/budgetDemoData'
 import { keepBudgetCopy, readBudgetCopy, type BudgetLists } from '../lib/budgetCopy'
 import { isNetworkDown } from '../lib/networkState'
+import { createMovementSaver, withAmounts, type SavedMovement } from '../lib/movementSaver'
 import { onReturn } from '../lib/onReturn'
 import {
   canWait,
@@ -141,7 +143,10 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 
 let lastSending: Promise<unknown> = Promise.resolve()
 
+const saver = createMovementSaver({ send: sendMovement, newId: () => crypto.randomUUID() })
+
 const outbox = createMovementOutbox({
+  saveWhole: (ownerId, transaction) => saver.save(ownerId, transaction.id, 'create', transaction),
   storage: window.localStorage,
   insert: createTransaction,
   readAccounts: fetchAccounts,
@@ -315,6 +320,16 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setAccounts((currentAccounts) =>
       updateAccountBalancesInList(currentAccounts, balanceUpdates),
     )
+  }
+
+  /** Affiche les montants que la base vient d'enregistrer. */
+  function showSavedAmounts(saved: SavedMovement) {
+    writes.current += 1
+    latestAccounts.current = withAmounts(latestAccounts.current, 'balance', saved.accounts)
+    setAccounts((current) => withAmounts(current, 'balance', saved.accounts))
+    setDebts((current) => withAmounts(current, 'remainingAmount', saved.debts))
+    setSavingGoals((current) => withAmounts(current, 'currentAmount', saved.goals))
+    setSinkingFunds((current) => withAmounts(current, 'currentAmount', saved.funds))
   }
 
   async function saveAccountBalanceUpdates(balanceUpdates: BalanceUpdate[]) {
@@ -777,9 +792,23 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       return fail(COPY_MESSAGE)
     }
 
+    return createLinkedMovement(transaction, 'Impossible de créer cette transaction.')
+  }
+
+  /** Mouvement lié à une dette ou une épargne : son montant lié change avec lui. */
+  async function createLinkedMovement(transaction: Transaction, failure: string): Promise<string> {
     let isCreated = false
 
     try {
+      const saved = await saver.create(budgetOwnerId, transaction)
+      if (saved) {
+        const { transaction: stored } = saved
+        showSavedAmounts(saved)
+        if (stored) setTransactions((current) => [stored, ...current.filter((item) => item.id !== stored.id)])
+        return ''
+      }
+
+      // Base sans la migration 0031 : une écriture après l'autre.
       const createdTransaction = await createTransaction(budgetOwnerId, transaction)
       isCreated = true
 
@@ -827,9 +856,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setBudgetError(PARTIAL_SAVE_MESSAGE)
         return ''
       }
-      return fail(
-        `Impossible de créer cette transaction. ${saveAdvice(error)}`,
-      )
+      return fail(`${failure} ${saveAdvice(error)}`)
     }
   }
 
@@ -857,6 +884,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
+      const saved = await saver.save(budgetOwnerId, updatedTransaction.id, 'update', updatedTransaction, 3)
+      if (saved?.status === 'missing') {
+        await reload.current()
+        return fail('Ce mouvement vient d’être supprimé, sur un autre appareil ou par l’autre personne.')
+      }
+      if (saved) {
+        const { transaction: stored } = saved
+        showSavedAmounts(saved)
+        if (stored) setTransactions((current) => current.map((item) => (item.id === stored.id ? stored : item)))
+        return ''
+      }
+
       const savedTransaction = await editTransaction(updatedTransaction)
 
       const transactionToStore = hydrateTransactionForBalance(
@@ -959,6 +998,19 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setBudgetError('')
 
     try {
+      const saved = await saver.save(budgetOwnerId, transactionId, 'delete', null, 3)
+      if (saved?.status === 'saved') {
+        showSavedAmounts(saved)
+        setTransactions((current) => current.filter((item) => item.id !== transactionId))
+        return
+      }
+      if (saved) {
+        // Déjà supprimé : ici, sans que la réponse nous parvienne, ou ailleurs.
+        setTransactions((current) => current.filter((item) => item.id !== transactionId))
+        await reload.current()
+        return
+      }
+
       const wasDeleted = await removeTransaction(transactionId)
 
       if (!wasDeleted) {
@@ -1058,13 +1110,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setSavingGoals,
     sinkingFunds,
     setSinkingFunds,
-    applyBalanceUpdates,
-    saveAccountBalanceUpdates,
-    saveSavingGoalAmountUpdates,
-    saveSinkingFundAmountUpdates,
+    createLinkedMovement,
     debts,
     setDebts,
-    saveDebtRemainingUpdates,
     investments,
     setInvestments,
   }

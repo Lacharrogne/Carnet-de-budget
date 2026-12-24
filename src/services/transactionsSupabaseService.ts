@@ -1,4 +1,5 @@
 import { readAllRows } from '../lib/readAllRows'
+import type { MovementAction, SavedMovement } from '../lib/movementSaver'
 import { supabase } from '../lib/supabaseClient'
 import type {
   BudgetCategoryId,
@@ -41,6 +42,25 @@ function mapTransactionFromRow(row: TransactionRow): Transaction {
   }
 }
 
+function toColumns(transaction: Transaction) {
+  const isTransfer = transaction.type === 'transfer'
+
+  return {
+    account_id: transaction.accountId,
+    to_account_id: isTransfer ? transaction.toAccountId ?? null : null,
+    linked_debt_id: transaction.linkedDebtId ?? null,
+    linked_saving_goal_id: transaction.linkedSavingGoalId ?? null,
+    linked_sinking_fund_id: transaction.linkedSinkingFundId ?? null,
+    title: transaction.title,
+    amount: transaction.amount,
+    type: transaction.type,
+    category: transaction.category,
+    date: transaction.date,
+    note: transaction.note ?? null,
+    is_recurring: isTransfer ? false : transaction.isRecurring ?? false,
+  }
+}
+
 export async function fetchTransactions(userId: string) {
   const data = await readAllRows<TransactionRow>((from, to) => supabase
       .from('transactions')
@@ -62,26 +82,13 @@ export async function createTransaction(
   userId: string,
   transaction: Transaction,
 ) {
-  const isTransfer = transaction.type === 'transfer'
-
   const { data, error } = await supabase
     .from('transactions')
     .insert({
       // Choisi ici : renvoyer un mouvement dont la réponse s'est perdue ne le double pas.
       ...(isUuid(transaction.id) ? { id: transaction.id } : {}),
       user_id: userId,
-      account_id: transaction.accountId,
-      to_account_id: isTransfer ? transaction.toAccountId ?? null : null,
-      linked_debt_id: transaction.linkedDebtId ?? null,
-      linked_saving_goal_id: transaction.linkedSavingGoalId ?? null,
-      linked_sinking_fund_id: transaction.linkedSinkingFundId ?? null,
-      title: transaction.title,
-      amount: transaction.amount,
-      type: transaction.type,
-      category: transaction.category,
-      date: transaction.date,
-      note: transaction.note ?? null,
-      is_recurring: isTransfer ? false : transaction.isRecurring ?? false,
+      ...toColumns(transaction),
     })
     .select('*')
     .single()
@@ -94,24 +101,9 @@ export async function createTransaction(
 }
 
 export async function editTransaction(transaction: Transaction) {
-  const isTransfer = transaction.type === 'transfer'
-
   const { data, error } = await supabase
     .from('transactions')
-    .update({
-      account_id: transaction.accountId,
-      to_account_id: isTransfer ? transaction.toAccountId ?? null : null,
-      linked_debt_id: transaction.linkedDebtId ?? null,
-      linked_saving_goal_id: transaction.linkedSavingGoalId ?? null,
-      linked_sinking_fund_id: transaction.linkedSinkingFundId ?? null,
-      title: transaction.title,
-      amount: transaction.amount,
-      type: transaction.type,
-      category: transaction.category,
-      date: transaction.date,
-      note: transaction.note ?? null,
-      is_recurring: isTransfer ? false : transaction.isRecurring ?? false,
-    })
+    .update(toColumns(transaction))
     .eq('id', transaction.id)
     .select('*')
     .single()
@@ -136,4 +128,39 @@ export async function removeTransaction(transactionId: string): Promise<boolean>
   }
 
   return (data ?? []).length > 0
+}
+
+type SavedMovementRow = Omit<SavedMovement, 'transaction' | 'status'> & {
+  status: SavedMovement['status']
+  transaction: TransactionRow | null
+}
+
+/** Un mouvement et ses soldes en une seule écriture (migration 0031). */
+export async function sendMovement(
+  ownerId: string,
+  id: string,
+  action: MovementAction,
+  transaction: Transaction | null,
+): Promise<SavedMovement> {
+  const { data, error } = await supabase.rpc('save_movement', {
+    p_owner: ownerId,
+    p_id: id,
+    p_action: action,
+    p_row: transaction ? toColumns(transaction) : null,
+  })
+
+  if (error) {
+    throw error
+  }
+
+  const { status, transaction: row, accounts, debts, goals, funds } = data as Partial<SavedMovementRow>
+
+  return {
+    status: status ?? 'saved',
+    transaction: row ? mapTransactionFromRow(row) : null,
+    accounts: accounts ?? {},
+    debts: debts ?? {},
+    goals: goals ?? {},
+    funds: funds ?? {},
+  }
 }

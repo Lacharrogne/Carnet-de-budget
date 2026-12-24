@@ -23,8 +23,9 @@ async function attempt<T>(run: () => T): Promise<T> {
   return value
 }
 
-const open = () =>
+const open = (saveWhole?: Parameters<typeof createMovementOutbox>[0]['saveWhole']) =>
   createMovementOutbox({
+    saveWhole,
     storage: {
       getItem: (key) => stored.get(key) ?? null,
       setItem: (key, value) => void stored.set(key, value),
@@ -171,6 +172,67 @@ describe('échéance confirmée sur deux appareils', () => {
     outbox.add(USER, USER, expense('loyer-12', 30))
     outbox.add(USER, USER, expense('loyer-12', 30))
     await outbox.flush(USER)
+    expect(balances.courant).toBe(70)
+    expect(rows).toHaveLength(1)
+  })
+})
+
+describe('ligne et soldes écrits d’un seul bloc', () => {
+  /** La fonction SQL : ne change rien si le mouvement existe déjà. */
+  const whole = async (_: string, transaction: Transaction) => {
+    const known = rows.find((row) => row.id === transaction.id)
+    await attempt(() => {
+      if (known) return
+      rows.push(transaction)
+      balances.courant -= transaction.amount
+    })
+    return {
+      status: known ? ('already' as const) : ('saved' as const),
+      transaction: known ?? transaction,
+      accounts: { courant: balances.courant },
+      debts: {},
+      goals: {},
+      funds: {},
+    }
+  }
+
+  it.each(['avant', 'après'] as const)('coupure %s l’écriture : compté une fois', async (when) => {
+    failure = { at: 1, when }
+    const outbox = open(whole)
+    outbox.add(USER, USER, expense('m1', 30))
+    expect((await outbox.flush(USER)).error).toBeTruthy()
+    const result = await outbox.flush(USER)
+    expect(result.balances).toEqual({ courant: 70 })
+    expect(balances.courant).toBe(70)
+    expect(rows).toHaveLength(1)
+    expect(outbox.list(USER)).toEqual([])
+  })
+
+  it('envoi coupé, puis la même échéance confirmée ailleurs : comptée une fois', async () => {
+    failure = { at: 1, when: 'avant' }
+    const outbox = open(whole)
+    outbox.add(USER, USER, expense('loyer-12', 30))
+    await outbox.flush(USER)
+    await whole('proche', expense('loyer-12', 30, { title: 'Loyer (proche)' }))
+    const result = await outbox.flush(USER)
+    expect(balances.courant).toBe(70)
+    expect(result.saved[0].transaction.title).toBe('Loyer (proche)')
+  })
+
+  it('sans la fonction en base, reprend l’ancien chemin', async () => {
+    const outbox = open(async () => null)
+    outbox.add(USER, USER, expense('m1', 30))
+    expect((await outbox.flush(USER)).saved).toHaveLength(1)
+    expect(balances.courant).toBe(70)
+  })
+
+  it('finit à l’ancienne un envoi commencé avant la fonction', async () => {
+    failure = { at: 2, when: 'après' }
+    const before = open()
+    before.add(USER, USER, expense('m1', 30))
+    await before.flush(USER)
+    expect(balances.courant).toBe(70)
+    await open(whole).flush(USER)
     expect(balances.courant).toBe(70)
     expect(rows).toHaveLength(1)
   })
