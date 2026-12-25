@@ -258,3 +258,10 @@ test('la devise choisie remplace l’euro sur les comptes, les placements et les
     await expect(page.locator('main')).not.toContainText('€')
   }
 })
+
+test('se déconnecter ne ferme que la session de cet appareil', async ({ page }) => {
+  await page.goto('/reglages')
+  const logout = page.waitForRequest(/\/auth\/v1\/logout/)
+  await page.locator('main').getByRole('button', { name: 'Se déconnecter' }).click()
+  expect((await logout).url()).toContain('scope=local')
+})
