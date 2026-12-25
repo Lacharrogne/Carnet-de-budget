@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Échéance d'un objectif comptée en jours du calendrier (#84)
+
+- **Ce qui change** : le nombre de jours restants ne change plus en milieu de journée, et un objectif n'est « dépassé » que le lendemain de sa date. Le jour même, la carte dit « aujourd'hui ».
+- **Pourquoi** : un objectif pour demain affichait « 2 jours » le matin et « 1 jour » l'après-midi ; le jour même, il était annoncé « dépassé » dès midi.
+
 ### Montants écrits à l'anglaise (#83)
 
 - **Ce qui change** : « 1,234.56 » tapé ou collé dans un montant donne 1 234,56 €. Une écriture ambiguë comme « 12,34.5 » est refusée avec le message habituel.

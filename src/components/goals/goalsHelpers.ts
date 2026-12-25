@@ -1,3 +1,5 @@
+import { localDateKey } from '../../lib/dateKey'
+import { daysBetween } from '../../lib/reminders'
 import type { SavingGoal, SinkingFund } from '../../types/budget'
 
 export type GoalFormValues = {
@@ -139,11 +141,10 @@ export function getDeadlinePlan(
   remainingAmount: number,
   nowMs: number,
 ): DeadlinePlan {
-  const dayMs = 24 * 60 * 60 * 1000
-  const target = new Date(`${deadline}T12:00:00`).getTime()
-  const daysLeft = Math.ceil((target - nowMs) / dayMs)
+  // En jours du calendrier : le nombre ne doit pas changer entre le matin et le soir.
+  const daysLeft = daysBetween(localDateKey(new Date(nowMs)), deadline.slice(0, 10))
 
-  if (daysLeft <= 0) {
+  if (daysLeft < 0) {
     return { isPast: true, daysLeft, monthsLeft: 0, monthlyNeeded: 0 }
   }
 

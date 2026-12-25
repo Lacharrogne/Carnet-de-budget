@@ -146,8 +146,10 @@ export function GoalCard({
                   <span className="tabular font-black">
                     {formatCurrency(remainingAmount)}
                   </span>{' '}
-                  à mettre de côté en {deadlinePlan.daysLeft} jour
-                  {deadlinePlan.daysLeft > 1 ? 's' : ''}.
+                  à mettre de côté{' '}
+                  {deadlinePlan.daysLeft === 0
+                    ? 'aujourd’hui.'
+                    : `en ${deadlinePlan.daysLeft} jour${deadlinePlan.daysLeft > 1 ? 's' : ''}.`}
                 </>
               )}
             </p>
