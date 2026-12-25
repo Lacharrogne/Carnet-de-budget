@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, Copy, Link2, LogOut, Share2, UserMinus, Users } from 'lucide-react'
 
 import ConfirmActionModal from '../ui/ConfirmActionModal'
 import { useAuth } from '../../context/useAuth'
+import { cancelPendingInvites, fetchPendingInvite } from '../../services/budgetSharingService'
 import { useBudgetSpace } from '../../context/useBudgetSpace'
 import {
   buildInviteUrl,
@@ -41,6 +42,23 @@ export default function BudgetSharingCard() {
     null,
   )
 
+  // Un lien déjà créé reste valable : on le remontre, pour le renvoyer ou l'annuler.
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId || !isSharingAvailable) return
+    let isCurrent = true
+    fetchPendingInvite()
+      .then((code) => {
+        if (isCurrent && code) setInviteUrl(buildInviteUrl(window.location.origin, code))
+      })
+      .catch(() => {
+        // Sans réseau : la carte propose simplement un nouveau lien.
+      })
+    return () => {
+      isCurrent = false
+    }
+  }, [userId, isSharingAvailable])
+
   if (!user) return null
 
   const { members, joined } = splitShares(user.id, shares)
@@ -54,6 +72,20 @@ export default function BudgetSharingCard() {
       setInviteUrl(buildInviteUrl(window.location.origin, code))
     } catch (err) {
       setError(inviteErrorMessage(err instanceof Error ? err.message : ''))
+    } finally {
+      setIsCreating(false)
+    }
+  }
+
+  async function handleCancelInvite() {
+    setIsCreating(true)
+    setError('')
+    try {
+      await cancelPendingInvites(user!.id)
+      setInviteUrl('')
+      setCopied(false)
+    } catch {
+      setError('Le lien n’a pas pu être annulé, il reste valable. Réessayez dans un instant.')
     } finally {
       setIsCreating(false)
     }
@@ -165,6 +197,14 @@ export default function BudgetSharingCard() {
                     </button>
                   ) : null}
                 </div>
+                <button
+                  type="button"
+                  onClick={handleCancelInvite}
+                  disabled={isCreating}
+                  className="rounded-xl px-3 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60"
+                >
+                  Annuler ce lien
+                </button>
               </div>
             ) : (
               <button
