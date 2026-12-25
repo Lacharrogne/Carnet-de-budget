@@ -96,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const userId = readStoredSession()?.user.id
     await pausePush(supabase)
-    const { error } = await supabase.auth.signOut()
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
 
     if (error && readStoredSession()) {
       setAuthError(needsNetwork)
