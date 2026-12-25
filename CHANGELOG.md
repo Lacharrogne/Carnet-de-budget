@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Montants écrits à l'anglaise (#83)
+
+- **Ce qui change** : « 1,234.56 » tapé ou collé dans un montant donne 1 234,56 €. Une écriture ambiguë comme « 12,34.5 » est refusée avec le message habituel.
+- **Pourquoi** : pendant un second essai du site en ligne, « 1,234.56 » s'est enregistré à 1,23 €, sans avertissement.
+- **À savoir** : l'import de relevé lisait déjà les deux écritures. Une virgule seule reste une décimale (« 1,234 » = 1,23 €).
+
 ### Corrections après un essai complet sur le site en ligne (#82)
 
 - **Ce qui change** :
