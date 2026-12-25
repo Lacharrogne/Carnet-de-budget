@@ -12,9 +12,12 @@ export function cents(value: number): number {
   return Math.sign(value) * (Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100)
 }
 
-/** Nombre tapé à la française (« 1 234,56 », « 1.234,56 ») ; 0 si vide, NaN si illisible. */
+/** Nombre tapé (« 1 234,56 », « 1.234,56 », « 1,234.56 ») ; 0 si vide, NaN si illisible. */
 export function parseDecimal(text: string): number {
   const compact = text.replace(/\s/g, '')
+  // Point après la virgule : écriture anglaise, la virgule sépare les milliers.
+  if (/^-?\d{1,3}(,\d{3})+\.\d*$/.test(compact)) return Number(compact.replace(/,/g, ''))
+  if (/,.*\./.test(compact)) return NaN
   return Number(compact.includes(',') ? compact.replace(/\./g, '').replace(',', '.') : compact)
 }
 
