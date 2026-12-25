@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CalendarCheck, Check } from 'lucide-react'
 
 import { useBudgetData } from '../../context/useBudgetData'
+import { useDemoMode } from '../../context/DemoModeContext'
 import { useSaving } from '../../hooks/useSaving'
 import { getDuePayments, toDateKey, type DuePayment } from '../../lib/recurringDue'
 import { getCategoryById } from '../../services/budgetStatsService'
@@ -23,6 +24,7 @@ const signed = ({ payment }: DuePayment) =>
 export function DuePayments({ payments }: { payments: RecurringPayment[] }) {
   const { accounts, transactions, confirmRecurringPayment, skipRecurringPayment } = useBudgetData()
   const { isSaving, save } = useSaving()
+  const { isDemo } = useDemoMode()
   const [toAdjust, setToAdjust] = useState<DuePayment | null>(null)
   const [showAll, setShowAll] = useState(false)
   const [message, setMessage] = useState('')
@@ -45,7 +47,8 @@ export function DuePayments({ payments }: { payments: RecurringPayment[] }) {
   async function run(action: () => Promise<string>, done: string) {
     setProblem('')
     setMessage('')
-    if (await save(action, setProblem)) setMessage(done)
+    // En démo, rien n'est noté : une fenêtre l'explique déjà.
+    if ((await save(action, setProblem)) && !isDemo) setMessage(done)
   }
 
   const confirm = (item: DuePayment) =>

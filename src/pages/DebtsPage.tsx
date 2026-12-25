@@ -276,7 +276,7 @@ export default function DebtsPage() {
     const emoji = formValues.emoji.trim() || '💳'
     const totalAmount = parseAmount(formValues.totalAmount)
     const remainingAmount = parseAmount(formValues.remainingAmount)
-    const monthlyPayment = parseAmount(formValues.monthlyPayment)
+    const monthlyPayment = formValues.monthlyPayment.trim() ? parseAmount(formValues.monthlyPayment) : 0
     const interestRate = parseDecimal(formValues.interestRate)
 
     if (!title) {
@@ -300,8 +300,9 @@ export default function DebtsPage() {
       return
     }
 
-    if (!Number.isFinite(monthlyPayment) || monthlyPayment <= 0) {
-      setFormError('Ajoutez une mensualité supérieure à 0 €.')
+    // Une somme due à un proche se rembourse souvent sans mensualité fixe.
+    if (!Number.isFinite(monthlyPayment) || monthlyPayment < 0) {
+      setFormError('Vérifiez la mensualité, ou laissez-la à zéro.')
       return
     }
 
@@ -517,15 +518,15 @@ export default function DebtsPage() {
 
             <div className="rounded-2xl bg-emerald-50 p-5">
               <p className="text-sm font-semibold text-emerald-700">
-                Logique propre
+                Remboursements
               </p>
 
               <p className="mt-2 text-xl font-black text-emerald-950">
-                Plus d’argent imaginaire
+                Reliés à vos comptes
               </p>
 
               <p className="mt-2 text-sm text-emerald-800">
-                Chaque remboursement retire réellement l’argent d’un compte et
+                Chaque remboursement retire l’argent d’un compte et
                 diminue la dette.
               </p>
             </div>
@@ -617,7 +618,7 @@ export default function DebtsPage() {
         <ConfirmActionModal
           eyebrow="Suppression"
           title="Supprimer cette dette ?"
-          description={`Vous êtes sur le point de supprimer "${debtToDelete.title}". Cette action retirera cette dette de votre suivi.`}
+          description={`Vous êtes sur le point de supprimer «\u00a0${debtToDelete.title}\u00a0». Cette action retirera cette dette de votre suivi.`}
           confirmLabel="Supprimer la dette"
           cancelLabel="Annuler"
           icon={<Trash2 className="h-5 w-5" />}

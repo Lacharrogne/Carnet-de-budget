@@ -1,4 +1,4 @@
-import type { BudgetCategoryId, Transaction } from '../types/budget'
+import type { BudgetCategoryId, Transaction, TransactionType } from '../types/budget'
 
 /**
  * Auto-catégorisation d'une transaction à partir de son libellé.
@@ -27,31 +27,31 @@ export function normalizeLabel(label: string): string {
 const RULES: { category: BudgetCategoryId; keywords: string[] }[] = [
   {
     category: 'salary',
-    keywords: ['salaire', 'paie', 'paye', 'remuneration', 'employeur', 'traitement'],
+    keywords: ['salaire', 'paie', 'paye', 'remuneration', 'employeur', 'traitement', 'prime', 'caf', 'france travail', 'pole emploi', 'allocation', 'retraite'],
   },
   {
     category: 'subscriptions',
     keywords: [
       'netflix', 'spotify', 'deezer', 'canal', 'disney', 'prime video',
       'amazon prime', 'youtube premium', 'adobe', 'icloud', 'microsoft 365',
-      'office 365', 'abonnement', 'free ', 'orange', 'sfr', 'bouygues', 'sosh',
-      'red by sfr', 'dropbox', 'audible', 'molotov',
+      'office 365', 'abonnement', 'free', 'free mobile', 'orange', 'sfr', 'bouygues', 'sosh',
+      'red by sfr', 'canal plus', 'canalplus', 'dropbox', 'audible', 'molotov',
     ],
   },
   {
     category: 'transport',
     keywords: [
-      'sncf', 'uber', 'bolt', 'blablacar', 'ratp', 'navigo', 'velib', 'lime',
-      'essence', 'carburant', 'total', 'totalenergies', 'esso', 'shell', 'bp ',
+      'sncf', 'uber', 'bolt', 'taxi', 'bus', 'metro', 'train', 'garage', 'blablacar', 'ratp', 'navigo', 'velib', 'lime',
+      'essence', 'carburant', 'total', 'totalenergies', 'esso', 'shell', 'bp',
       'station service', 'parking', 'peage', 'autoroute', 'vinci', 'sanef',
-      'aire de', 'flixbus', 'ouigo',
+      'flixbus', 'ouigo',
     ],
   },
   {
     category: 'groceries',
     keywords: [
       'carrefour', 'leclerc', 'lidl', 'auchan', 'intermarche', 'monoprix',
-      'franprix', 'casino', 'super u', 'hyper u', 'supermarche', 'aldi',
+      'franprix', 'casino', 'super u', 'hyper u', 'u express', 'courses', 'marche', 'supermarche', 'aldi',
       'biocoop', 'picard', 'grand frais', 'naturalia', 'cora', 'g20', 'spar',
     ],
   },
@@ -60,7 +60,7 @@ const RULES: { category: BudgetCategoryId; keywords: string[] }[] = [
     keywords: [
       'restaurant', 'resto', 'mcdo', 'mcdonald', 'burger', 'kfc', 'pizza',
       'sushi', 'uber eats', 'deliveroo', 'just eat', 'boulangerie', 'cafe',
-      'brasserie', 'starbucks', 'subway', 'traiteur', 'kebab', 'bar ',
+      'brasserie', 'starbucks', 'subway', 'traiteur', 'kebab', 'bar', 'pret a manger',
     ],
   },
   {
@@ -76,15 +76,15 @@ const RULES: { category: BudgetCategoryId; keywords: string[] }[] = [
     keywords: [
       'loyer', 'edf', 'engie', 'gdf', 'veolia', 'suez', 'electricite',
       'assurance habitation', 'foncia', 'syndic', 'charges', 'nexity',
-      'total energies gaz', 'eau ', 'gaz ',
+      'total energies gaz', 'eau', 'gaz',
     ],
   },
   {
     category: 'shopping',
     keywords: [
-      'amazon', 'zara', 'h&m', 'zalando', 'fnac', 'darty', 'boulanger',
+      'amazon', 'amzn', 'zara', 'h m', 'hm', 'zalando', 'fnac', 'darty', 'boulanger',
       'ikea', 'action', 'primark', 'sephora', 'decathlon', 'leroy merlin',
-      'cdiscount', 'aliexpress', 'vinted', 'shein', 'kiabi', 'gifi', 'normal',
+      'cdiscount', 'aliexpress', 'vinted', 'shein', 'kiabi', 'gifi',
     ],
   },
   {
@@ -92,7 +92,7 @@ const RULES: { category: BudgetCategoryId; keywords: string[] }[] = [
     keywords: [
       'cinema', 'ugc', 'pathe', 'theatre', 'musee', 'concert', 'steam',
       'playstation', 'nintendo', 'xbox', 'spotify concerts', 'fitness',
-      'basic fit', 'salle de sport', 'piscine', 'bowling', 'parc',
+      'basic fit', 'salle de sport', 'piscine', 'bowling', 'parc', 'jeu video',
     ],
   },
   {
@@ -147,13 +147,36 @@ export function buildHistoryIndex(
   return index
 }
 
-function matchKeywords(normalized: string): BudgetCategoryId | null {
-  for (const rule of RULES) {
-    if (rule.keywords.some((keyword) => normalized.includes(keyword))) {
-      return rule.category
+/** Mots de banque, sans rapport avec ce qui est acheté (« PAIEMENT CB 12/03 »). */
+const BANK_WORDS =
+  /\b(?:paiement|achat|carte|cb|prlv|prelevement|sepa|virement|vir|inst|facture|fact|du|recu|emis|europeen|par|web|mobile payment|contactless|sans contact)\b/g
+
+const words = (label: string) =>
+  ` ${label.replace(BANK_WORDS, ' ').replace(/\s+/g, ' ').trim()} `
+
+/** Le mot entier, au pluriel près : « lime » n'est pas dans « alimentation ». */
+const hasWord = (text: string, keyword: string) =>
+  text.includes(` ${keyword} `) || text.includes(` ${keyword}s `)
+
+/**
+ * Le mot-clé le plus long gagne : « Uber Eats » est un restaurant, pas un trajet,
+ * et « crédit immobilier » pèse plus que « crédit ».
+ */
+function matchKeywords(normalized: string, type?: TransactionType): BudgetCategoryId | null {
+  const text = words(normalized)
+  let best: { category: BudgetCategoryId; length: number } | null = null
+
+  for (const { category, keywords } of RULES) {
+    // Un salaire ne se dépense pas ; un remboursement de Carrefour n'est pas une course.
+    if (type === 'expense' && category === 'salary') continue
+    if (type === 'income' && category !== 'salary') continue
+    for (const keyword of keywords) {
+      if (keyword.length > (best?.length ?? 0) && hasWord(text, keyword)) {
+        best = { category, length: keyword.length }
+      }
     }
   }
-  return null
+  return best?.category ?? null
 }
 
 /**
@@ -163,6 +186,7 @@ function matchKeywords(normalized: string): BudgetCategoryId | null {
 export function suggestCategory(
   label: string,
   historyIndex?: Map<string, BudgetCategoryId>,
+  type?: TransactionType,
 ): BudgetCategoryId | null {
   const normalized = normalizeLabel(label)
   if (!normalized) return null
@@ -171,11 +195,13 @@ export function suggestCategory(
     const exact = historyIndex.get(normalized)
     if (exact) return exact
 
-    // Rapprochement souple : un libellé connu contenu dans le nouveau.
-    for (const [key, category] of historyIndex) {
-      if (key.length >= 4 && normalized.includes(key)) return category
+    // Rapprochement souple : le plus long libellé connu, en mots entiers.
+    let known = ''
+    for (const key of historyIndex.keys()) {
+      if (key.length >= 4 && key.length > known.length && ` ${normalized} `.includes(` ${key} `)) known = key
     }
+    if (known) return historyIndex.get(known) ?? null
   }
 
-  return matchKeywords(normalized)
+  return matchKeywords(normalized, type)
 }

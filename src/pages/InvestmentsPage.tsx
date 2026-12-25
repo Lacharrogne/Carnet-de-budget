@@ -226,9 +226,8 @@ export default function InvestmentsPage() {
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-                Suivez vos ETF, actions, cryptos et autres placements. Vous
-                pouvez maintenant ajouter, modifier, ajuster la valeur actuelle
-                ou supprimer un investissement.
+                Suivez vos ETF, actions, cryptos et autres placements.
+                Mettez à jour leur valeur quand vous voulez voir le gain.
               </p>
             </div>
 
@@ -414,7 +413,7 @@ export default function InvestmentsPage() {
         <ConfirmActionModal
           eyebrow="Suppression"
           title="Supprimer cet investissement ?"
-          description={`Vous êtes sur le point de supprimer "${investmentToDelete.title}". Ce placement sera retiré du suivi temporaire actuel.`}
+          description={`Vous êtes sur le point de supprimer «\u00a0${investmentToDelete.title}\u00a0». Il ne comptera plus dans votre patrimoine.`}
           confirmLabel="Supprimer le placement"
           cancelLabel="Annuler"
           icon={<Trash2 className="h-5 w-5" />}

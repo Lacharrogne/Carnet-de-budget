@@ -42,7 +42,7 @@ export type SpendingPace = {
   /** Cumul du mois précédent, sur tout le mois. */
   previous: number[]
   currentTotal: number
-  /** Dépensé le mois précédent à la même date (null si le mois est fini). */
+  /** Dépensé le mois précédent à la même date (null si le mois est fini, ou si le précédent est vide). */
   previousAtSameDay: number | null
   /** Dernier jour connu du mois affiché (1–31). */
   lastDay: number
@@ -72,7 +72,7 @@ export function buildSpendingPace(transactions: Transaction[], monthKey: string,
     current,
     previous,
     currentTotal,
-    previousAtSameDay: isCurrentMonth ? previous[Math.min(lastDay, previous.length) - 1] ?? 0 : null,
+    previousAtSameDay: isCurrentMonth && previous.some((total) => total > 0) ? previous[Math.min(lastDay, previous.length) - 1] ?? 0 : null,
     lastDay,
     isCurrentMonth,
   }

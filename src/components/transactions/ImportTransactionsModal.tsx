@@ -3,7 +3,9 @@ import { FileUp, Upload, X } from 'lucide-react'
 
 import { budgetCategories } from '../../data/budgetCategories'
 import {
-  guessColumn,
+  decodeCsv,
+  findKnownRows,
+  guessColumns,
   parseAmountFlexible,
   parseCsv,
   parseDateFlexible,
@@ -59,10 +61,13 @@ export default function ImportTransactionsModal({
   const [debitCol, setDebitCol] = useState(-1)
   const [creditCol, setCreditCol] = useState(-1)
 
-  const [excluded, setExcluded] = useState<Set<number>>(new Set())
+  // Lignes dont la case a été touchée : l'inverse de ce qui était proposé.
+  const [toggled, setToggled] = useState<Set<number>>(new Set())
+  const [done, setDone] = useState<Set<number>>(new Set())
   const [overrides, setOverrides] = useState<Map<number, BudgetCategoryId>>(
     new Map(),
   )
+  const [importId] = useState(() => `import-${Date.now()}`)
   const [importing, setImporting] = useState(false)
   const [progress, setProgress] = useState(0)
 
@@ -75,7 +80,7 @@ export default function ImportTransactionsModal({
     setError('')
     const reader = new FileReader()
     reader.onload = () => {
-      const result = parseCsv(String(reader.result ?? ''))
+      const result = parseCsv(decodeCsv(reader.result as ArrayBuffer))
       if (result.headers.length === 0 || result.rows.length === 0) {
         setError('Fichier vide ou illisible. Vérifiez que c’est bien un CSV.')
         return
@@ -84,24 +89,20 @@ export default function ImportTransactionsModal({
       setFileName(file.name)
 
       // Devine les colonnes.
-      setDateCol(guessColumn(result.headers, ['date']))
-      setLabelCol(
-        guessColumn(result.headers, ['libelle', 'label', 'nature', 'description', 'operation', 'intitule']),
-      )
-      const debit = guessColumn(result.headers, ['debit'])
-      const credit = guessColumn(result.headers, ['credit'])
-      const montant = guessColumn(result.headers, ['montant', 'amount', 'valeur'])
+      const { date, label, amount, debit, credit } = guessColumns(result.headers)
+      setDateCol(date)
+      setLabelCol(label)
       if (debit >= 0 && credit >= 0) {
         setAmountMode('split')
         setDebitCol(debit)
         setCreditCol(credit)
       } else {
         setAmountMode('single')
-        setAmountCol(montant >= 0 ? montant : -1)
+        setAmountCol(amount)
       }
     }
     reader.onerror = () => setError('Impossible de lire le fichier.')
-    reader.readAsText(file, 'utf-8')
+    reader.readAsArrayBuffer(file)
   }
 
   const preview = useMemo<PreviewRow[]>(() => {
@@ -125,7 +126,7 @@ export default function ImportTransactionsModal({
       if (!date || !label || signed === null || signed === 0) return
 
       const type: 'income' | 'expense' = signed >= 0 ? 'income' : 'expense'
-      const suggested = suggestCategory(label, historyIndex)
+      const suggested = suggestCategory(label, historyIndex, type)
       const category =
         overrides.get(index) ??
         suggested ??
@@ -136,7 +137,24 @@ export default function ImportTransactionsModal({
     return rows
   }, [parsed, dateCol, labelCol, amountMode, amountCol, debitCol, creditCol, overrides, historyIndex])
 
-  const included = preview.filter((row) => !excluded.has(row.index))
+  // Déjà notées sur ce compte : décochées d'office, sinon un second import
+  // compterait tout en double. Une ligne importée à l'instant est déjà réglée.
+  const known = useMemo(
+    () =>
+      findKnownRows(
+        preview.filter((row) => !done.has(row.index)),
+        existingTransactions.filter((transaction) => !transaction.id.startsWith(importId)),
+        accountId,
+      ),
+    [preview, done, existingTransactions, accountId, importId],
+  )
+  const isIncluded = (index: number) => !done.has(index) && known.has(index) === toggled.has(index)
+  const included = preview.filter((row) => isIncluded(row.index))
+  const account = accounts.find((item) => item.id === accountId)
+  const change = included.reduce(
+    (total, row) => total + (row.type === 'income' ? row.amount : -row.amount),
+    0,
+  )
 
   async function handleImport() {
     if (!accountId || included.length === 0) return
@@ -144,7 +162,7 @@ export default function ImportTransactionsModal({
     setProgress(0)
 
     const toCreate: Transaction[] = included.map((row, i) => ({
-      id: `import-${Date.now()}-${i}`,
+      id: `${importId}-${Date.now()}-${i}`,
       title: row.label,
       amount: row.amount,
       type: row.type,
@@ -154,22 +172,22 @@ export default function ImportTransactionsModal({
       note: 'Importé depuis un relevé',
     }))
 
-    for (const [done, transaction] of toCreate.entries()) {
+    for (const [count, transaction] of toCreate.entries()) {
       const problem = await onImport([transaction])
 
       if (problem) {
         // Les lignes déjà passées sont décochées : relancer reprend à la suite.
-        setExcluded(new Set([...excluded, ...included.slice(0, done).map((row) => row.index)]))
+        setDone(new Set([...done, ...included.slice(0, count).map((row) => row.index)]))
         setError(
-          done > 0
-            ? `${done} opération${done > 1 ? 's' : ''} sur ${toCreate.length} importée${done > 1 ? 's' : ''}. ${problem} Relancez l’import pour ajouter les suivantes.`
+          count > 0
+            ? `${count} opération${count > 1 ? 's' : ''} sur ${toCreate.length} importée${count > 1 ? 's' : ''}. ${problem} Relancez l’import pour ajouter les suivantes.`
             : problem,
         )
         setImporting(false)
         return
       }
 
-      setProgress(done + 1)
+      setProgress(count + 1)
     }
 
     onClose()
@@ -386,6 +404,14 @@ export default function ImportTransactionsModal({
                   à importer
                 </p>
 
+                {known.size > 0 && (
+                  <p className="mb-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm text-slate-600">
+                    {known.size} ligne{known.size > 1 ? 's' : ''} déjà notée{known.size > 1 ? 's' : ''} sur
+                    ce compte (même jour, même montant){known.size > 1 ? ' sont décochées' : ' est décochée'}.
+                    Cochez-{known.size > 1 ? 'les' : 'la'} si ce n’est pas le même mouvement.
+                  </p>
+                )}
+
                 {preview.length === 0 ? (
                   <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
                     Aucune ligne exploitable. Vérifiez le mappage des colonnes
@@ -405,18 +431,20 @@ export default function ImportTransactionsModal({
                       </thead>
                       <tbody>
                         {preview.slice(0, 100).map((row) => {
-                          const isIncluded = !excluded.has(row.index)
+                          const isChecked = isIncluded(row.index)
                           return (
                             <tr
                               key={row.index}
-                              className={`border-t border-stone-100 ${isIncluded ? '' : 'opacity-40'}`}
+                              className={`border-t border-stone-100 ${isChecked ? '' : 'opacity-40'}`}
                             >
                               <td className="px-3 py-2">
                                 <input
                                   type="checkbox"
-                                  checked={isIncluded}
+                                  checked={isChecked}
+                                  disabled={done.has(row.index)}
+                                  aria-label={`Importer ${row.label}`}
                                   onChange={() =>
-                                    setExcluded((prev) => {
+                                    setToggled((prev) => {
                                       const next = new Set(prev)
                                       if (next.has(row.index)) next.delete(row.index)
                                       else next.add(row.index)
@@ -427,7 +455,7 @@ export default function ImportTransactionsModal({
                                 />
                               </td>
                               <td className="whitespace-nowrap px-3 py-2 text-slate-500">
-                                {row.date}
+                                {row.date.split('-').reverse().join('/')}
                               </td>
                               <td className="max-w-[12rem] truncate px-3 py-2 font-semibold text-slate-900">
                                 {row.label}
@@ -470,7 +498,15 @@ export default function ImportTransactionsModal({
                 {preview.length > 100 && (
                   <p className="mt-2 text-xs text-slate-500">
                     (Aperçu limité à 100 lignes. Les {preview.length}{' '}
-                    lignes valides seront toutes importées.)
+                    lignes valides seront importées, sauf celles déjà notées.)
+                  </p>
+                )}
+                {account && included.length > 0 && (
+                  <p className="mt-3 text-sm text-slate-600">
+                    Solde de «&nbsp;{account.name}&nbsp;»&nbsp;: {formatCurrency(account.balance)} avant,{' '}
+                    <strong className="text-slate-950">{formatCurrency(account.balance + change)}</strong>{' '}
+                    après l’import. Si le solde actuel compte déjà ces opérations, corrigez-le
+                    ensuite dans Comptes.
                   </p>
                 )}
               </div>
@@ -485,7 +521,8 @@ export default function ImportTransactionsModal({
               type="button"
               onClick={() => {
                 setParsed(null)
-                setExcluded(new Set())
+                setToggled(new Set())
+                setDone(new Set())
                 setOverrides(new Map())
               }}
               className="text-sm font-bold text-slate-500 transition hover:text-slate-800"

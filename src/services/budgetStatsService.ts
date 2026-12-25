@@ -77,7 +77,8 @@ export function getBudgetUsages(
 
       let status: BudgetUsage['status'] = 'safe'
 
-      if (percentage >= 100) {
+      // Dépensé pile la limite : le budget est tenu, pas dépassé.
+      if (Math.round(spent * 100) > Math.round(budget.limit * 100)) {
         status = 'danger'
       } else if (percentage >= 75) {
         status = 'warning'

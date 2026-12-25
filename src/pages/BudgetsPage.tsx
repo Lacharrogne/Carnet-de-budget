@@ -442,6 +442,7 @@ export default function BudgetsPage() {
                     percentage={budget.percentage}
                     status={budget.status}
                     average={getAverageSpending(transactions, budget.category.id, monthKey)}
+                    monthKey={monthKey}
                     onLimitChange={handleLimitChange}
                   />
                 ))

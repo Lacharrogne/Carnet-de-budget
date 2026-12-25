@@ -15,6 +15,8 @@ import {
   WalletCards,
 } from 'lucide-react'
 import { useBudgetData } from '../context/useBudgetData'
+import { readDismissedKeys } from '../lib/dismissedKeys'
+import { getNetWorth } from '../lib/netWorth'
 import { useHolderFilter } from '../context/useHolderFilter'
 import {
   filterAccountsByHolder,
@@ -212,17 +214,10 @@ export default function DashboardPage() {
     .filter((account) => account.type !== 'investment')
     .reduce((total, account) => total + account.balance, 0)
 
-  const totalDebts = debts.reduce((total, debt) => {
-    return total + debt.remainingAmount
-  }, 0)
+  const netWorth = getNetWorth(visibleAccounts, investments, debts).net
 
-  const totalInvestments = investments.reduce((total, investment) => {
-    return total + investment.currentValue
-  }, 0)
-
-  const netWorth = liquidAccountsTotal + totalInvestments - totalDebts
-
-  const budgetUsages = getBudgetUsages(transactions, monthlyBudgets, monthKey)
+  // Une limite vaut pour tout le foyer : on y compare les dépenses de tous.
+  const budgetUsages = getBudgetUsages(allTransactions, monthlyBudgets, monthKey)
 
   const totalBudgetLimit = budgetUsages.reduce((total, budget) => {
     return total + budget.limit
@@ -310,10 +305,11 @@ export default function DashboardPage() {
     monthKey,
   })
 
+  const dismissedKeys = readDismissedKeys()
   const subscriptionCandidatesCount = detectSubscriptions(
     transactions,
-    recurringPayments,
-  ).length
+    allRecurringPayments,
+  ).filter(({ key }) => !dismissedKeys.includes(key)).length
 
   const financialTips = getFinancialTips({
     monthlyIncome,

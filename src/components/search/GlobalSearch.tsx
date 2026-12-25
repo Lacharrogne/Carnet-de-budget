@@ -4,8 +4,9 @@ import { CreditCard, Search, X } from 'lucide-react'
 
 import { useBudgetData } from '../../context/useBudgetData'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { getCategoryById } from '../../services/budgetStatsService'
+import { NO_FILTERS, filterMovements, matchesWords } from '../../lib/movementFilter'
 import { normalizeLabel } from '../../services/categorizationService'
+import { getTransactionCategory, getTransactionDateLabel } from '../transactions/transactionsHelpers'
 import { formatCurrency } from '../../utils/formatCurrency'
 
 type Props = {
@@ -23,22 +24,17 @@ export default function GlobalSearch({ onClose }: Props) {
   const accountResults = useMemo(() => {
     if (normalized.length < 1) return []
     return accounts
-      .filter((account) => normalizeLabel(account.name).includes(normalized))
+      .filter((account) => matchesWords(account.name, normalized))
       .slice(0, 5)
   }, [accounts, normalized])
 
   const transactionResults = useMemo(() => {
     if (normalized.length < 2) return []
-    return [...transactions]
-      .filter((transaction) => {
-        const haystack = normalizeLabel(
-          `${transaction.title} ${transaction.note ?? ''}`,
-        )
-        return haystack.includes(normalized)
-      })
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 8)
-  }, [transactions, normalized])
+    return filterMovements(transactions, { ...NO_FILTERS, search: query }, {
+      accountName: (id) => accounts.find((account) => account.id === id)?.name ?? '',
+      categoryName: (id) => getTransactionCategory(id).name,
+    }).slice(0, 8)
+  }, [transactions, accounts, normalized, query])
 
   const accountName = (id: string) =>
     accounts.find((account) => account.id === id)?.name ?? ''
@@ -75,7 +71,8 @@ export default function GlobalSearch({ onClose }: Props) {
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher une transaction, un compte…"
+            aria-label="Rechercher"
+            placeholder="Nom, montant, catégorie, compte…"
             className="h-9 w-full bg-transparent text-base font-medium text-slate-900 outline-none placeholder:text-slate-400"
           />
           <button
@@ -139,7 +136,7 @@ export default function GlobalSearch({ onClose }: Props) {
                 Transactions
               </p>
               {transactionResults.map((transaction) => {
-                const category = getCategoryById(transaction.category)
+                const category = getTransactionCategory(transaction.category)
                 return (
                   <button
                     key={transaction.id}
@@ -155,13 +152,13 @@ export default function GlobalSearch({ onClose }: Props) {
                         {transaction.title}
                       </span>
                       <span className="block text-xs text-slate-500">
-                        {transaction.date} · {accountName(transaction.accountId)}
+                        {getTransactionDateLabel(transaction.date)} · {accountName(transaction.accountId)}
                       </span>
                     </span>
                     <span
                       className={`shrink-0 text-sm font-black ${transaction.type === 'income' ? 'text-emerald-700' : 'text-slate-900'}`}
                     >
-                      {transaction.type === 'income' ? '+' : '−'}
+                      {transaction.type === 'income' ? '+' : transaction.type === 'transfer' ? '↔ ' : '−'}
                       {formatCurrency(transaction.amount)}
                     </span>
                   </button>

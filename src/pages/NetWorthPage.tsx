@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { isClosed } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
+import { getNetWorth } from '../lib/netWorth'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { filterAccountsByHolder } from '../lib/holderFilter'
 import { formatCurrency } from '../utils/formatCurrency'
@@ -43,42 +44,24 @@ export default function NetWorthPage() {
     return account.type !== 'investment'
   })
 
-  const investmentAccounts = accounts.filter((account) => {
-    return account.type === 'investment'
-  })
-
-  const totalLiquidAssets = liquidAccounts.reduce((total, account) => {
-    return total + account.balance
-  }, 0)
-
-  const ignoredInvestmentAccountsTotal = investmentAccounts.reduce(
-    (total, account) => {
-      return total + account.balance
-    },
-    0,
-  )
-
-  const totalInvestments = investments.reduce((total, investment) => {
-    return total + investment.currentValue
-  }, 0)
+  const worth = getNetWorth(accounts, investments, debts)
+  const totalLiquidAssets = worth.liquid
+  const totalInvestments = worth.investments
 
   const totalInvestedAmount = investments.reduce((total, investment) => {
     return total + investment.investedAmount
   }, 0)
 
-  const investmentGain = totalInvestments - totalInvestedAmount
+  const investmentGain = investments.length > 0 ? totalInvestments - totalInvestedAmount : 0
 
   const investmentReturn =
     totalInvestedAmount > 0
       ? Math.round((investmentGain / totalInvestedAmount) * 100)
       : 0
 
-  const totalDebts = debts.reduce((total, debt) => {
-    return total + debt.remainingAmount
-  }, 0)
-
-  const totalAssets = totalLiquidAssets + totalInvestments
-  const netWorth = totalAssets - totalDebts
+  const totalDebts = worth.debts
+  const totalAssets = worth.assets
+  const netWorth = worth.net
 
   const reservedInGoals = savingGoals.reduce((total, goal) => {
     return total + goal.currentAmount
@@ -131,9 +114,9 @@ export default function NetWorthPage() {
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 Le patrimoine net additionne vos comptes liquides et vos
-                investissements détaillés, puis retire les dettes restantes. Les
-                comptes de type investissement ne sont pas recomptés pour éviter
-                les doublons avec les placements détaillés.
+                investissements, puis retire les dettes restantes. Un compte de
+                type investissement n’est pas recompté si vous détaillez déjà
+                vos placements.
               </p>
             </div>
 
@@ -192,7 +175,7 @@ export default function NetWorthPage() {
         />
       </section>
 
-      {ignoredInvestmentAccountsTotal > 0 && (
+      {worth.ignored > 0 && (
         <section className="rounded-3xl border border-amber-100 bg-amber-50 p-5 text-amber-900">
           <div className="flex items-start gap-4">
             <div className="rounded-2xl bg-amber-100 p-3 text-amber-700">
@@ -205,7 +188,7 @@ export default function NetWorthPage() {
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-amber-800">
-                Vous avez <span className="tabular">{formatCurrency(ignoredInvestmentAccountsTotal)}</span> dans
+                Vous avez <span className="tabular">{formatCurrency(worth.ignored)}</span> dans
                 des comptes de type investissement. Comme la page Investissements
                 suit déjà les placements en détail, ces comptes ne sont pas
                 ajoutés au patrimoine net pour éviter de compter deux fois la

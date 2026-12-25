@@ -15,7 +15,7 @@ import {
   parseTransactionPrefill,
   PREFILL_PARAM_KEYS,
 } from '../lib/transactionPrefill'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import {
   ArrowDownLeft,
   ArrowRightLeft,
@@ -50,14 +50,12 @@ import {
   exportTransactionsToPdf,
 } from '../services/exportService'
 import type {
-  BudgetCategoryId,
   Transaction,
   TransactionType,
 } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
 import { burstAtCenter } from '../lib/playful'
 import {
-  type SortOption,
   type TransactionFormValues,
   transferCategory,
   PAGE_SIZE,
@@ -71,7 +69,16 @@ import {
   parseAmount,
 } from '../components/transactions/transactionsHelpers'
 import { TransactionCard } from '../components/transactions/TransactionCard'
-import { amountOf } from '../lib/amounts'
+import {
+  NO_FILTERS,
+  filterMovements,
+  hasFilters,
+  readMovementFilters,
+  sumMovements,
+  writeMovementFilters,
+  type MovementFilters,
+  type SortOption,
+} from '../lib/movementFilter'
 import { getFrequentTransactions } from '../lib/spendingHabits'
 import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
@@ -139,18 +146,6 @@ export default function TransactionsPage() {
     selectedHolder,
   )
 
-  const [searchTerm, setSearchTerm] = useState(
-    () => new URLSearchParams(window.location.search).get('q') ?? '',
-  )
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
-  const [amountMin, setAmountMin] = useState('')
-  const [amountMax, setAmountMax] = useState('')
-  const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all')
-  const [categoryFilter, setCategoryFilter] = useState<'all' | BudgetCategoryId>(
-    'all',
-  )
-  const [sortOption, setSortOption] = useState<SortOption>('newest')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [formValues, setFormValues] = useState<TransactionFormValues>(() =>
     getDefaultFormValues(accounts),
@@ -165,6 +160,25 @@ export default function TransactionsPage() {
   const [showDraftNotice, setShowDraftNotice] = useState(false)
   const hasRestoredDraft = useRef(false)
   const [searchParams, setSearchParams] = useSearchParams()
+  const { key: locationKey, state: locationState } = useLocation()
+
+  // Les filtres vivent dans l'adresse : ils restent après un rechargement, et
+  // la recherche générale ou un budget peuvent ouvrir la page déjà filtrée.
+  const [filters, setFilters] = useState(() => readMovementFilters(searchParams))
+  const [knownLocation, setKnownLocation] = useState(locationKey)
+  if (knownLocation !== locationKey) {
+    setKnownLocation(locationKey)
+    if (!locationState?.isFiltering) setFilters(readMovementFilters(searchParams))
+  }
+
+  function changeFilters(changes: Partial<MovementFilters>) {
+    const next = { ...filters, ...changes }
+    setFilters(next)
+    setSearchParams((current) => writeMovementFilters(current, next), {
+      replace: true,
+      state: { isFiltering: true },
+    })
+  }
 
   // Restauration du brouillon au chargement (cas typique : on a quitté l'app
   // en pleine saisie puis on y revient → la page a été rechargée). On rouvre
@@ -240,7 +254,7 @@ export default function TransactionsPage() {
     [allTransactions, accounts],
   )
   const suggestCategoryForTitle = useCallback(
-    (title: string) => suggestCategory(title, historyIndex),
+    (title: string, type: TransactionType) => suggestCategory(title, historyIndex, type),
     [historyIndex],
   )
 
@@ -254,41 +268,13 @@ export default function TransactionsPage() {
   ])
   const displayedFormValues = normalizeFormValues(formValues, formAccounts)
 
-  const totalIncome = localTransactions
-    .filter((transaction) => transaction.type === 'income')
-    .reduce((total, transaction) => total + transaction.amount, 0)
-
-  const totalExpenses = localTransactions
-    .filter((transaction) => transaction.type === 'expense')
-    .reduce((total, transaction) => total + transaction.amount, 0)
-
-  const transferCount = localTransactions.filter((transaction) => {
-    return transaction.type === 'transfer'
-  }).length
-
-  const netBalance = totalIncome - totalExpenses
-
-  const normalizedSearch = searchTerm.trim().toLowerCase()
+  const totals = sumMovements(localTransactions)
 
   function clearActionParam() {
     const nextSearchParams = new URLSearchParams(searchParams)
     nextSearchParams.delete('action')
     setSearchParams(nextSearchParams, { replace: true })
   }
-
-  function resetFilters() {
-    setSearchTerm('')
-    setDateFrom('')
-    setDateTo('')
-    setAmountMin('')
-    setAmountMax('')
-    setTypeFilter('all')
-    setCategoryFilter('all')
-    setSortOption('newest')
-  }
-
-  const minAmount = amountOf(amountMin)
-  const maxAmount = amountOf(amountMax)
 
   function getAccountName(accountId?: string) {
     if (!accountId) {
@@ -307,75 +293,16 @@ export default function TransactionsPage() {
     ? budgetCategories
     : [...budgetCategories, transferCategory]
 
-  const filteredTransactions = [...localTransactions]
-    .filter((transaction) => {
-      const category = getTransactionCategory(transaction.category)
-      const sourceAccountName = getAccountName(transaction.accountId)
-      const destinationAccountName = getAccountName(transaction.toAccountId)
-
-      const matchesSearch =
-        normalizedSearch.length === 0 ||
-        transaction.title.toLowerCase().includes(normalizedSearch) ||
-        category.name.toLowerCase().includes(normalizedSearch) ||
-        sourceAccountName.toLowerCase().includes(normalizedSearch) ||
-        destinationAccountName.toLowerCase().includes(normalizedSearch) ||
-        Boolean(transaction.note?.toLowerCase().includes(normalizedSearch))
-
-      const matchesType =
-        typeFilter === 'all' || transaction.type === typeFilter
-
-      const matchesCategory =
-        categoryFilter === 'all' || transaction.category === categoryFilter
-
-      const matchesDate =
-        (!dateFrom || transaction.date >= dateFrom) &&
-        (!dateTo || transaction.date <= dateTo)
-
-      const matchesAmount =
-        (minAmount === null ||
-          Number.isNaN(minAmount) ||
-          transaction.amount >= minAmount) &&
-        (maxAmount === null ||
-          Number.isNaN(maxAmount) ||
-          transaction.amount <= maxAmount)
-
-      return (
-        matchesSearch &&
-        matchesType &&
-        matchesCategory &&
-        matchesDate &&
-        matchesAmount
-      )
-    })
-    .sort((firstTransaction, secondTransaction) => {
-      if (sortOption === 'newest') {
-        return secondTransaction.date.localeCompare(firstTransaction.date)
-      }
-
-      if (sortOption === 'oldest') {
-        return firstTransaction.date.localeCompare(secondTransaction.date)
-      }
-
-      if (sortOption === 'highest') {
-        return secondTransaction.amount - firstTransaction.amount
-      }
-
-      return firstTransaction.amount - secondTransaction.amount
-    })
-
-  const hasActiveFilters =
-    searchTerm.trim().length > 0 ||
-    dateFrom !== '' ||
-    dateTo !== '' ||
-    amountMin.trim() !== '' ||
-    amountMax.trim() !== '' ||
-    typeFilter !== 'all' ||
-    categoryFilter !== 'all' ||
-    sortOption !== 'newest'
+  const filteredTransactions = filterMovements(localTransactions, filters, {
+    accountName: getAccountName,
+    categoryName: (category) => getTransactionCategory(category).name,
+  })
+  const selection = sumMovements(filteredTransactions)
+  const hasActiveFilters = hasFilters(filters)
 
   // Pagination : réinitialise le nombre visible dès qu'un filtre change
   // (ajustement d'état pendant le rendu, sans effet).
-  const filtersKey = `${normalizedSearch}|${dateFrom}|${dateTo}|${amountMin}|${amountMax}|${typeFilter}|${categoryFilter}|${sortOption}`
+  const filtersKey = JSON.stringify(filters)
   const [paginationKey, setPaginationKey] = useState(filtersKey)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
@@ -412,17 +339,9 @@ export default function TransactionsPage() {
       return
     }
 
-    const income = filteredTransactions
-      .filter((transaction) => transaction.type === 'income')
-      .reduce((total, transaction) => total + transaction.amount, 0)
-
-    const expenses = filteredTransactions
-      .filter((transaction) => transaction.type === 'expense')
-      .reduce((total, transaction) => total + transaction.amount, 0)
-
     const opened = exportTransactionsToPdf({
       rows: buildExportRows(),
-      totals: { income, expenses, net: income - expenses },
+      totals: selection,
       subtitle: exportSubtitle,
     })
 
@@ -587,16 +506,16 @@ export default function TransactionsPage() {
 
   const deleteDescription =
     transactionToDelete?.type === 'transfer'
-      ? `Vous êtes sur le point de supprimer "${transactionToDelete.title}". Le virement entre "${getAccountName(
+      ? `Vous êtes sur le point de supprimer «\u00a0${transactionToDelete.title}\u00a0». Le virement entre «\u00a0${getAccountName(
           transactionToDelete.accountId,
-        )}" et "${getAccountName(
+        )}\u00a0» et «\u00a0${getAccountName(
           transactionToDelete.toAccountId,
-        )}" sera annulé et les soldes seront corrigés.`
-      : `Vous êtes sur le point de supprimer "${
+        )}\u00a0» sera annulé et les soldes seront corrigés.`
+      : `Vous êtes sur le point de supprimer «\u00a0${
           transactionToDelete?.title ?? ''
-        }". Le solde du compte "${getAccountName(
+        }\u00a0». Le solde du compte «\u00a0${getAccountName(
           transactionToDelete?.accountId,
-        )}" sera automatiquement corrigé.`
+        )}\u00a0» sera automatiquement corrigé.`
 
   return (
     <div className="space-y-6">
@@ -675,16 +594,16 @@ export default function TransactionsPage() {
             <StatCard
               title="Nombre total"
               value={String(localTransactions.length)}
-              description={`${transferCount} virement${
-                transferCount > 1 ? 's' : ''
-              } interne${transferCount > 1 ? 's' : ''}`}
+              description={`${totals.transfers} virement${
+                totals.transfers > 1 ? 's' : ''
+              } interne${totals.transfers > 1 ? 's' : ''}`}
               icon={<ReceiptText className="h-5 w-5" />}
               variant="emerald"
             />
 
             <StatCard
               title="Revenus"
-              value={formatCurrency(totalIncome)}
+              value={formatCurrency(totals.income)}
               description="Total des entrées d’argent"
               icon={<ArrowUpRight className="h-5 w-5" />}
               variant="blue"
@@ -692,7 +611,7 @@ export default function TransactionsPage() {
 
             <StatCard
               title="Dépenses"
-              value={formatCurrency(totalExpenses)}
+              value={formatCurrency(totals.expenses)}
               description="Total des sorties d’argent"
               icon={<ArrowDownLeft className="h-5 w-5" />}
               variant="rose"
@@ -700,7 +619,7 @@ export default function TransactionsPage() {
 
             <StatCard
               title="Solde net"
-              value={formatCurrency(netBalance)}
+              value={formatCurrency(totals.net)}
               description="Revenus moins dépenses"
               icon={<ArrowRightLeft className="h-5 w-5" />}
               variant="amber"
@@ -722,7 +641,7 @@ export default function TransactionsPage() {
               {hasActiveFilters && (
                 <button
                   type="button"
-                  onClick={resetFilters}
+                  onClick={() => changeFilters(NO_FILTERS)}
                   className="pop-btn pop-btn-secondary pop-btn-sm"
                 >
                   <XCircle className="h-4 w-4" />
@@ -736,9 +655,10 @@ export default function TransactionsPage() {
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
 
                 <input
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Rechercher : loyer, courses, salaire, livret..."
+                  value={filters.search}
+                  onChange={(event) => changeFilters({ search: event.target.value })}
+                  aria-label="Rechercher une transaction"
+                  placeholder="Nom, note, montant, compte…"
                   className="pop-field pl-12 pr-4"
                 />
               </label>
@@ -748,9 +668,9 @@ export default function TransactionsPage() {
 
                 <select
                   aria-label="Filtrer par type"
-                  value={typeFilter}
+                  value={filters.type}
                   onChange={(event) =>
-                    setTypeFilter(event.target.value as 'all' | TransactionType)
+                    changeFilters({ type: event.target.value as MovementFilters['type'] })
                   }
                   className="pop-field pl-12 pr-4"
                 >
@@ -766,9 +686,9 @@ export default function TransactionsPage() {
 
                 <select
                   aria-label="Filtrer par catégorie"
-                  value={categoryFilter}
+                  value={filters.category}
                   onChange={(event) =>
-                    setCategoryFilter(event.target.value as 'all' | BudgetCategoryId)
+                    changeFilters({ category: event.target.value as MovementFilters['category'] })
                   }
                   className="pop-field pl-12 pr-4"
                 >
@@ -787,9 +707,9 @@ export default function TransactionsPage() {
 
                 <select
                   aria-label="Trier les transactions"
-                  value={sortOption}
+                  value={filters.sort}
                   onChange={(event) =>
-                    setSortOption(event.target.value as SortOption)
+                    changeFilters({ sort: event.target.value as SortOption })
                   }
                   className="pop-field pl-12 pr-4"
                 >
@@ -801,7 +721,23 @@ export default function TransactionsPage() {
               </label>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {allAccounts.length > 1 && (
+              <select
+                aria-label="Filtrer par compte"
+                value={filters.accountId}
+                onChange={(event) => changeFilters({ accountId: event.target.value })}
+                className="pop-field mt-3 md:max-w-sm"
+              >
+                <option value="">Tous les comptes</option>
+                {allAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.emoji} {account.name}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <label className="block">
                 <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
                   Du
@@ -809,9 +745,9 @@ export default function TransactionsPage() {
 
                 <input
                   type="date"
-                  value={dateFrom}
-                  max={dateTo || undefined}
-                  onChange={(event) => setDateFrom(event.target.value)}
+                  value={filters.from}
+                  max={filters.to || undefined}
+                  onChange={(event) => changeFilters({ from: event.target.value })}
                   aria-label="Date de début"
                   className="pop-field"
                 />
@@ -824,9 +760,9 @@ export default function TransactionsPage() {
 
                 <input
                   type="date"
-                  value={dateTo}
-                  min={dateFrom || undefined}
-                  onChange={(event) => setDateTo(event.target.value)}
+                  value={filters.to}
+                  min={filters.from || undefined}
+                  onChange={(event) => changeFilters({ to: event.target.value })}
                   aria-label="Date de fin"
                   className="pop-field"
                 />
@@ -840,8 +776,8 @@ export default function TransactionsPage() {
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={amountMin}
-                  onChange={(event) => setAmountMin(event.target.value)}
+                  value={filters.min}
+                  onChange={(event) => changeFilters({ min: event.target.value })}
                   placeholder="0"
                   aria-label="Montant minimum"
                   className="pop-field"
@@ -856,8 +792,8 @@ export default function TransactionsPage() {
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={amountMax}
-                  onChange={(event) => setAmountMax(event.target.value)}
+                  value={filters.max}
+                  onChange={(event) => changeFilters({ max: event.target.value })}
                   placeholder="—"
                   aria-label="Montant maximum"
                   className="pop-field"
@@ -877,6 +813,19 @@ export default function TransactionsPage() {
                   {filteredTransactions.length} résultat
                   {filteredTransactions.length > 1 ? 's' : ''}
                 </h2>
+
+                {hasActiveFilters && filteredTransactions.length > 0 && (
+                  <p className="mt-1 text-sm font-bold text-slate-700">
+                    {[
+                      selection.expenses > 0 && `${formatCurrency(selection.expenses)} dépensés`,
+                      selection.income > 0 && `${formatCurrency(selection.income)} reçus`,
+                      selection.transfers > 0 &&
+                        `${selection.transfers} virement${selection.transfers > 1 ? 's' : ''}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
 
                 <p className="mt-1 text-sm text-slate-500">
                   {hasActiveFilters

@@ -128,15 +128,28 @@ export function GoalCard({
             </p>
           ) : (
             <p>
-              Pour y arriver à temps, mettez environ{' '}
-              <span className="tabular font-black">
-                {formatCurrency(deadlinePlan.monthlyNeeded)}
-              </span>{' '}
-              de côté par mois.{' '}
-              <span className="text-violet-700/80">
-                Encore {deadlinePlan.monthsLeft} mois (
-                {deadlinePlan.daysLeft} jours).
-              </span>
+              {deadlinePlan.monthsLeft > 1 ? (
+                <>
+                  Pour y arriver à temps, mettez environ{' '}
+                  <span className="tabular font-black">
+                    {formatCurrency(deadlinePlan.monthlyNeeded)}
+                  </span>{' '}
+                  de côté par mois.{' '}
+                  <span className="text-violet-700/80">
+                    Encore {deadlinePlan.monthsLeft} mois (
+                    {deadlinePlan.daysLeft} jours).
+                  </span>
+                </>
+              ) : (
+                <>
+                  Il reste{' '}
+                  <span className="tabular font-black">
+                    {formatCurrency(remainingAmount)}
+                  </span>{' '}
+                  à mettre de côté en {deadlinePlan.daysLeft} jour
+                  {deadlinePlan.daysLeft > 1 ? 's' : ''}.
+                </>
+              )}
             </p>
           )}
         </div>

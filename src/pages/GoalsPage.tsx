@@ -534,7 +534,7 @@ export default function GoalsPage() {
 
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
                 Suivez vos projets, vos fonds d’amortissement et votre
-                progression. Quand vous mettez de côté, l’argent sort maintenant
+                progression. Quand vous mettez de côté, l’argent sort
                 d’un vrai compte et crée une transaction d’épargne.
               </p>
             </div>
@@ -765,7 +765,7 @@ export default function GoalsPage() {
         <ConfirmActionModal
           eyebrow="Suppression"
           title="Supprimer cet objectif ?"
-          description={`Vous êtes sur le point de supprimer "${goalToDelete.title}". Cet objectif sera retiré du suivi actuel.`}
+          description={`Vous êtes sur le point de supprimer «\u00a0${goalToDelete.title}\u00a0». Les mouvements déjà notés et vos soldes ne changent pas.`}
           confirmLabel="Supprimer l’objectif"
           cancelLabel="Annuler"
           icon={<Trash2 className="h-5 w-5" />}
@@ -779,7 +779,7 @@ export default function GoalsPage() {
         <ConfirmActionModal
           eyebrow="Suppression"
           title="Supprimer ce fonds ?"
-          description={`Vous êtes sur le point de supprimer "${fundToDelete.title}". Ce fonds d’amortissement sera retiré du suivi actuel.`}
+          description={`Vous êtes sur le point de supprimer «\u00a0${fundToDelete.title}\u00a0». Les mouvements déjà notés et vos soldes ne changent pas.`}
           confirmLabel="Supprimer le fonds"
           cancelLabel="Annuler"
           icon={<Trash2 className="h-5 w-5" />}

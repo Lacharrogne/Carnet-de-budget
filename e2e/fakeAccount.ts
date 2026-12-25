@@ -114,14 +114,15 @@ export class FakeAccount {
     const rows = this.rows(target)
     const selected = rows.filter((row) => matches(row, url.searchParams))
 
-    if (method === 'GET') {
+    // `HEAD` : une simple demande de nombre de lignes.
+    if (method === 'GET' || method === 'HEAD') {
       const from = Number(url.searchParams.get('offset') ?? 0)
       const size = Number(url.searchParams.get('limit') ?? 1000)
       return send(selected.slice(from, from + size))
     }
     if (method === 'DELETE') {
       this.tables[target] = rows.filter((row) => !selected.includes(row))
-      return send([])
+      return send(selected)
     }
     if (method === 'PATCH') {
       for (const row of selected) Object.assign(row, request.postDataJSON())

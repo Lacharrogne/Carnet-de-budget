@@ -1,3 +1,4 @@
+import { localDateKey } from '../lib/dateKey'
 import { getCategoryById } from './budgetStatsService'
 import type {
   BudgetCategoryId,
@@ -11,7 +12,7 @@ import type {
  * On repère les dépenses qui reviennent régulièrement (même libellé, montant
  * stable, sur plusieurs mois) et qui ne sont pas encore suivies comme charges
  * fixes. L'idée : proposer à l'utilisateur de les transformer en abonnement
- * en un clic, sans rien deviner à sa place.
+ * directement, sans rien deviner à sa place.
  */
 
 export type SubscriptionCandidate = {
@@ -82,6 +83,11 @@ function getMonthKey(isoDate: string) {
   return isoDate.slice(0, 7)
 }
 
+function monthNumber(monthKey: string) {
+  const [year, month] = monthKey.split('-').map(Number)
+  return year * 12 + month
+}
+
 function getDayOfMonth(isoDate: string) {
   const day = Number(isoDate.slice(8, 10))
   return Number.isFinite(day) && day >= 1 ? Math.min(day, 28) : 1
@@ -90,11 +96,15 @@ function getDayOfMonth(isoDate: string) {
 export function detectSubscriptions(
   transactions: Transaction[],
   recurringPayments: RecurringPayment[],
+  today = localDateKey(),
 ): SubscriptionCandidate[] {
   // Libellés déjà suivis comme charges fixes (pour ne rien proposer en double).
-  const trackedTitles = new Set(
-    recurringPayments.map((payment) => normalizeTitle(payment.title)),
-  )
+  const trackedTitles = recurringPayments
+    .map((payment) => normalizeTitle(payment.title))
+    .filter(Boolean)
+  // « PRLV SEPA NETFLIX COM » est la charge « Netflix ».
+  const isTracked = (key: string) =>
+    trackedTitles.some((title) => ` ${key} `.includes(` ${title} `) || ` ${title} `.includes(` ${key} `))
 
   const groups = new Map<string, Transaction[]>()
 
@@ -105,7 +115,7 @@ export function detectSubscriptions(
 
     const key = normalizeTitle(transaction.title)
 
-    if (key.length < 2 || trackedTitles.has(key)) {
+    if (key.length < 2 || isTracked(key)) {
       continue
     }
 
@@ -125,6 +135,20 @@ export function detectSubscriptions(
 
     // Un abonnement, c'est au moins deux prélèvements sur deux mois distincts.
     if (months.size < 2) {
+      continue
+    }
+
+    // Une baguette à prix fixe trois fois par semaine n'est pas un abonnement.
+    if (group.length > months.size + 1) {
+      continue
+    }
+
+    // Les mois se suivent (un oubli toléré), et le dernier paiement est récent :
+    // un abonnement arrêté l'an dernier ne revient pas dans les propositions.
+    const monthNumbers = [...months].map(monthNumber).sort((a, b) => a - b)
+    const last = monthNumbers[monthNumbers.length - 1]
+    const span = last - monthNumbers[0] + 1
+    if (span > months.size + 1 || monthNumber(today.slice(0, 7)) - last > 1) {
       continue
     }
 

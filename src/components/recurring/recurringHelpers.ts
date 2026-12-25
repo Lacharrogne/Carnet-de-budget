@@ -1,3 +1,4 @@
+import { dueDateIn, toDateKey } from '../../lib/recurringDue'
 import type {
   Account,
   BudgetCategoryId,
@@ -76,29 +77,15 @@ export function getSafeDayOfMonth(dayOfMonth: number, date: Date) {
   return Math.min(dayOfMonth, getLastDayOfMonth(date))
 }
 
-export function getDaysBeforePayment(dayOfMonth: number) {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  const safeDayThisMonth = getSafeDayOfMonth(dayOfMonth, today)
-  const nextPaymentDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    safeDayThisMonth,
-  )
-
-  if (nextPaymentDate < today) {
-    const nextMonthDate = new Date(today.getFullYear(), today.getMonth() + 1, 1)
-    const safeDayNextMonth = getSafeDayOfMonth(dayOfMonth, nextMonthDate)
-
-    nextPaymentDate.setFullYear(nextMonthDate.getFullYear())
-    nextPaymentDate.setMonth(nextMonthDate.getMonth())
-    nextPaymentDate.setDate(safeDayNextMonth)
-  }
-
-  const differenceInMilliseconds = nextPaymentDate.getTime() - today.getTime()
-
-  return Math.round(differenceInMilliseconds / (1000 * 60 * 60 * 24))
+/** Jours avant le prochain passage ; un « 31 » tombe le dernier jour des mois courts. */
+export function getDaysBeforePayment(dayOfMonth: number, now = new Date()) {
+  const today = toDateKey(now)
+  const thisMonth = dueDateIn({ dayOfMonth }, today)
+  const next =
+    thisMonth >= today
+      ? thisMonth
+      : dueDateIn({ dayOfMonth }, toDateKey(new Date(now.getFullYear(), now.getMonth() + 1, 1)))
+  return Math.round((Date.parse(next) - Date.parse(today)) / 86_400_000)
 }
 
 export function getNextPaymentLabel(dayOfMonth: number) {
