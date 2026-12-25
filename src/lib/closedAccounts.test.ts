@@ -22,8 +22,8 @@ describe('comptes clôturés', () => {
   })
 
   it('refuse la clôture tant qu’il reste de l’argent ou un découvert', () => {
-    expect(getClosingProblem(account('a', 12), [])).toContain('0 €')
-    expect(getClosingProblem(account('a', -0.01), [])).toContain('0 €')
+    expect(getClosingProblem(account('a', 12), [])).toContain('à 0.')
+    expect(getClosingProblem(account('a', -0.01), [])).toContain('à 0.')
     expect(getClosingProblem(account('a', 0.0000001), [])).toBe('')
   })
 

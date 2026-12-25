@@ -142,7 +142,7 @@ export function createGoalActions({
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      return fail('Le montant mis de côté doit être supérieur à 0 €.')
+      return fail('Le montant mis de côté doit être supérieur à 0.')
     }
 
     if (goalToUpdate.currentAmount >= goalToUpdate.targetAmount) {
@@ -297,7 +297,7 @@ export function createGoalActions({
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      return fail('Le montant mis de côté doit être supérieur à 0 €.')
+      return fail('Le montant mis de côté doit être supérieur à 0.')
     }
 
     if (fundToUpdate.currentAmount >= fundToUpdate.targetAmount) {

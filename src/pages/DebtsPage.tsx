@@ -286,7 +286,7 @@ export default function DebtsPage() {
     }
 
     if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
-      setFormError('Ajoutez un montant total supérieur à 0 €.')
+      setFormError('Ajoutez un montant total supérieur à 0.')
       return
     }
 
@@ -346,7 +346,7 @@ export default function DebtsPage() {
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setRepaymentFormError('Saisissez un montant valide, supérieur à 0 €.')
+      setRepaymentFormError('Saisissez un montant valide, supérieur à 0.')
       return
     }
 

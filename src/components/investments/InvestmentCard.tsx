@@ -9,6 +9,7 @@ import {
   getInvestmentTypeClasses,
   getInvestmentTypeLabel,
 } from './investmentsHelpers'
+import { getCurrency } from '../../lib/currencyPreference'
 
 export function InvestmentCard({
   investment,
@@ -132,10 +133,11 @@ export function InvestmentCard({
                 if (event.key === 'Enter') event.currentTarget.blur()
               }}
               inputMode="decimal"
+              aria-label={`Valeur actuelle de ${investment.title}`}
               className="tabular w-full bg-transparent text-xl font-black text-slate-950 outline-none"
             />
 
-            <span className="font-black text-slate-500">€</span>
+            <span className="font-black text-slate-500">{getCurrency().symbol}</span>
           </div>
         </div>
 
@@ -158,6 +160,7 @@ export function InvestmentCard({
       <div className="mt-5 flex flex-wrap gap-2">
         <button
           type="button"
+          aria-label={`Modifier ${investment.title}`}
           onClick={() => onEditRequest(investment)}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
@@ -170,7 +173,7 @@ export function InvestmentCard({
           onClick={increaseValue}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
-          + 50 €
+          + 50 {getCurrency().symbol}
         </button>
 
         <button
@@ -178,11 +181,12 @@ export function InvestmentCard({
           onClick={decreaseValue}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
-          - 50 €
+          - 50 {getCurrency().symbol}
         </button>
 
         <button
           type="button"
+          aria-label={`Supprimer ${investment.title}`}
           onClick={() => onDeleteRequest(investment)}
           className="pop-btn pop-btn-danger pop-btn-sm"
         >

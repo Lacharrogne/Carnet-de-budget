@@ -170,6 +170,7 @@ export function GoalCard({
 
         <button
           type="button"
+          aria-label={`Modifier ${goal.title}`}
           onClick={() => onEditRequest(goal)}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
@@ -179,6 +180,7 @@ export function GoalCard({
 
         <button
           type="button"
+          aria-label={`Supprimer ${goal.title}`}
           onClick={() => onDeleteRequest(goal)}
           className="pop-btn pop-btn-danger pop-btn-sm"
         >

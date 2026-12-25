@@ -135,7 +135,7 @@ export function createDebtActions({
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      return fail('Le montant du remboursement doit être supérieur à 0 €.')
+      return fail('Le montant du remboursement doit être supérieur à 0.')
     }
 
     if (debtToUpdate.remainingAmount <= 0) {

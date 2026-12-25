@@ -249,3 +249,12 @@ test('un lien d’invitation se retrouve après rechargement et s’annule', asy
   await expect(link).toHaveCount(0)
   expect(account.rows('budget_invites')).toHaveLength(0)
 })
+
+test('la devise choisie remplace l’euro sur les comptes, les placements et les graphiques', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('cb-currency', 'CHF'))
+  for (const path of ['/comptes', '/investissements', '/statistiques', '/transactions', '/']) {
+    await page.goto(path)
+    await expect(page.locator('main .pop-title').first()).toBeVisible()
+    await expect(page.locator('main')).not.toContainText('€')
+  }
+})

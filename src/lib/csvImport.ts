@@ -132,7 +132,7 @@ export function parseAmountFlexible(raw: string): number | null {
   }
 
   // Retire symboles monétaires et espaces (y compris insécables).
-  value = value.replace(/EUR|[€$£\s]/gi, '')
+  value = value.replace(/EUR|USD|GBP|CHF|CAD|[€$£\s]/gi, '')
 
   if (value.includes('-')) negative = true
   value = value.replace(/[+-]/g, '')

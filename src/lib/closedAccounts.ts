@@ -14,7 +14,7 @@ export function openAccounts(accounts: Account[], keepIds: (string | undefined)[
 /** Pourquoi ce compte ne peut pas encore être clôturé, ou '' s'il peut l'être. */
 export function getClosingProblem(account: Account, payments: RecurringPayment[]): string {
   if (Math.round(account.balance * 100) !== 0) {
-    return 'Son solde doit être à 0 €. Virez d’abord ce qui reste vers un autre compte, ou corrigez le solde.'
+    return 'Son solde doit être à 0. Virez d’abord ce qui reste vers un autre compte, ou corrigez le solde.'
   }
 
   const active = payments.filter((payment) => payment.accountId === account.id && payment.isActive)
