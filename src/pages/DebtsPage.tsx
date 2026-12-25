@@ -346,7 +346,7 @@ export default function DebtsPage() {
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setRepaymentFormError('Saisissez un montant supérieur à 0 €.')
+      setRepaymentFormError('Saisissez un montant valide, supérieur à 0 €.')
       return
     }
 
@@ -449,7 +449,7 @@ export default function DebtsPage() {
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <div className="flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0 break-words">
               <p className="pop-eyebrow">
                 Vue globale
               </p>

@@ -276,7 +276,7 @@ export default function RecurringPaymentsPage() {
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setFormError('Ajoutez un montant supérieur à 0 €.')
+      setFormError('Ajoutez un montant valide, supérieur à 0 €.')
       return
     }
 

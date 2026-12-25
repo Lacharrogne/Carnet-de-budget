@@ -180,7 +180,7 @@ export default function FeedbackPage() {
                   onClick={() => setRating(rating === value ? null : value)}
                   aria-label={`${value} sur 5`}
                   aria-pressed={rating !== null && value <= rating}
-                  className={`h-11 w-11 rounded-full text-3xl leading-none transition ${
+                  className={`h-11 min-w-0 max-w-11 flex-1 rounded-full text-3xl leading-none transition ${
                     rating !== null && value <= rating ? 'text-[#ffb800]' : 'text-slate-300 hover:text-[#ffb800]'
                   }`}
                 >

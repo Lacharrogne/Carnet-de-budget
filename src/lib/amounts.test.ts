@@ -21,6 +21,8 @@ describe('montants au curseur', () => {
     expect(parseAmount('-30,10')).toBe(-30.1)
     expect(parseAmount('')).toBe(0)
     expect(parseAmount('abc')).toBeNaN()
+    expect(parseAmount('999 999 999')).toBe(999999999)
+    expect(parseAmount('0612345678123')).toBeNaN()
     expect(cents(519.9 - 12.345)).toBe(507.55)
     expect(cents(0.1 + 0.2)).toBe(0.3)
     expect(cents(-5)).toBe(-5)

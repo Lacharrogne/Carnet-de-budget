@@ -366,7 +366,7 @@ export default function GoalsPage() {
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      setSaveMoneyFormError('Ajoutez un montant supérieur à 0 €.')
+      setSaveMoneyFormError('Ajoutez un montant valide, supérieur à 0 €.')
       return
     }
 

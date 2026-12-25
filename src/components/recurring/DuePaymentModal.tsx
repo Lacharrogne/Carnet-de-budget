@@ -30,7 +30,7 @@ export function DuePaymentModal({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const value = amountOf(amount)
-    if (value === null || value <= 0) return setError('Ajoutez un montant supérieur à 0 €.')
+    if (value === null || value <= 0) return setError('Ajoutez un montant valide, supérieur à 0 €.')
     if (!date) return setError('Choisissez le jour où c’est passé.')
     if (await save(() => onConfirm({ amount: value, date }), setError)) onClose()
   }

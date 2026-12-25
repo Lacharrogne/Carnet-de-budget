@@ -12,6 +12,17 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Dates, graphiques et recherche : retouches après un troisième essai (#85)
+
+- **Ce qui change** :
+  - **Calendrier** : chaque ligne de « Prochains mouvements » donne sa date. Les titres longs s'affichent en entier.
+  - **Graphiques sur téléphone** : les soldes sous les colonnes ne se touchent plus, et le montant dépensé ne recouvre plus « Budget prévu » quand les deux sont proches.
+  - **Recherche** : la touche Entrée ouvre le premier résultat.
+  - **Montants** : au-delà de 999 999 999 €, la saisie est refusée comme une faute de frappe.
+  - **Petits écrans avec texte agrandi** : dettes, objectifs et avis ne débordent plus.
+- **Pourquoi** : la liste « à venir » mélangeait le jour même et le mois suivant sans dire quand, et un numéro collé par erreur dans un montant cassait l'accueil.
+- **À savoir** : la limite est `MAX_AMOUNT` dans `src/lib/amounts.ts`.
+
 ### Échéance d'un objectif comptée en jours du calendrier (#84)
 
 - **Ce qui change** : le nombre de jours restants ne change plus en milieu de journée, et un objectif n'est « dépassé » que le lendemain de sa date. Le jour même, la carte dit « aujourd'hui ».
