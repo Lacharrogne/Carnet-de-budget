@@ -43,7 +43,7 @@ export function CalendarItemCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="truncate text-slate-950">
+              <h3 className="min-w-0 break-words text-slate-950">
                 {item.title}
               </h3>
 
@@ -61,22 +61,15 @@ export function CalendarItemCard({
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              {item.label}
-              {compact ? '' : ` · ${getShortDateLabel(item.dateKey)}`}
+              {compact ? `${getShortDateLabel(item.dateKey)} · ${item.label}` : item.label}
             </p>
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           <p className={`tabular font-black ${getAmountColorClass(item.type)}`}>
             {getAmountLabel(item)}
           </p>
-
-          {!compact && (
-            <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">
-              {item.label}
-            </p>
-          )}
         </div>
       </div>
     </article>

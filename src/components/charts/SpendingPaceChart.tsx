@@ -35,6 +35,12 @@ export default function SpendingPaceChart({ pace, budget }: { pace: SpendingPace
   const lastX = x(pace.current.length)
   const lastY = y(pace.currentTotal)
 
+  // Deux montants proches : l'un passe sous son trait pour rester lisibles.
+  const isLate = pace.current.length > pace.days * 0.7
+  const isTight =
+    budget !== undefined && Math.abs(y(budget) - lastY) < 20 && (width < 480 || !isLate)
+  const isUnderBudget = budget !== undefined && pace.currentTotal <= budget
+
   const handleMove = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     const ratio = (event.clientX - box.left - PAD.left) / plotWidth
@@ -86,7 +92,7 @@ export default function SpendingPaceChart({ pace, budget }: { pace: SpendingPace
             <line x1={PAD.left} x2={width - PAD.right} y1={y(budget)} y2={y(budget)} stroke={INK_SECONDARY} strokeWidth={1.5} strokeDasharray="6 4" />
             <text
               x={PAD.left + 6}
-              y={y(budget) - 7}
+              y={y(budget) + (isTight && !isUnderBudget ? 17 : -7)}
               fontSize={12}
               fontWeight={800}
               className="fill-slate-700"
@@ -112,9 +118,9 @@ export default function SpendingPaceChart({ pace, budget }: { pace: SpendingPace
             <path d={linePath(pace.current, x, y)} fill="none" stroke={EXPENSE_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             <circle cx={lastX} cy={lastY} r={5} fill={EXPENSE_COLOR} stroke="#ffffff" strokeWidth={2} />
             <text
-              x={lastX + (pace.current.length > pace.days * 0.7 ? -10 : 10)}
-              y={lastY - 10}
-              textAnchor={pace.current.length > pace.days * 0.7 ? 'end' : 'start'}
+              x={lastX + (isLate ? -10 : 10)}
+              y={lastY + (isTight && isUnderBudget ? 20 : -10)}
+              textAnchor={isLate ? 'end' : 'start'}
               fontSize={13}
               fontWeight={800}
               className="fill-slate-950 tabular-nums"

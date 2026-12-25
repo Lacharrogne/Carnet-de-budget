@@ -71,6 +71,12 @@ export default function GlobalSearch({ onClose }: Props) {
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              // Entrée ouvre le premier résultat affiché.
+              if (event.key !== 'Enter') return
+              if (accountResults.length > 0) openAccount()
+              else if (transactionResults.length > 0) openTransaction(transactionResults[0].title)
+            }}
             aria-label="Rechercher"
             placeholder="Nom, montant, catégorie, compte…"
             className="h-9 w-full bg-transparent text-base font-medium text-slate-900 outline-none placeholder:text-slate-400"

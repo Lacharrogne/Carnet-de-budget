@@ -21,9 +21,13 @@ export function parseDecimal(text: string): number {
   return Number(compact.includes(',') ? compact.replace(/\./g, '').replace(',', '.') : compact)
 }
 
-/** Montant tapé, au centime près. */
+/** Au-delà, c'est une faute de frappe (un numéro collé, un zéro qui reste enfoncé). */
+export const MAX_AMOUNT = 999_999_999
+
+/** Montant tapé, au centime près ; NaN s'il est illisible ou démesuré. */
 export function parseAmount(text: string): number {
-  return cents(parseDecimal(text))
+  const value = cents(parseDecimal(text))
+  return Math.abs(value) > MAX_AMOUNT ? NaN : value
 }
 
 /** Cran du curseur selon la plage : 1 € sur 200 €, 5 € sur 1 000 €, 50 € sur 10 000 €. */

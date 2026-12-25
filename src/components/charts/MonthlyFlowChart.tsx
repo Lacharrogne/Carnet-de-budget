@@ -34,6 +34,12 @@ export default function MonthlyFlowChart({ points }: { points: MonthlyPoint[] })
   const bar = Math.min(22, (slot - 10) / 2)
   const y = (value: number) => PAD.top + plotHeight - (value / top) * plotHeight
   const last = points.length - 1
+  // Sur téléphone, « ▲ 3 778 € » déborderait sur le mois voisin.
+  const isNarrow = slot < 62
+  const netLabel = (net: number) => {
+    const amount = formatAxisMoney(Math.abs(net))
+    return isNarrow ? `${net >= 0 ? '+' : '−'}${amount.replace(' €', '')}` : `${net >= 0 ? '▲' : '▼'} ${amount}`
+  }
   const hovered = active !== null ? points[active] : null
 
   return (
@@ -82,7 +88,7 @@ export default function MonthlyFlowChart({ points }: { points: MonthlyPoint[] })
                   fontWeight={800}
                   className={net >= 0 ? 'fill-emerald-700 tabular-nums' : 'fill-rose-700 tabular-nums'}
                 >
-                  {net >= 0 ? '▲' : '▼'} {formatAxisMoney(Math.abs(net))}
+                  {netLabel(net)}
                 </text>
               )}
             </g>
@@ -113,7 +119,7 @@ export default function MonthlyFlowChart({ points }: { points: MonthlyPoint[] })
           <span className="h-3 w-3 rounded-[4px]" style={{ backgroundColor: EXPENSE_COLOR }} aria-hidden="true" />
           Dépenses
         </span>
-        <span className="text-xs">▲▼ solde du mois</span>
+        <span className="text-xs">{isNarrow ? '+ / −' : '▲▼'} solde du mois</span>
       </div>
     </div>
   )

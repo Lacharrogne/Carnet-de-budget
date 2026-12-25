@@ -31,13 +31,13 @@ export function GoalCard({
   return (
     <article className="bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="rounded-3xl border border-violet-100 bg-violet-50 p-4 text-3xl">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="shrink-0 rounded-3xl border border-violet-100 bg-violet-50 p-4 text-3xl">
             {goal.emoji}
           </div>
 
-          <div>
-            <h2 className="text-lg text-slate-950">{goal.title}</h2>
+          <div className="min-w-0">
+            <h2 className="break-words text-lg text-slate-950">{goal.title}</h2>
 
             {goal.deadline && (
               <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
@@ -52,7 +52,7 @@ export function GoalCard({
         </div>
 
         <span
-          className={`rounded-full px-3 py-1 text-xs font-black ${
+          className={`shrink-0 rounded-full px-3 py-1 text-xs font-black ${
             isCompleted
               ? 'bg-emerald-50 text-emerald-700'
               : 'bg-violet-50 text-violet-700'
