@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 import { isNetworkDown } from '../lib/networkState'
+import { isReloading, reloadIfOutdated } from '../lib/chunkReload'
 import { reportError } from '../lib/errorReporting'
 
 type ErrorBoundaryProps = {
@@ -32,6 +33,8 @@ export default class ErrorBoundary extends Component<
   state: ErrorBoundaryState = { hasError: false }
 
   static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    // Ici, avant que React n'écrive l'erreur en console (donc avant son signalement).
+    reloadIfOutdated(error)
     return { hasError: true, isMissingPage: isMissingPage(error) }
   }
 
@@ -54,6 +57,8 @@ export default class ErrorBoundary extends Component<
     if (!this.state.hasError) {
       return this.props.children
     }
+    // Nouvelle version en cours de chargement : pas d'écran d'erreur entre les deux.
+    if (isReloading()) return null
 
     return (
       <section className="mx-auto mt-10 max-w-lg bg-white text-center rounded-3xl shadow-md p-6 md:p-8">

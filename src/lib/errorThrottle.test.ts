@@ -5,6 +5,7 @@ import {
   MAX_PER_SESSION,
   createThrottleState,
   fromConsoleArgs,
+  isExpected,
   shouldReport,
 } from './errorThrottle'
 
@@ -93,5 +94,24 @@ describe('fromConsoleArgs', () => {
   it('ignore un appel sans rien d’exploitable', () => {
     expect(fromConsoleArgs([{ code: 42 }, '   '])).toBeNull()
     expect(fromConsoleArgs([])).toBeNull()
+  })
+})
+
+describe('isExpected', () => {
+  it('écarte ce que la personne voit déjà expliqué', () => {
+    expect(isExpected('Erreur authentification — Invalid login credentials', true)).toBe(true)
+    expect(isExpected('Invalid Refresh Token: Refresh Token Not Found', true)).toBe(true)
+    expect(isExpected('getSubscription — AbortError: Failed to fetch (compte injoignable)', true)).toBe(true)
+  })
+
+  it('écarte les coupures de réseau hors ligne seulement', () => {
+    expect(isExpected('TypeError: Failed to fetch', false)).toBe(true)
+    expect(isExpected('TypeError: Failed to fetch', true)).toBe(false)
+    expect(isExpected('Failed to fetch dynamically imported module: /assets/X.js', true)).toBe(false)
+  })
+
+  it('garde les vraies erreurs, même hors ligne', () => {
+    expect(isExpected("Cannot read properties of undefined (reading 'x')", false)).toBe(false)
+    expect(isExpected('invalid input syntax for type integer: "25.35" (22P02)', true)).toBe(false)
   })
 })

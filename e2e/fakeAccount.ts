@@ -181,6 +181,8 @@ export const test = base.extend<{ account: FakeAccount }>({
       page.on('pageerror', (error) => errors.push(error.message))
       // Une page plantée montre l'écran de secours sans déclencher `pageerror`.
       page.on('console', (message) => {
+        // Un fichier de page absent est géré par `chunkReload` et l'écran sans réseau.
+        if (/dynamically imported module/.test(message.text())) return
         if (/^(TypeError|ReferenceError|RangeError|Error:)/.test(message.text())) {
           errors.push(message.text().split('\n')[0])
         }
