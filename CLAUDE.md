@@ -91,7 +91,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Curseurs et choix au toucher** : `src/components/ui/AmountSlider.tsx` (montants, sur `PopSlider`), `ChoicePills.tsx` (catégories, comptes), calculs dans `src/lib/amounts.ts` et `sliderValues.ts`, habitudes et moyennes dans `src/lib/spendingHabits.ts` (testés). `PopSlider` est le même que dans les recettes, aux couleurs près.
 - **Filtres des mouvements** : `src/lib/movementFilter.ts` (testé), commun à la page Transactions, à la recherche générale et aux liens des budgets (`categoryMonthLink`). Les filtres vivent dans l'adresse ; ne jamais chercher un texte avec `includes`.
 - **Import de relevé** : lecture, encodage, colonnes et lignes déjà notées dans `src/lib/csvImport.ts` (testé).
-- **Patrimoine** : `getNetWorth` de `src/lib/netWorth.ts` (testé), jamais un calcul propre à une page.
+- **Patrimoine** : `getNetWorth` de `src/lib/netWorth.ts` (testé), avec `getSetAside` (argent sorti d'un compte pour un objectif ou un fonds), jamais un calcul propre à une page.
 - **Comptes clôturés** : `src/lib/closedAccounts.ts` (testé). Tout choix de compte dans un formulaire passe par `openAccounts(accounts, idsÀGarder)` ; les noms, les totaux et l'historique gardent la liste complète. Supprimer un compte efface ses mouvements en base : toujours passer par `deleteAccount`, qui vérifie d'abord.
 - **Listes longues** : Supabase rend au plus 1 000 lignes par lecture, sans prévenir. Toute liste qui grandit avec le temps se lit avec `readAllRows` (`src/lib/readAllRows.ts`, testé, identique dans les 3 carnets), triée sur une colonne unique en dernier.
 - **Quel carnet est ouvert** : `src/context/BudgetSpaceContext.tsx`

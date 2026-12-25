@@ -1,9 +1,10 @@
-import { dueDateIn, toDateKey } from '../../lib/recurringDue'
+import { dueDateIn, isHandledIn, toDateKey } from '../../lib/recurringDue'
 import type {
   Account,
   BudgetCategoryId,
   RecurringPayment,
   RecurringType,
+  Transaction,
 } from '../../types/budget'
 
 export type RecurringPaymentFormValues = {
@@ -77,19 +78,27 @@ export function getSafeDayOfMonth(dayOfMonth: number, date: Date) {
   return Math.min(dayOfMonth, getLastDayOfMonth(date))
 }
 
-/** Jours avant le prochain passage ; un « 31 » tombe le dernier jour des mois courts. */
-export function getDaysBeforePayment(dayOfMonth: number, now = new Date()) {
+/**
+ * Jours avant le prochain passage ; un « 31 » tombe le dernier jour des mois courts.
+ * Une échéance déjà notée ou passée (« C'est passé ») laisse la place à la suivante.
+ */
+export function getDaysBeforePayment(
+  payment: RecurringPayment,
+  transactions: Transaction[] = [],
+  now = new Date(),
+) {
   const today = toDateKey(now)
-  const thisMonth = dueDateIn({ dayOfMonth }, today)
-  const next =
-    thisMonth >= today
-      ? thisMonth
-      : dueDateIn({ dayOfMonth }, toDateKey(new Date(now.getFullYear(), now.getMonth() + 1, 1)))
+  const dueDates = Array.from({ length: 13 }, (_, index) =>
+    toDateKey(new Date(now.getFullYear(), now.getMonth() + index, 1)),
+  )
+    .filter((month) => !isHandledIn(payment, month, transactions))
+    .map((month) => dueDateIn(payment, month))
+  const next = dueDates.find((date) => date >= today) ?? today
   return Math.round((Date.parse(next) - Date.parse(today)) / 86_400_000)
 }
 
-export function getNextPaymentLabel(dayOfMonth: number) {
-  const daysBeforePayment = getDaysBeforePayment(dayOfMonth)
+export function getNextPaymentLabel(payment: RecurringPayment, transactions: Transaction[] = []) {
+  const daysBeforePayment = getDaysBeforePayment(payment, transactions)
 
   if (daysBeforePayment === 0) {
     return 'Aujourd’hui'

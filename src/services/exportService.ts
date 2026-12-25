@@ -189,7 +189,9 @@ export function exportTransactionsToPdf({
   title?: string
   subtitle?: string
 }) {
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer')
+  // Pas de `noopener` : la fenêtre rendue serait toujours `null`, et l'export dirait
+  // « bloquée ». Elle ne contient que notre page, textes échappés.
+  const printWindow = window.open('', '_blank')
 
   if (!printWindow) {
     return false
@@ -367,7 +369,7 @@ export function exportMonthlyReportToPdf(
   rows: MonthlyCategoryRow[],
   { monthLabel, holderLabel, totals }: MonthlyReportMeta,
 ) {
-  const printWindow = window.open('', '_blank', 'noopener,noreferrer')
+  const printWindow = window.open('', '_blank')
 
   if (!printWindow) {
     return false

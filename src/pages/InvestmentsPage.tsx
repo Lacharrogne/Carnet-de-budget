@@ -61,7 +61,7 @@ export default function InvestmentsPage() {
   const { clearDraft } = useFormDraft({
     key: INVESTMENT_DRAFT_KEY,
     values: formValues,
-    isOpen: isFormOpen,
+    isOpen: shouldShowForm,
     isEditing: Boolean(investmentToEdit),
     hasContent: investmentDraftHasContent,
     onRestore: (draft) => {

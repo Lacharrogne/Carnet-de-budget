@@ -16,7 +16,8 @@ import {
 } from 'lucide-react'
 import { useBudgetData } from '../context/useBudgetData'
 import { readDismissedKeys } from '../lib/dismissedKeys'
-import { getNetWorth } from '../lib/netWorth'
+import { getDaysBeforePayment, getNextPaymentLabel } from '../components/recurring/recurringHelpers'
+import { getNetWorth, getSetAside } from '../lib/netWorth'
 import { useHolderFilter } from '../context/useHolderFilter'
 import {
   filterAccountsByHolder,
@@ -42,8 +43,6 @@ import { useEntitlement } from '../hooks/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 import {
   type SetupStep,
-  getDaysBeforePayment,
-  getNextPaymentLabel,
   getTransactionDateValue,
   getFinancialHealth,
   tipToneStyles,
@@ -214,7 +213,12 @@ export default function DashboardPage() {
     .filter((account) => account.type !== 'investment')
     .reduce((total, account) => total + account.balance, 0)
 
-  const netWorth = getNetWorth(visibleAccounts, investments, debts).net
+  const netWorth = getNetWorth(
+    visibleAccounts,
+    investments,
+    debts,
+    getSetAside(visibleAccounts, allTransactions, savingGoals, sinkingFunds),
+  ).net
 
   // Une limite vaut pour tout le foyer : on y compare les dépenses de tous.
   const budgetUsages = getBudgetUsages(allTransactions, monthlyBudgets, monthKey)
@@ -247,8 +251,8 @@ export default function DashboardPage() {
   const nextRecurringPayments = [...activeRecurringPayments]
     .sort((firstPayment, secondPayment) => {
       return (
-        getDaysBeforePayment(firstPayment.dayOfMonth) -
-        getDaysBeforePayment(secondPayment.dayOfMonth)
+        getDaysBeforePayment(firstPayment, allTransactions) -
+        getDaysBeforePayment(secondPayment, allTransactions)
       )
     })
     .slice(0, 3)
@@ -443,7 +447,7 @@ export default function DashboardPage() {
         <StatCard
           title="Patrimoine rapide"
           value={formatCurrency(netWorth)}
-          description="Disponible + placements - dettes"
+          description="Disponible, épargne et placements, moins les dettes"
           icon={<TrendingUp className="h-5 w-5" />}
           variant={netWorth >= 0 ? 'blue' : 'rose'}
         />
@@ -561,7 +565,7 @@ export default function DashboardPage() {
                       </p>
 
                       <p className="mt-1 text-sm text-slate-500">
-                        {getNextPaymentLabel(payment.dayOfMonth)}
+                        {getNextPaymentLabel(payment, allTransactions)}
                       </p>
                     </div>
 

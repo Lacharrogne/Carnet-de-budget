@@ -72,7 +72,7 @@ export function DebtCard({
                   {' '}
                   · Taux&nbsp;:{' '}
                   <span className="font-bold text-slate-700">
-                    {debt.interestRate}&nbsp;%
+                    {debt.interestRate.toLocaleString('fr-FR')}&nbsp;%
                   </span>
                 </>
               )}

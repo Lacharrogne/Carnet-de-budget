@@ -23,33 +23,6 @@ export function formatDate(date: string) {
   }).format(new Date(`${date}T12:00:00`))
 }
 
-export function getDaysBeforePayment(dayOfMonth: number) {
-  const today = new Date()
-  const currentDay = today.getDate()
-
-  if (dayOfMonth >= currentDay) {
-    return dayOfMonth - currentDay
-  }
-
-  const lastDayOfCurrentMonth = new Date(
-    today.getFullYear(),
-    today.getMonth() + 1,
-    0,
-  ).getDate()
-
-  return lastDayOfCurrentMonth - currentDay + dayOfMonth
-}
-
-export function getNextPaymentLabel(dayOfMonth: number) {
-  const daysBeforePayment = getDaysBeforePayment(dayOfMonth)
-
-  if (daysBeforePayment === 0) {
-    return 'Aujourd’hui'
-  }
-
-  return `Dans ${daysBeforePayment} jour${daysBeforePayment > 1 ? 's' : ''}`
-}
-
 export function getTransactionDateValue(transaction: Transaction) {
   return new Date(`${transaction.date}T12:00:00`).getTime()
 }
