@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Annuler un lien « Budget à deux » (#86)
+
+- **Ce qui change** : un lien d'invitation déjà créé reste affiché dans les réglages, avec « Annuler ce lien ». Une fois annulé, plus personne ne peut entrer avec.
+- **Pourquoi** : un lien envoyé à la mauvaise personne ouvrait tout le carnet pendant 7 jours sans recours. Après 5 liens créés, il fallait attendre une semaine pour en faire un autre.
+- **À savoir** : l'annulation efface tous les liens pas encore utilisés. La base l'autorisait déjà (migration 0022).
+
 ### Dates, graphiques et recherche : retouches après un troisième essai (#85)
 
 - **Ce qui change** :

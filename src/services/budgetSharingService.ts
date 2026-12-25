@@ -47,3 +47,26 @@ export async function removeBudgetShare(ownerId: string, memberId: string) {
     .eq('member_id', memberId)
   if (error) throw new Error(error.message)
 }
+
+/** Dernier lien encore valable, ou `null`. */
+export async function fetchPendingInvite(): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('budget_invites')
+    .select('code')
+    .is('used_at', null)
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false })
+    .limit(1)
+  if (error) throw new Error(error.message)
+  return (data?.[0]?.code as string | undefined) ?? null
+}
+
+/** Annule tous les liens pas encore utilisés : plus personne ne peut entrer avec. */
+export async function cancelPendingInvites(userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('budget_invites')
+    .delete()
+    .eq('owner_id', userId)
+    .is('used_at', null)
+  if (error) throw new Error(error.message)
+}

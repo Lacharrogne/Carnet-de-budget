@@ -229,3 +229,23 @@ test('l’export PDF ouvre la feuille à imprimer', async ({ page, context }) =>
     await sheet.close()
   }
 })
+
+test('un lien d’invitation se retrouve après rechargement et s’annule', async ({ page, account }) => {
+  account.tables.budget_invites = []
+  account.procedures.list_budget_shares = () => []
+  account.procedures.create_budget_invite = () => {
+    const code = 'a'.repeat(32)
+    const expires_at = new Date(Date.now() + 7 * 86_400_000).toISOString()
+    account.rows('budget_invites').push({ code, owner_id: USER_ID, created_at: new Date().toISOString(), expires_at, used_at: null })
+    return code
+  }
+  await page.goto('/reglages')
+  await page.getByRole('button', { name: 'Créer un lien d’invitation' }).click()
+  const link = page.getByLabel('Lien d’invitation')
+  await expect(link).toHaveValue(/\/a{32}$/)
+  await page.reload()
+  await expect(link).toHaveValue(/\/a{32}$/)
+  await page.getByRole('button', { name: 'Annuler ce lien' }).click()
+  await expect(link).toHaveCount(0)
+  expect(account.rows('budget_invites')).toHaveLength(0)
+})
