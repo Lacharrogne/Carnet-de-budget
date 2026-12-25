@@ -99,7 +99,7 @@ export function AllocationDonut({
               </span>
 
               <span className="tabular w-9 text-right text-xs font-bold text-slate-500">
-                {percentage}%
+                {percentage}&nbsp;%
               </span>
             </li>
           )

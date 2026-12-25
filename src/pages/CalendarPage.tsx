@@ -91,9 +91,19 @@ export default function CalendarPage() {
     return secondItem.amount - firstItem.amount
   })
 
+  // En fin de mois, ce qui vient est surtout le mois suivant.
+  const nextMonthDate = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1)
+  const nextMonthKey = getMonthKey(nextMonthDate)
+
   const upcomingItems = [
     ...monthTransactions.map(createTransactionCalendarItem),
     ...monthRecurringItems,
+    ...holderTransactions
+      .filter((transaction) => transaction.date.startsWith(nextMonthKey))
+      .map(createTransactionCalendarItem),
+    ...activeRecurringPayments
+      .filter((payment) => !isHandledIn(payment, nextMonthKey, transactions))
+      .map((payment) => createRecurringPaymentCalendarItem(payment, nextMonthDate)),
   ]
     .filter((item) => item.dateKey >= selectedDateKey)
     .sort((firstItem, secondItem) => {

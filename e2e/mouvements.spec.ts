@@ -117,6 +117,59 @@ test('une charge fixe confirmée est notée et n’est plus demandée', async ({
   await expect(page.getByRole('button', { name: /^Loyer : c/ })).toHaveCount(0)
 })
 
+test('supprimer un mouvement rend l’argent au compte', async ({ page, account }) => {
+  // Sans la fonction SQL : l'ancien chemin doit donner le même résultat.
+  delete account.procedures.save_movement
+  await openExpense(page)
+  await submit(page).click()
+  await expect.poll(() => account.rows('accounts')[0].balance).toBe(957.5)
+  await page.getByRole('button', { name: 'Supprimer cette transaction' }).click()
+  await page.getByRole('button', { name: 'Supprimer la transaction' }).click()
+  await expect.poll(() => account.rows('accounts')[0].balance).toBe(1000)
+  expect(account.rows('transactions')).toHaveLength(0)
+})
+
+test('les filtres tiennent après un rechargement et par un lien', async ({ page, account }) => {
+  const now = new Date()
+  const month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+  const row = (id: number, title: string, amount: number, category: string, date: string) => ({
+    id: `44444444-1111-4111-8111-11111111111${id}`, user_id: USER_ID, account_id: ACCOUNT_ID, title, amount, category, date, type: 'expense',
+  })
+  account.tables.transactions = [
+    row(1, 'Épicerie du coin', 42.5, 'groceries', `${month}-01`),
+    row(2, 'Cinéma', 11, 'leisure', `${month}-01`),
+    row(3, 'Vieux marché', 30, 'groceries', '2020-01-05'),
+  ]
+  await page.goto('/transactions')
+  await page.getByLabel('Rechercher une transaction').pressSequentially('epicerie')
+  await expect(page.getByRole('heading', { name: '1 résultat' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Rechercher une transaction')).toHaveValue('epicerie')
+  await expect(page.getByRole('heading', { name: '1 résultat' })).toBeVisible()
+
+  await page.goto(`/transactions?type=expense&categorie=groceries&du=${month}-01&au=${month}-31`)
+  await expect(page.getByRole('heading', { name: '1 résultat' })).toBeVisible()
+  await expect(page.getByText('Vieux marché')).toHaveCount(0)
+})
+
+test('importer deux fois le même relevé ne double rien', async ({ page, account }) => {
+  // Comme l'exportent beaucoup de banques : quelques lignes avant le tableau, et des accents d'un autre âge.
+  const text = 'Compte n° 123\nSolde;1 000,00\n\nDate opération;Date valeur;Libellé;Débit;Crédit\n20/12/2025;21/12/2025;CARTE MARCHÉ;-45,20;\n18/12/2025;18/12/2025;SALAIRE;;2 100,00\n'
+  const file = { name: 'releve.csv', mimeType: 'text/csv', buffer: Buffer.from(text, 'latin1') }
+  await page.goto('/transactions')
+  for (const count of [2, 0]) {
+    await page.getByRole('button', { name: 'Importer', exact: true }).click()
+    await page.locator('input[type=file]').setInputFiles(file)
+    const confirm = page.getByRole('button', { name: new RegExp(`^Importer ${count} transaction`) })
+    await expect(confirm).toBeVisible()
+    if (count === 0) break
+    await confirm.click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  expect(account.rows('transactions')).toHaveLength(2)
+  expect(account.rows('accounts')[0].balance).toBe(3054.8)
+})
+
 test('un onglet resté ouvert après une mise en ligne récupère la page', async ({ page, account }) => {
   let missing = 0
   // Sur le contexte : le service worker charge aussi des fichiers.

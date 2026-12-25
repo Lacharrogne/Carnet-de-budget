@@ -628,14 +628,14 @@ export default function AccountsPage() {
           }
           description={
             accountToDeleteHasLinkedItems
-              ? `"${accountToDelete.name}" est lié à ${accountToDeleteTransactionCount} mouvement${
+              ? `«\u00a0${accountToDelete.name}\u00a0» est lié à ${accountToDeleteTransactionCount} mouvement${
                   accountToDeleteTransactionCount > 1 ? 's' : ''
                 } et ${accountToDeleteRecurringPaymentCount} charge${
                   accountToDeleteRecurringPaymentCount > 1 ? 's' : ''
                 } fixe${
                   accountToDeleteRecurringPaymentCount > 1 ? 's' : ''
                 }. Pour éviter de casser vos données, supprimez ou réattribuez d’abord ces éléments.`
-              : `Vous êtes sur le point de supprimer "${accountToDelete.name}". Cette action retirera ce compte de votre suivi.`
+              : `Vous êtes sur le point de supprimer «\u00a0${accountToDelete.name}\u00a0». Cette action retirera ce compte de votre suivi.`
           }
           confirmLabel={
             accountToDeleteHasLinkedItems ? 'Compris' : 'Supprimer le compte'

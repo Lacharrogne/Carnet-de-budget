@@ -12,6 +12,39 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Grande revue du budget : filtres, import, chiffres (#81)
+
+- **Ce qui change** :
+  - **Filtres** : la recherche des mouvements ignore les accents, les majuscules
+    et l'ordre des mots, et trouve aussi un montant. On peut filtrer par compte,
+    voir le total de la sélection, et les filtres restent après un rechargement
+    ou un retour. La recherche générale utilise les mêmes règles.
+  - **Budgets** : « Voir ces dépenses » ouvre les mouvements d'une catégorie.
+    Un budget utilisé à 100 % n'est plus annoncé « dépassé ».
+  - **Import de relevé** : le tableau est trouvé même après l'en-tête de la
+    banque, les anciens fichiers gardent leurs accents, « Date valeur » n'est
+    plus prise pour un montant, et les lignes déjà notées sont décochées.
+  - **Catégories proposées** : mots entiers seulement, et le mot le plus précis
+    l'emporte (« Uber Eats » va aux restaurants, plus aux transports).
+  - **Abonnements repérés** : des courses fréquentes ne sont plus proposées, et
+    une proposition écartée ne revient plus.
+  - **Patrimoine** : même calcul sur l'accueil, l'analyse et la page Patrimoine.
+    Un compte d'investissement compte tant qu'aucun placement n'est détaillé.
+  - **Choix d'une personne** : il s'applique à toute l'analyse et aux
+    abonnements. Les budgets restent comparés aux dépenses de tout le foyer.
+  - **Objectifs et dettes** : plus de « Terminé » à 99,6 %. Une dette peut être
+    suivie sans mensualité.
+  - **Calendrier** : en fin de mois, les prochains mouvements montrent aussi le
+    mois suivant.
+  - « Entrée » valide un solde ou la valeur d'un placement, et la démo ne dit
+    plus qu'une charge a été notée.
+- **Pourquoi** : essai de toutes les pages comme une personne qui s'en sert, à
+  la suite de filtres qui donnaient de mauvais résultats.
+- **À savoir** : règles pures et testées dans `src/lib/movementFilter.ts`,
+  `csvImport.ts` et `netWorth.ts`. Un mouvement identique (même compte, même
+  jour, même montant) est décoché à l'import mais reste cochable. La fausse base
+  des tests rend maintenant la ligne supprimée, comme la vraie.
+
 ### Un onglet resté ouvert récupère la nouvelle version (#80)
 
 - **Ce qui change** : après une mise en ligne, ouvrir une page depuis un onglet resté ouvert recharge le carnet une fois, puis affiche la page. Les fichiers disparus répondent maintenant « introuvable » au lieu de la page d'accueil. Les situations normales (mot de passe faux, session expirée, réseau coupé) ne sont plus signalées comme des erreurs.

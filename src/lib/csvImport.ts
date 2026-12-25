@@ -1,3 +1,5 @@
+import type { Transaction } from '../types/budget'
+
 /**
  * Lecture d'un relevé bancaire CSV (sans dépendance).
  *
@@ -27,54 +29,89 @@ function detectDelimiter(firstLine: string): string {
   return best
 }
 
-/** Découpe une ligne CSV en respectant les guillemets. */
-function splitLine(line: string, delimiter: string): string[] {
-  const cells: string[] = []
+/** Découpe tout le texte : une cellule entre guillemets peut contenir un retour à la ligne. */
+function splitRows(text: string, delimiter: string): string[][] {
+  const rows: string[][] = []
+  let cells: string[] = []
   let current = ''
   let inQuotes = false
 
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i]
-
-    if (inQuotes) {
-      if (char === '"') {
-        if (line[i + 1] === '"') {
-          current += '"'
-          i += 1
-        } else {
-          inQuotes = false
-        }
-      } else {
-        current += char
-      }
-    } else if (char === '"') {
-      inQuotes = true
-    } else if (char === delimiter) {
-      cells.push(current.trim())
-      current = ''
-    } else {
-      current += char
-    }
+  const endCell = () => {
+    cells.push(current.replace(/\s+/g, ' ').trim())
+    current = ''
+  }
+  const endRow = () => {
+    endCell()
+    if (cells.some(Boolean)) rows.push(cells)
+    cells = []
   }
 
-  cells.push(current.trim())
-  return cells
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i]
+    if (inQuotes) {
+      if (char !== '"') current += char
+      else if (text[i + 1] === '"') {
+        current += '"'
+        i += 1
+      } else inQuotes = false
+    } else if (char === '"' && current.trim() === '') {
+      inQuotes = true
+    } else if (char === delimiter) endCell()
+    else if (char === '\n') endRow()
+    else current += char
+  }
+  endRow()
+  return rows
+}
+
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+
+/**
+ * La ligne de titres. Beaucoup de banques écrivent d'abord le nom du compte,
+ * le solde et la période : les vrais titres viennent quelques lignes plus bas.
+ */
+function findHeader(rows: string[][]): number {
+  const index = rows.slice(0, 30).findIndex((cells) => {
+    const names = cells.map(plain)
+    return (
+      cells.length >= 3 &&
+      names.some((name) => /\bdate\b/.test(name)) &&
+      names.some((name) => /montant|amount|debit|credit|libelle|label|description/.test(name)) &&
+      !names.some((name) => /^[-+]?\d+[.,]\d{2}$/.test(name))
+    )
+  })
+  return Math.max(0, index)
 }
 
 export function parseCsv(text: string): ParsedCsv {
   // Retire un éventuel BOM, normalise les fins de ligne.
   const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-  const lines = clean.split('\n').filter((line) => line.trim().length > 0)
+  const lines = clean.split('\n').filter((line) => line.trim().length > 0).slice(0, 40)
+  if (lines.length === 0) return { headers: [], rows: [], delimiter: ';' }
 
-  if (lines.length === 0) {
-    return { headers: [], rows: [], delimiter: ';' }
+  // Le bon séparateur est celui de la ligne la plus découpée, pas de la première.
+  const widest = lines.reduce((best, line) => {
+    const width = (value: string) => Math.max(...DELIMITERS.map((mark) => value.split(mark).length))
+    return width(line) > width(best) ? line : best
+  })
+  const delimiter = detectDelimiter(widest)
+  const all = splitRows(clean, delimiter)
+  const header = findHeader(all)
+
+  return { headers: all[header] ?? [], rows: all.slice(header + 1), delimiter }
+}
+
+/** Texte du fichier : UTF-8, sinon l'encodage de Windows que gardent bien des banques. */
+export function decodeCsv(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
   }
-
-  const delimiter = detectDelimiter(lines[0])
-  const headers = splitLine(lines[0], delimiter)
-  const rows = lines.slice(1).map((line) => splitLine(line, delimiter))
-
-  return { headers, rows, delimiter }
 }
 
 /**
@@ -84,7 +121,8 @@ export function parseCsv(text: string): ParsedCsv {
 export function parseAmountFlexible(raw: string): number | null {
   if (!raw) return null
 
-  let value = raw.trim()
+  // U+2212 : le vrai signe moins, écrit par certains exports.
+  let value = raw.trim().replace(/\u2212/g, '-')
   let negative = false
 
   // Parenthèses comptables : (12,00) = -12,00
@@ -94,7 +132,7 @@ export function parseAmountFlexible(raw: string): number | null {
   }
 
   // Retire symboles monétaires et espaces (y compris insécables).
-  value = value.replace(/[€$£\s]/g, '')
+  value = value.replace(/EUR|[€$£\s]/gi, '')
 
   if (value.includes('-')) negative = true
   value = value.replace(/[+-]/g, '')
@@ -149,19 +187,56 @@ export function parseDateFlexible(raw: string): string | null {
   return null
 }
 
-/** Devine l'index d'une colonne d'après des libellés d'en-tête possibles. */
-export function guessColumn(headers: string[], candidates: string[]): number {
-  const normalized = headers.map((header) =>
-    header
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, ''),
-  )
-
-  for (let i = 0; i < normalized.length; i += 1) {
-    if (candidates.some((candidate) => normalized[i].includes(candidate))) {
-      return i
-    }
+/** Première colonne dont le titre contient un des mots, le premier mot étant le plus sûr. */
+export function guessColumn(headers: string[], candidates: string[], excluded?: RegExp): number {
+  const names = headers.map(plain)
+  for (const candidate of candidates) {
+    const index = names.findIndex((name) => name.includes(candidate) && !excluded?.test(name))
+    if (index >= 0) return index
   }
   return -1
+}
+
+export type CsvColumns = { date: number; label: number; amount: number; debit: number; credit: number }
+
+/** Colonnes probables. « Date de valeur » n'est pas un montant, « Date opération » n'est pas un libellé. */
+export function guessColumns(headers: string[]): CsvColumns {
+  return {
+    date: guessColumn(headers, ['date operation', "date d'operation", 'date de l', 'date comptable', 'date']),
+    label: guessColumn(headers, ['libelle', 'label', 'intitule', 'description', 'nature', 'operation', 'detail'], /date|type|montant|reference/),
+    amount: guessColumn(headers, ['montant', 'amount', 'valeur'], /date|devise|currency/),
+    debit: guessColumn(headers, ['debit'], /date|libelle|compte/),
+    credit: guessColumn(headers, ['credit'], /date|libelle|compte/),
+  }
+}
+
+type Known = Pick<Transaction, 'accountId' | 'toAccountId' | 'date' | 'amount' | 'type'>
+
+/**
+ * Lignes du relevé déjà notées sur ce compte : même jour, même montant, même
+ * sens. Deux cafés à 2 € le même jour ne masquent que s'ils sont notés deux fois.
+ */
+export function findKnownRows(
+  rows: { index: number; date: string; amount: number; type: string }[],
+  transactions: Known[],
+  accountId: string,
+): Set<number> {
+  const key = (item: { date: string; amount: number; type: string }) =>
+    `${item.date}|${Math.round(item.amount * 100)}|${item.type}`
+  const left = new Map<string, number>()
+  for (const transaction of transactions) {
+    // Un virement est une sortie sur un compte et une entrée sur l'autre.
+    const isEntry = transaction.toAccountId === accountId
+    if (transaction.accountId !== accountId && !isEntry) continue
+    const known = key({ ...transaction, type: isEntry || transaction.type === 'income' ? 'income' : 'expense' })
+    left.set(known, (left.get(known) ?? 0) + 1)
+  }
+  const found = new Set<number>()
+  for (const row of rows) {
+    const count = left.get(key(row)) ?? 0
+    if (count === 0) continue
+    left.set(key(row), count - 1)
+    found.add(row.index)
+  }
+  return found
 }

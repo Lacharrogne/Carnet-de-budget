@@ -1,3 +1,4 @@
+import { parseAmount } from '../../lib/amounts'
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
@@ -154,13 +155,15 @@ export function DebtFormModal({
           </div>
 
           <AmountSlider
-            label="Mensualité"
+            label="Mensualité (facultative)"
             value={formValues.monthlyPayment}
             onChange={(value) => updateField('monthlyPayment', value)}
             max={remaining > 0 ? Math.min(remaining, roundCeiling(remaining / 4)) : 500}
             restingValue={remaining > 0 ? remaining / 24 : 100}
             hint={
-              remaining > 0 && months !== null
+              remaining > 0 && !(parseAmount(formValues.monthlyPayment) > 0)
+                ? 'À zéro, la dette est suivie sans échéancier : vous remboursez quand vous voulez.'
+                : remaining > 0 && months !== null
                 ? `Remboursée en ${formatMonths(months)} à ce rythme (hors intérêts à venir).`
                 : 'Indiquez le montant restant pour voir en combien de temps la dette sera remboursée.'
             }

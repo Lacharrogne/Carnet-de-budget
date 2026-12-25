@@ -85,7 +85,8 @@ export function getDebtProgress(debt: Debt) {
 
   const paidAmount = debt.totalAmount - debt.remainingAmount
 
-  return Math.min(Math.round((paidAmount / debt.totalAmount) * 100), 100)
+  if (debt.remainingAmount <= 0) return 100
+  return Math.max(0, Math.min(Math.round((paidAmount / debt.totalAmount) * 100), 99))
 }
 
 export function getRemainingMonths(debt: Debt) {

@@ -8,8 +8,6 @@ import type {
 } from '../../types/budget'
 import { localDateKey } from '../../lib/dateKey'
 
-export type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest'
-
 export type TransactionFormValues = {
   title: string
   amount: string

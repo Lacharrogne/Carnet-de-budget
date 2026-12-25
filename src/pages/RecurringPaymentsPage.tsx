@@ -13,6 +13,9 @@ import {
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import SessionCostCard from '../components/recurring/SessionCostCard'
 import { useFormDraft } from '../lib/useFormDraft'
+import { useHolderFilter } from '../context/useHolderFilter'
+import { readDismissedKeys, saveDismissedKeys } from '../lib/dismissedKeys'
+import { filterByAccountHolder, filterTransactionsByHolder } from '../lib/holderFilter'
 import { useSaving } from '../hooks/useSaving'
 import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
@@ -84,17 +87,17 @@ export default function RecurringPaymentsPage() {
   const {
     accounts: allAccounts,
     transactions,
-    recurringPayments,
+    recurringPayments: allRecurringPayments,
     addRecurringPayment,
     updateRecurringPayment,
     toggleRecurringPayment,
     deleteRecurringPayment,
   } = useBudgetData()
   const accounts = openAccounts(allAccounts)
+  const { selectedHolder } = useHolderFilter()
+  const recurringPayments = filterByAccountHolder(allRecurringPayments, allAccounts, selectedHolder)
 
-  const [dismissedCandidateKeys, setDismissedCandidateKeys] = useState<
-    string[]
-  >([])
+  const [dismissedCandidateKeys, setDismissedCandidateKeys] = useState(readDismissedKeys)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [formValues, setFormValues] = useState<RecurringPaymentFormValues>(() =>
     getDefaultFormValues(accounts),
@@ -136,12 +139,13 @@ export default function RecurringPaymentsPage() {
   }
 
   const detectedCandidates = detectSubscriptions(
-    transactions,
-    recurringPayments,
+    filterTransactionsByHolder(transactions, allAccounts, selectedHolder),
+    allRecurringPayments,
   ).filter((candidate) => !dismissedCandidateKeys.includes(candidate.key))
 
-  function handleAddCandidate(candidate: SubscriptionCandidate) {
-    addRecurringPayment({
+  async function handleAddCandidate(candidate: SubscriptionCandidate) {
+    // Un refus est affiché par le carnet ; la proposition reste alors en place.
+    await addRecurringPayment({
       id: createRecurringPaymentId(),
       title: candidate.title,
       amount: candidate.amount,
@@ -151,12 +155,12 @@ export default function RecurringPaymentsPage() {
       isActive: true,
       type: 'expense',
     })
-
-    setDismissedCandidateKeys((keys) => [...keys, candidate.key])
   }
 
   function dismissCandidate(key: string) {
-    setDismissedCandidateKeys((keys) => [...keys, key])
+    const keys = [...dismissedCandidateKeys, key]
+    setDismissedCandidateKeys(keys)
+    saveDismissedKeys(keys)
   }
 
   const activePayments = recurringPayments.filter((payment) => payment.isActive)
@@ -487,10 +491,9 @@ export default function RecurringPaymentsPage() {
           </div>
 
           <p className="mt-6 text-sm leading-6 text-slate-600">
-            Les charges fixes sont les dépenses les plus importantes à prévoir,
-            car elles reviennent automatiquement. Pour l’instant, elles servent
-            à anticiper le mois. Plus tard, elles pourront générer
-            automatiquement des transactions.
+            Elles reviennent tous les mois : c’est la première somme à garder de
+            côté. Le jour venu, confirmez le prélèvement et le mouvement est noté
+            sur votre compte.
           </p>
 
           <div className="mt-5 rounded-2xl bg-rose-50 p-5">
@@ -592,7 +595,7 @@ export default function RecurringPaymentsPage() {
         <ConfirmActionModal
           eyebrow="Suppression"
           title="Supprimer cette charge fixe ?"
-          description={`Vous êtes sur le point de supprimer "${paymentToDelete.title}". Cette charge fixe sera définitivement supprimée.`}
+          description={`Vous êtes sur le point de supprimer «\u00a0${paymentToDelete.title}\u00a0». Cette charge fixe sera définitivement supprimée.`}
           confirmLabel="Supprimer la charge fixe"
           cancelLabel="Annuler"
           icon={<Trash2 className="h-5 w-5" />}

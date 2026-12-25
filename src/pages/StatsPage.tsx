@@ -18,9 +18,10 @@ import {
 } from 'lucide-react'
 import MonthSwitcher from '../components/layout/MonthSwitcher'
 import { useBudgetData } from '../context/useBudgetData'
+import { getNetWorth } from '../lib/netWorth'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { useSelectedMonth } from '../context/useSelectedMonth'
-import { ALL_HOLDERS, filterTransactionsByHolder } from '../lib/holderFilter'
+import { ALL_HOLDERS, filterAccountsByHolder, filterByAccountHolder, filterTransactionsByHolder } from '../lib/holderFilter'
 import { getBudgetUsages, getCategoryById, getMonthLabel } from '../services/budgetStatsService'
 import {
   exportMonthlyReportToCsv,
@@ -52,10 +53,10 @@ import { TransactionLine } from '../components/transactions/TransactionLine'
 
 export default function StatsPage() {
   const {
-    accounts,
-    transactions,
+    accounts: allAccounts,
+    transactions: allTransactions,
     monthlyBudgets,
-    recurringPayments,
+    recurringPayments: allRecurringPayments,
     savingGoals,
     sinkingFunds,
     debts,
@@ -64,6 +65,11 @@ export default function StatsPage() {
 
   const { monthKey } = useSelectedMonth()
   const { selectedHolder } = useHolderFilter()
+  // Le choix d'une personne, en haut de l'écran, vaut pour toute la page. Les
+  // budgets, objectifs, dettes et placements sont communs au foyer.
+  const accounts = filterAccountsByHolder(allAccounts, selectedHolder)
+  const transactions = filterTransactionsByHolder(allTransactions, allAccounts, selectedHolder)
+  const recurringPayments = filterByAccountHolder(allRecurringPayments, allAccounts, selectedHolder)
   const previousMonthKey = getPreviousMonthKey(monthKey)
   const monthLabel = getMonthLabel(monthKey)
   const monthlySeries = getMonthlySeries(transactions, monthKey)
@@ -98,7 +104,7 @@ export default function StatsPage() {
     hasInvestments ||
     hasGoals
 
-  const budgetUsages = getBudgetUsages(transactions, monthlyBudgets, monthKey)
+  const budgetUsages = getBudgetUsages(allTransactions, monthlyBudgets, monthKey)
 
   const incomeTransactions = monthlyTransactions.filter((transaction) => {
     return transaction.type === 'income'
@@ -177,33 +183,21 @@ export default function StatsPage() {
     totalIncome,
   )
 
-  const liquidAssets = accounts
-    .filter((account) => account.type !== 'investment')
-    .reduce((total, account) => {
-      return total + account.balance
-    }, 0)
-
-  const totalInvestments = investments.reduce((total, investment) => {
-    return total + investment.currentValue
-  }, 0)
+  const worth = getNetWorth(accounts, investments, debts)
+  const totalInvestments = worth.investments
 
   const totalInvestedAmount = investments.reduce((total, investment) => {
     return total + investment.investedAmount
   }, 0)
 
-  const investmentGain = totalInvestments - totalInvestedAmount
+  const investmentGain = hasInvestments ? totalInvestments - totalInvestedAmount : 0
 
   const investmentReturn =
     totalInvestedAmount > 0
       ? Math.round((investmentGain / totalInvestedAmount) * 100)
       : 0
 
-  const totalDebts = debts.reduce((total, debt) => {
-    return total + debt.remainingAmount
-  }, 0)
-
-  const totalAssets = liquidAssets + totalInvestments
-  const netWorth = totalAssets - totalDebts
+  const { debts: totalDebts, assets: totalAssets, net: netWorth } = worth
   const debtWeightOnAssets = getPercentage(totalDebts, totalAssets)
 
   const totalGoalsSaved = savingGoals.reduce((total, goal) => {
@@ -363,18 +357,12 @@ export default function StatsPage() {
 
   // --- Relevé mensuel exportable : récap par catégorie du mois affiché,
   // honorant le filtre global « par personne » (document autonome). ---
-  const statementTransactions = filterTransactionsByHolder(
-    monthlyTransactions,
-    accounts,
-    selectedHolder,
-  )
-
   const statementCategoryMap = new Map<
     Transaction['category'],
     { income: number; expenses: number }
   >()
 
-  statementTransactions.forEach((transaction) => {
+  monthlyTransactions.forEach((transaction) => {
     if (transaction.type === 'transfer') {
       return
     }
@@ -928,9 +916,9 @@ export default function StatsPage() {
             <div className="mt-6 space-y-5">
               <ProgressRow
                 label="Argent liquide"
-                value={liquidAssets}
+                value={worth.liquid}
                 total={totalAssets}
-                amountLabel={formatCurrency(liquidAssets)}
+                amountLabel={formatCurrency(worth.liquid)}
                 colorClass="bg-blue-500"
               />
 

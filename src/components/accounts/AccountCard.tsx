@@ -98,6 +98,9 @@ export function AccountCard({
             value={balanceInput}
             onChange={(event) => setBalanceInput(event.target.value)}
             onBlur={handleBlur}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur()
+            }}
             inputMode="decimal"
             aria-label={`Solde du compte ${account.name}`}
             className="tabular w-full bg-transparent text-3xl font-black text-slate-950 outline-none"

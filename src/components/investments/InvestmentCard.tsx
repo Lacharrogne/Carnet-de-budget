@@ -128,6 +128,9 @@ export function InvestmentCard({
               value={currentValueInput}
               onChange={(event) => setCurrentValueInput(event.target.value)}
               onBlur={handleBlur}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur()
+              }}
               inputMode="decimal"
               className="tabular w-full bg-transparent text-xl font-black text-slate-950 outline-none"
             />

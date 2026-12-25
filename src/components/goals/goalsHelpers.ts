@@ -116,7 +116,9 @@ export function getProgress(currentAmount: number, targetAmount: number) {
     return 0
   }
 
-  return Math.min(Math.round((currentAmount / targetAmount) * 100), 100)
+  // 99,6 % n'est pas « Terminé » : il reste de l'argent à mettre de côté.
+  if (currentAmount >= targetAmount) return 100
+  return Math.max(0, Math.min(Math.round((currentAmount / targetAmount) * 100), 99))
 }
 
 export function getRemainingAmount(currentAmount: number, targetAmount: number) {

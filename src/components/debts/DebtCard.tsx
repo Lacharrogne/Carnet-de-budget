@@ -57,10 +57,16 @@ export function DebtCard({
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              Mensualité&nbsp;:{' '}
-              <span className="tabular font-bold text-slate-700">
-                {formatCurrency(debt.monthlyPayment)}
-              </span>
+              {debt.monthlyPayment > 0 ? (
+                <>
+                  Mensualité&nbsp;:{' '}
+                  <span className="tabular font-bold text-slate-700">
+                    {formatCurrency(debt.monthlyPayment)}
+                  </span>
+                </>
+              ) : (
+                'Sans mensualité'
+              )}
               {debt.interestRate > 0 && (
                 <>
                   {' '}
@@ -116,7 +122,7 @@ export function DebtCard({
           </p>
 
           <p className="mt-2 font-black text-amber-700">
-            {remainingMonths === 0 ? 'OK' : `${remainingMonths} mois`}
+            {isPaid ? 'Terminée' : remainingMonths === 0 ? '—' : `${remainingMonths} mois`}
           </p>
         </div>
       </div>
@@ -163,18 +169,20 @@ export function DebtCard({
           Rembourser
         </button>
 
-        <button
-          type="button"
-          disabled={isPaid || !canRepay}
-          onClick={() => onRepayRequest(debt, monthlyRepaymentAmount)}
-          className={`rounded-full px-4 py-2 text-sm font-black transition ${
-            isPaid || !canRepay
-              ? 'cursor-not-allowed bg-stone-100 text-slate-300'
-              : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
-          }`}
-        >
-          Payer la mensualité
-        </button>
+        {debt.monthlyPayment > 0 && (
+          <button
+            type="button"
+            disabled={isPaid || !canRepay}
+            onClick={() => onRepayRequest(debt, monthlyRepaymentAmount)}
+            className={`rounded-full px-4 py-2 text-sm font-black transition ${
+              isPaid || !canRepay
+                ? 'cursor-not-allowed bg-stone-100 text-slate-300'
+                : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+            }`}
+          >
+            Payer la mensualité
+          </button>
+        )}
 
         <button
           type="button"

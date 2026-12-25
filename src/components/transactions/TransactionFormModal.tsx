@@ -39,13 +39,13 @@ export function TransactionFormModal({
   onClose: () => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onChange: (values: TransactionFormValues) => void
-  suggestCategoryFor: (title: string) => BudgetCategoryId | null
+  suggestCategoryFor: (title: string, type: TransactionType) => BudgetCategoryId | null
   /** Mouvements qui reviennent souvent, proposés en tête d'un ajout. */
   frequentTransactions: FrequentTransaction[]
 }) {
   const suggestedCategory =
     formValues.type !== 'transfer' && formValues.title.trim().length >= 3
-      ? suggestCategoryFor(formValues.title)
+      ? suggestCategoryFor(formValues.title, formValues.type)
       : null
   const suggestion =
     suggestedCategory && suggestedCategory !== formValues.category

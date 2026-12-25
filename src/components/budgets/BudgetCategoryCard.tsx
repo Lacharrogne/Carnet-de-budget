@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+
+import { categoryMonthLink } from '../../lib/movementFilter'
 import { AmountSlider } from '../ui/AmountSlider'
 import { amountOf, roundCeiling } from '../../lib/amounts'
 import { type SpendingAverage } from '../../lib/spendingHabits'
@@ -22,6 +25,7 @@ export function BudgetCategoryCard({
   percentage,
   status,
   average,
+  monthKey,
   onLimitChange,
 }: {
   categoryId: BudgetCategoryId
@@ -34,6 +38,7 @@ export function BudgetCategoryCard({
   percentage: number
   status: string
   average: SpendingAverage | null
+  monthKey: string
   onLimitChange: (categoryId: BudgetCategoryId, value: number) => Promise<string>
 }) {
   const statusClasses = getBudgetStatusClasses(status)
@@ -160,8 +165,17 @@ export function BudgetCategoryCard({
                 )} pour finir le mois. Encore dans la limite, mais à surveiller.`
               : `Il vous reste ${formatCurrency(
                   remaining,
-                )} sur cette catégorie. Vous gardez le contrôle.`}
+                )} sur cette catégorie.`}
         </p>
+
+        {spent > 0 && (
+          <Link
+            to={categoryMonthLink(categoryId, monthKey)}
+            className="mt-2 inline-block text-sm font-bold text-emerald-700 underline underline-offset-2"
+          >
+            Voir ces dépenses
+          </Link>
+        )}
       </div>
     </article>
   )
