@@ -7,6 +7,7 @@ import {
   getAccountTypeIcon,
   getAccountTypeStyle,
 } from './accountsHelpers'
+import { getCurrency } from '../../lib/currencyPreference'
 
 export function AccountCard({
   account,
@@ -106,7 +107,7 @@ export function AccountCard({
             className="tabular w-full bg-transparent text-3xl font-black text-slate-950 outline-none"
           />
 
-          <span className="text-xl font-black text-slate-500">€</span>
+          <span className="text-xl font-black text-slate-500">{getCurrency().symbol}</span>
         </div>
 
         <p className="mt-2 text-sm text-slate-500">
@@ -149,6 +150,7 @@ export function AccountCard({
       <div className="mt-5 flex flex-wrap gap-2">
         <button
           type="button"
+          aria-label={`Modifier ${account.name}`}
           onClick={() => onEditRequest(account)}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
@@ -160,6 +162,7 @@ export function AccountCard({
         {hasLinkedItems && onCloseRequest ? (
           <button
             type="button"
+            aria-label={`Clôturer ${account.name}`}
             onClick={() => onCloseRequest(account)}
             className="pop-btn pop-btn-secondary pop-btn-sm"
           >
@@ -169,6 +172,7 @@ export function AccountCard({
         ) : (
           <button
             type="button"
+            aria-label={`Supprimer ${account.name}`}
             onClick={() => onDeleteRequest(account)}
             className="pop-btn pop-btn-danger pop-btn-sm"
           >

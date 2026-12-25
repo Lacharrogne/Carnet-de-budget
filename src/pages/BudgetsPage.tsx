@@ -188,7 +188,7 @@ export default function BudgetsPage() {
     }
 
     if (!Number.isFinite(limit) || limit <= 0) {
-      setBudgetFormError('Indiquez un budget supérieur à 0 €.')
+      setBudgetFormError('Indiquez un budget supérieur à 0.')
       return
     }
 

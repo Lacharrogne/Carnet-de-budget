@@ -83,6 +83,7 @@ import { getFrequentTransactions } from '../lib/spendingHabits'
 import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
 import StatCard from '../components/ui/StatCard'
+import { getCurrency } from '../lib/currencyPreference'
 
 function NoAccountWarning() {
   return (
@@ -772,7 +773,7 @@ export default function TransactionsPage() {
 
               <label className="block">
                 <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
-                  Montant min (€)
+                  Montant min ({getCurrency().symbol})
                 </span>
 
                 <input
@@ -788,7 +789,7 @@ export default function TransactionsPage() {
 
               <label className="block">
                 <span className="mb-1 block px-1 text-xs font-bold text-slate-500">
-                  Montant max (€)
+                  Montant max ({getCurrency().symbol})
                 </span>
 
                 <input

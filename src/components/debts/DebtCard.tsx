@@ -149,6 +149,7 @@ export function DebtCard({
       <div className="mt-5 flex flex-wrap gap-2">
         <button
           type="button"
+          aria-label={`Modifier ${debt.title}`}
           onClick={() => onEditRequest(debt)}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
@@ -186,6 +187,7 @@ export function DebtCard({
 
         <button
           type="button"
+          aria-label={`Supprimer ${debt.title}`}
           onClick={() => onDeleteRequest(debt)}
           className="pop-btn pop-btn-danger pop-btn-sm"
         >

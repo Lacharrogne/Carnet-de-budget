@@ -118,6 +118,7 @@ export function RecurringPaymentCard({
       <div className="mt-5 flex flex-wrap gap-2">
         <button
           type="button"
+          aria-label={`Modifier ${payment.title}`}
           onClick={() => onEditRequest(payment)}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
@@ -140,6 +141,7 @@ export function RecurringPaymentCard({
 
         <button
           type="button"
+          aria-label={`Supprimer ${payment.title}`}
           onClick={() => onDeleteRequest(payment)}
           className="pop-btn pop-btn-danger pop-btn-sm"
         >

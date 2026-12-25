@@ -116,6 +116,7 @@ export function SinkingFundCard({
 
         <button
           type="button"
+          aria-label={`Modifier ${fund.title}`}
           onClick={() => onEditRequest(fund)}
           className="pop-btn pop-btn-secondary pop-btn-sm"
         >
@@ -125,6 +126,7 @@ export function SinkingFundCard({
 
         <button
           type="button"
+          aria-label={`Supprimer ${fund.title}`}
           onClick={() => onDeleteRequest(fund)}
           className="pop-btn pop-btn-danger pop-btn-sm"
         >

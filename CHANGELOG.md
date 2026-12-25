@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### La devise choisie s'affiche partout (#87)
+
+- **Ce qui change** : avec le franc suisse, le dollar ou la livre, le solde des comptes, les placements, les graphiques, les filtres de montant et les exports affichent la bonne devise. La recherche comprend « 850 CHF », et l'import de relevé accepte les montants suivis de leur code de devise.
+- **Pourquoi** : ces endroits gardaient « € » écrit en dur, à côté de montants déjà dans l'autre devise.
+- **À savoir** : ne jamais écrire « € » dans un texte de l'appli : `formatCurrency`, ou `getCurrency().symbol` pour le symbole seul. Les boutons « Modifier », « Supprimer » et « Clôturer » des cartes disent aussi de quoi il s'agit aux lecteurs d'écran.
+
 ### Annuler un lien « Budget à deux » (#86)
 
 - **Ce qui change** : un lien d'invitation déjà créé reste affiché dans les réglages, avec « Annuler ce lien ». Une fois annulé, plus personne ne peut entrer avec.

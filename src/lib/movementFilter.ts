@@ -68,7 +68,7 @@ export function hasFilters(filters: MovementFilters): boolean {
 
 /** Un montant tapé dans la recherche : « 12,50 », « 850 € ». */
 function searchedAmount(search: string): number | null {
-  return /^\d[\d\s]*(?:[.,]\d{1,2})?\s*€?$/.test(search.trim()) ? amountOf(search.replace('€', '')) : null
+  return /^\d[\d\s]*(?:[.,]\d{1,2})?\s*(?:€|\$|£|CHF)?$/i.test(search.trim()) ? amountOf(search.replace(/€|\$|£|CHF/i, '')) : null
 }
 
 /** Tous les mots cherchés sont dans le texte, sans tenir compte des accents ni de l'ordre. */

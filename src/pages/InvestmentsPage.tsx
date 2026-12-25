@@ -173,7 +173,7 @@ export default function InvestmentsPage() {
     }
 
     if (!Number.isFinite(investedAmount) || investedAmount <= 0) {
-      setFormError('Ajoutez un montant investi supérieur à 0 €.')
+      setFormError('Ajoutez un montant investi supérieur à 0.')
       return
     }
 

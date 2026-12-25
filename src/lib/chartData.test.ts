@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { setCurrency } from './currencyPreference'
+import { describe, expect, it, vi } from 'vitest'
 import type { Transaction } from '../types/budget'
 import {
   buildCategoryMix,
@@ -109,5 +110,10 @@ describe('axes', () => {
     expect(moneyTicks(745)).toEqual([0, 250, 500, 750])
     expect(formatAxisMoney(1200)).toBe('1\u202f200 €')
     expect(formatAxisMoney(12500)).toBe('12,5 k€')
+    vi.stubGlobal('window', new EventTarget())
+    setCurrency('CHF')
+    expect(formatAxisMoney(1200)).toBe('1\u202f200 CHF')
+    setCurrency('EUR')
+    vi.unstubAllGlobals()
   })
 })

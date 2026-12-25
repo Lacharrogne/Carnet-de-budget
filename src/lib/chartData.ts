@@ -1,3 +1,4 @@
+import { getCurrency } from './currencyPreference'
 import { getPreviousMonthKey as previousMonthKey } from './envelopes'
 import type { BudgetCategoryId, Transaction } from '../types/budget'
 
@@ -208,8 +209,9 @@ export function moneyTicks(max: number, target = 3): number[] {
   return ticks
 }
 
-/** « 1 200 € », « 1,5 k€ » pour un axe ou une étiquette courte. */
+/** « 1 200 € », « 12,5 k€ », dans la devise choisie, pour un axe ou une étiquette courte. */
 export function formatAxisMoney(value: number): string {
-  if (Math.abs(value) >= 10000) return `${(value / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} k€`
-  return `${Math.round(value).toLocaleString('fr-FR')} €`
+  const { symbol } = getCurrency()
+  if (Math.abs(value) >= 10000) return `${(value / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} k${symbol}`
+  return `${Math.round(value).toLocaleString('fr-FR')} ${symbol}`
 }

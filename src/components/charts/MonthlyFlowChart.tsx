@@ -6,6 +6,7 @@ import { formatCurrency } from '../../utils/formatCurrency'
 import { EXPENSE_COLOR, GRID, INCOME_COLOR } from './chartColors'
 import ChartTooltip from './ChartTooltip'
 import { useElementWidth } from './useElementWidth'
+import { getCurrency } from '../../lib/currencyPreference'
 
 /**
  * Revenus et dépenses des 6 derniers mois : deux colonnes fines par mois
@@ -38,7 +39,7 @@ export default function MonthlyFlowChart({ points }: { points: MonthlyPoint[] })
   const isNarrow = slot < 62
   const netLabel = (net: number) => {
     const amount = formatAxisMoney(Math.abs(net))
-    return isNarrow ? `${net >= 0 ? '+' : '−'}${amount.replace(' €', '')}` : `${net >= 0 ? '▲' : '▼'} ${amount}`
+    return isNarrow ? `${net >= 0 ? '+' : '−'}${amount.replace(` ${getCurrency().symbol}`, '')}` : `${net >= 0 ? '▲' : '▼'} ${amount}`
   }
   const hovered = active !== null ? points[active] : null
 

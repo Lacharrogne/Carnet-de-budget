@@ -35,6 +35,7 @@ describe('recherche et filtres des mouvements', () => {
     expect(titles({ search: 'livret' })).toEqual(['Vers Livret'])
     expect(titles({ search: '4,50' })).toEqual(['Café du marché'])
     expect(titles({ search: '850 €' })).toEqual(['Loyer'])
+    expect(titles({ search: '850 CHF' })).toEqual(['Loyer'])
     expect(titles({ search: 'inconnu' })).toEqual([])
   })
 

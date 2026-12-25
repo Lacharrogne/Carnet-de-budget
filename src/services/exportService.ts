@@ -1,5 +1,6 @@
 import type { Transaction } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
+import { getCurrency } from '../lib/currencyPreference'
 
 /**
  * Service d'export des données — sans dépendance externe.
@@ -87,7 +88,7 @@ export function transactionsToCsv(rows: ExportRow[]) {
     'Catégorie',
     'Compte',
     'Compte destinataire',
-    'Montant (€)',
+    `Montant (${getCurrency().symbol})`,
     'Note',
   ]
 
@@ -324,7 +325,8 @@ export function monthlyReportToCsv(
     '',
   ]
 
-  const headers = ['Catégorie', 'Revenus (€)', 'Dépenses (€)', 'Solde (€)']
+  const { symbol } = getCurrency()
+  const headers = ['Catégorie', `Revenus (${symbol})`, `Dépenses (${symbol})`, `Solde (${symbol})`]
 
   const lines = rows.map((row) =>
     [
