@@ -119,7 +119,7 @@ export default function RecurringPaymentsPage() {
   const { clearDraft } = useFormDraft({
     key: RECURRING_DRAFT_KEY,
     values: formValues,
-    isOpen: isFormOpen,
+    isOpen: shouldShowForm,
     isEditing: Boolean(paymentToEdit),
     hasContent: recurringDraftHasContent,
     ready: hasAccounts,
@@ -187,8 +187,8 @@ export default function RecurringPaymentsPage() {
 
   const nextPayment = [...activeExpenses].sort((firstPayment, secondPayment) => {
     return (
-      getDaysBeforePayment(firstPayment.dayOfMonth) -
-      getDaysBeforePayment(secondPayment.dayOfMonth)
+      getDaysBeforePayment(firstPayment, transactions) -
+      getDaysBeforePayment(secondPayment, transactions)
     )
   })[0]
 
@@ -199,8 +199,8 @@ export default function RecurringPaymentsPage() {
       }
 
       return (
-        getDaysBeforePayment(firstPayment.dayOfMonth) -
-        getDaysBeforePayment(secondPayment.dayOfMonth)
+        getDaysBeforePayment(firstPayment, transactions) -
+        getDaysBeforePayment(secondPayment, transactions)
       )
     },
   )
@@ -443,7 +443,7 @@ export default function RecurringPaymentsPage() {
           {nextPayment ? (
             <div className="mt-6 rounded-2xl bg-amber-50 p-5">
               <p className="text-sm font-semibold text-amber-700">
-                {getNextPaymentLabel(nextPayment.dayOfMonth)}
+                {getNextPaymentLabel(nextPayment, transactions)}
               </p>
 
               <p className="mt-2 text-3xl font-black text-amber-950">
@@ -550,6 +550,7 @@ export default function RecurringPaymentsPage() {
               <RecurringPaymentCard
                 key={`${payment.id}-${payment.title}-${payment.amount}-${payment.dayOfMonth}-${payment.category}-${payment.accountId}-${payment.isActive}`}
                 payment={payment}
+                transactions={transactions}
                 accountName={getAccountName(payment.accountId)}
                 onToggle={toggleRecurringPayment}
                 onEditRequest={openEditForm}

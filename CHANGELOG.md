@@ -12,6 +12,18 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Corrections après un essai complet sur le site en ligne (#82)
+
+- **Ce qui change** :
+  - **Export PDF** : les boutons « Exporter PDF » et « Relevé PDF » ouvrent la feuille à imprimer.
+  - **Patrimoine** : mettre de l'argent de côté dans un objectif ou un fonds ne fait plus baisser le patrimoine. « Argent liquide non affecté » ne retire plus deux fois cette somme.
+  - **Saisie gardée** : un formulaire ouvert par le menu « + » garde son texte après un rechargement, comme celui ouvert par le bouton de la page (mouvements, charges fixes, objectifs, dettes, placements).
+  - **Objectifs** : ouvrir puis fermer le formulaire vide ne le fait plus réapparaître à la visite suivante.
+  - **Charges fixes** : une charge déjà réglée ce mois-ci annonce son prochain passage, plus « Aujourd'hui ».
+  - Le taux d'une dette s'écrit avec une virgule.
+- **Pourquoi** : le site en ligne a été essayé fonction par fonction avec un compte de test. L'export PDF disait « fenêtre bloquée » à tout le monde, quel que soit le navigateur.
+- **À savoir** : `window.open` avec `noopener` rend toujours `null` : ne pas le remettre dans l'export. Le montant « déjà mis de côté » tapé à la main n'est pas ajouté au patrimoine, car il est en général encore sur un compte (`getSetAside`). Six gestes de plus sont rejoués par `npm run e2e`.
+
 ### Grande revue du budget : filtres, import, chiffres (#81)
 
 - **Ce qui change** :

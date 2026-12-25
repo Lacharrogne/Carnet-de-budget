@@ -189,3 +189,43 @@ test('les pages s’ouvrent sans erreur sur un téléphone', async ({ page }) =>
     await expectPageOk(page, path)
   }
 })
+
+for (const [path, title] of [
+  ['/transactions', 'Courses du soir'],
+  ['/abonnements', 'Internet'],
+  ['/objectifs', 'Vacances'],
+  ['/dettes', 'Prêt voiture'],
+  ['/investissements', 'Fonds monde'],
+]) {
+  test(`${path} ouvert par le menu « + » : la saisie survit à un rechargement`, async ({ page }) => {
+    const field = page.getByRole('dialog').locator('input[type=text], input:not([type])').first()
+    await page.goto(`${path}?action=new`)
+    await field.fill(title)
+    await page.reload()
+    await expect(field).toHaveValue(title)
+
+    // Abandonner efface aussi le brouillon.
+    await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole('heading').first()).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+}
+
+test('l’export PDF ouvre la feuille à imprimer', async ({ page, context }) => {
+  // La boîte d'impression bloquerait le test.
+  await context.addInitScript(() => (window.print = () => undefined))
+  await openExpense(page)
+  await submit(page).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  for (const [path, name] of [['/transactions', 'Exporter PDF'], ['/statistiques', 'Relevé PDF']]) {
+    await page.goto(path)
+    const opened = page.waitForEvent('popup')
+    await page.getByRole('button', { name }).click()
+    const sheet = await opened
+    await expect(sheet.locator('body')).toContainText(/42,50/)
+    await sheet.close()
+  }
+})

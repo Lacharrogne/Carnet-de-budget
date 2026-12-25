@@ -81,10 +81,12 @@ export default function GoalsPage() {
   const [goalToEdit, setGoalToEdit] = useState<SavingGoal | null>(null)
   const [showGoalDraftNotice, setShowGoalDraftNotice] = useState(false)
 
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const { clearDraft: clearGoalDraft } = useFormDraft({
     key: GOAL_DRAFT_KEY,
     values: goalFormValues,
-    isOpen: isGoalFormOpen,
+    isOpen: isGoalFormOpen || searchParams.get('action') === 'new',
     isEditing: Boolean(goalToEdit),
     hasContent: goalDraftHasContent,
     onRestore: (draft) => {
@@ -198,7 +200,6 @@ export default function GoalsPage() {
     setSaveMoneyFormError('')
   }
 
-  const [searchParams, setSearchParams] = useSearchParams()
   const action = searchParams.get('action')
   const shouldShowGoalForm = isGoalFormOpen || action === 'new'
 

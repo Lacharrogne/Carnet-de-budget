@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import MonthSwitcher from '../components/layout/MonthSwitcher'
 import { useBudgetData } from '../context/useBudgetData'
-import { getNetWorth } from '../lib/netWorth'
+import { getNetWorth, getSetAside } from '../lib/netWorth'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { useSelectedMonth } from '../context/useSelectedMonth'
 import { ALL_HOLDERS, filterAccountsByHolder, filterByAccountHolder, filterTransactionsByHolder } from '../lib/holderFilter'
@@ -183,7 +183,12 @@ export default function StatsPage() {
     totalIncome,
   )
 
-  const worth = getNetWorth(accounts, investments, debts)
+  const worth = getNetWorth(
+    accounts,
+    investments,
+    debts,
+    getSetAside(accounts, transactions, savingGoals, sinkingFunds),
+  )
   const totalInvestments = worth.investments
 
   const totalInvestedAmount = investments.reduce((total, investment) => {
@@ -920,6 +925,14 @@ export default function StatsPage() {
                 total={totalAssets}
                 amountLabel={formatCurrency(worth.liquid)}
                 colorClass="bg-blue-500"
+              />
+
+              <ProgressRow
+                label="Mis de côté (objectifs)"
+                value={worth.setAside}
+                total={totalAssets}
+                amountLabel={formatCurrency(worth.setAside)}
+                colorClass="bg-emerald-500"
               />
 
               <ProgressRow

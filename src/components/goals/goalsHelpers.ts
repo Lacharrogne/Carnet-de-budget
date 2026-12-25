@@ -37,7 +37,8 @@ export function goalDraftHasContent(values: GoalFormValues): boolean {
   return Boolean(
     values.title.trim() ||
       values.targetAmount.trim() ||
-      values.currentAmount.trim(),
+      // « 0 » est la valeur de départ, pas une saisie.
+      values.currentAmount.trim() !== defaultGoalFormValues.currentAmount,
   )
 }
 

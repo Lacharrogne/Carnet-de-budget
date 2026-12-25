@@ -100,10 +100,12 @@ export default function DebtsPage() {
   const [debtToDelete, setDebtToDelete] = useState<Debt | null>(null)
   const [showDraftNotice, setShowDraftNotice] = useState(false)
 
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const { clearDraft } = useFormDraft({
     key: DEBT_DRAFT_KEY,
     values: formValues,
-    isOpen: isFormOpen,
+    isOpen: isFormOpen || searchParams.get('action') === 'new',
     isEditing: Boolean(debtToEdit),
     hasContent: debtDraftHasContent,
     onRestore: (draft) => {
@@ -176,7 +178,6 @@ export default function DebtsPage() {
     setRepaymentFormError('')
   }
 
-  const [searchParams, setSearchParams] = useSearchParams()
   const action = searchParams.get('action')
   const shouldShowForm = isFormOpen || action === 'new'
   const canRepay = accounts.length > 0

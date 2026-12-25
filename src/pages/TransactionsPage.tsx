@@ -225,11 +225,13 @@ export default function TransactionsPage() {
   // Sauvegarde continue du brouillon pendant la saisie d'un AJOUT (jamais en
   // édition d'une transaction existante).
   useEffect(() => {
-    if (!isFormOpen || transactionToEdit) return
+    // Le menu « + » ouvre le formulaire par l'adresse, sans `isFormOpen`.
+    const isOpen = isFormOpen || searchParams.get('action') === 'new'
+    if (!isOpen || transactionToEdit) return
     if (transactionDraftHasContent(formValues)) {
       saveFormDraft(TRANSACTION_DRAFT_KEY, formValues)
     }
-  }, [isFormOpen, transactionToEdit, formValues])
+  }, [isFormOpen, searchParams, transactionToEdit, formValues])
 
   const discardTransactionDraft = () => {
     clearFormDraft(TRANSACTION_DRAFT_KEY)

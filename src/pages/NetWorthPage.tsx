@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { isClosed } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
-import { getNetWorth } from '../lib/netWorth'
+import { getNetWorth, getSetAside } from '../lib/netWorth'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { filterAccountsByHolder } from '../lib/holderFilter'
 import { formatCurrency } from '../utils/formatCurrency'
@@ -28,6 +28,7 @@ import { InvestmentLine } from '../components/net-worth/InvestmentLine'
 export default function NetWorthPage() {
   const {
     accounts: allAccounts,
+    transactions,
     debts,
     investments,
     savingGoals,
@@ -44,7 +45,12 @@ export default function NetWorthPage() {
     return account.type !== 'investment'
   })
 
-  const worth = getNetWorth(accounts, investments, debts)
+  const worth = getNetWorth(
+    accounts,
+    investments,
+    debts,
+    getSetAside(accounts, transactions, savingGoals, sinkingFunds),
+  )
   const totalLiquidAssets = worth.liquid
   const totalInvestments = worth.investments
 
@@ -72,7 +78,8 @@ export default function NetWorthPage() {
   }, 0)
 
   const totalReserved = reservedInGoals + reservedInFunds
-  const availableLiquidAfterReserved = totalLiquidAssets - totalReserved
+  // Ce qui est déjà sorti des comptes n'est pas à retirer une seconde fois.
+  const availableLiquidAfterReserved = totalLiquidAssets - (totalReserved - worth.setAside)
 
   const debtWeight =
     totalAssets > 0 ? Math.round((totalDebts / totalAssets) * 100) : 0
@@ -113,8 +120,8 @@ export default function NetWorthPage() {
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-                Le patrimoine net additionne vos comptes liquides et vos
-                investissements, puis retire les dettes restantes. Un compte de
+                Le patrimoine net additionne vos comptes liquides,
+                l’argent mis de côté dans vos objectifs et vos investissements, puis retire les dettes restantes. Un compte de
                 type investissement n’est pas recompté si vous détaillez déjà
                 vos placements.
               </p>
@@ -215,6 +222,15 @@ export default function NetWorthPage() {
                 total={totalAssets}
                 colorClass="bg-blue-500"
               />
+
+              {worth.setAside > 0 && (
+                <CompositionBar
+                  label="Mis de côté (objectifs et fonds)"
+                  value={worth.setAside}
+                  total={totalAssets}
+                  colorClass="bg-emerald-500"
+                />
+              )}
 
               <CompositionBar
                 label="Investissements"

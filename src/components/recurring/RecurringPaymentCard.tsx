@@ -1,17 +1,19 @@
 import { Pencil, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react'
 import { getCategoryById } from '../../services/budgetStatsService'
-import type { RecurringPayment } from '../../types/budget'
+import type { RecurringPayment, Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { getNextPaymentLabel } from './recurringHelpers'
 
 export function RecurringPaymentCard({
   payment,
+  transactions,
   accountName,
   onToggle,
   onEditRequest,
   onDeleteRequest,
 }: {
   payment: RecurringPayment
+  transactions: Transaction[]
   accountName: string
   onToggle: (paymentId: string) => void
   onEditRequest: (payment: RecurringPayment) => void
@@ -73,7 +75,7 @@ export function RecurringPaymentCard({
 
           <p className="mt-1 text-sm font-bold text-slate-500">
             {payment.isActive
-              ? getNextPaymentLabel(payment.dayOfMonth)
+              ? getNextPaymentLabel(payment, transactions)
               : 'Non comptée'}
           </p>
         </div>
@@ -97,7 +99,7 @@ export function RecurringPaymentCard({
 
           <p className="mt-2 text-xl font-black text-amber-700">
             {payment.isActive
-              ? getNextPaymentLabel(payment.dayOfMonth)
+              ? getNextPaymentLabel(payment, transactions)
               : 'Désactivée'}
           </p>
         </div>
