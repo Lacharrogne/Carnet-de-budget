@@ -110,6 +110,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Notifications** : `src/lib/push.ts` (testé), `components/playful/PushCard.tsx` et `public/push-sw.js`, identiques dans les 3 carnets. Le choix reste sur l'appareil ; ce qui est envoyé est décidé par la base (`push_messages_due`, migration 0033) et envoyé par la fonction `send-push` (dépôt vitrine-carnet). Toute déconnexion passe d'abord par `pausePush`. Jamais de montant dans une notification.
 - **Style commun** : `src/pop.css` (`pop-hero`, `pop-title`, `pop-eyebrow`, `pop-card`, `pop-tile`, `pop-stat`, `pop-mini`, `pop-btn*`, `pop-field`, `pop-choice`, `pop-menu*`, `pop-tabbar`), couleurs du carnet dans `--brand*` (`src/index.css`). Utiliser ces classes avant d'écrire un nouveau style de carte, de bouton ou de champ. Composants : `ui/StatCard.tsx`, `ui/PopDropdown.tsx`, `ui/NavDrawer.tsx`, barre d'onglets `BottomNav.tsx`. `pop.css` et les trois composants `ui/` sont identiques dans les 3 carnets : une modification se reporte partout.
 - **Animations ludiques** : `src/lib/playful.ts` (`data-burst`, `burstAtCenter`, `celebrate`, réglage local) et `src/components/playful/` (`ChloeBust`, `ChloePeek`, `PlayfulToggle`, `CelebrationHost` monté dans `main.tsx`). Code identique dans les 4 dépôts : une modification se reporte partout.
+- **Gestes importants** : `e2e/mouvements.spec.ts` rejoue dans un navigateur ce qui ne doit jamais casser (`npm run e2e`, contrôle « Gestes importants » sur GitHub, captures jointes en cas d'échec). `e2e/fakeAccount.ts` (fausse base en mémoire, coupure du réseau), `e2e/vite.preview.ts`, `playwright.config.ts` et `tsconfig.e2e.json` sont identiques dans les 3 carnets. Un geste corrigé après un bug mérite son test ici ; vérifier qu'il échoue quand on casse le code.
 
 ## Méthode de travail
 
@@ -118,6 +119,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
    ```bash
    VITE_SUPABASE_URL="https://demo.supabase.co" VITE_SUPABASE_ANON_KEY="demo" npm run build
    ```
+   Puis rejouer les gestes importants : `npx playwright install chromium` (une fois), `npm run e2e`.
 3. Mettre à jour `CHANGELOG.md` **dans le même commit**.
 4. Ouvrir une PR, puis **vérifier chaque merge un par un** (ne pas supposer
    qu'un lot de PR est passé — cette erreur a déjà été commise).

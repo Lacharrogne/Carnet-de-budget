@@ -41,6 +41,36 @@ jobs:
           VITE_SUPABASE_URL: https://demo.supabase.co
           VITE_SUPABASE_ANON_KEY: demo
 
+  gestes:
+    name: Gestes importants
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Installer le navigateur
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Rejouer les gestes importants
+        run: npm run e2e
+
+      - name: Garder les captures en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gestes-en-echec
+          path: node_modules/.e2e/results
+          include-hidden-files: true
+          retention-days: 7
+
   main-courante:
     name: Main courante à jour
     if: github.event_name == 'pull_request'
