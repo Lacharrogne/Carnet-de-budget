@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-25
 
+### Un onglet resté ouvert récupère la nouvelle version (#80)
+
+- **Ce qui change** : après une mise en ligne, ouvrir une page depuis un onglet resté ouvert recharge le carnet une fois, puis affiche la page. Les fichiers disparus répondent maintenant « introuvable » au lieu de la page d'accueil. Les situations normales (mot de passe faux, session expirée, réseau coupé) ne sont plus signalées comme des erreurs.
+- **Pourquoi** : la console montrait « Cannot read properties of undefined (reading 'default') », « Unexpected token '<' » et « Failed to fetch dynamically imported module ». Le rechargement existait déjà, mais il retenait l'erreur et React plantait avant qu'il ait lieu.
+- **À savoir** : `src/lib/chunkReload.ts` est appelé par `ErrorBoundary`, donc seulement pour une page à afficher. Un chargement en arrière-plan qui échoue ne recharge rien. La liste des situations normales est dans `isExpected` (`errorThrottle.ts`), identique dans les 4 dépôts.
+
 ### Gestes importants rejoués avant chaque fusion (#79)
 
 - **Ce qui change** : à chaque proposition de modification, un navigateur ouvre le carnet comme sur un

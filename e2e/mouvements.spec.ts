@@ -117,6 +117,20 @@ test('une charge fixe confirmée est notée et n’est plus demandée', async ({
   await expect(page.getByRole('button', { name: /^Loyer : c/ })).toHaveCount(0)
 })
 
+test('un onglet resté ouvert après une mise en ligne récupère la page', async ({ page, account }) => {
+  let missing = 0
+  // Sur le contexte : le service worker charge aussi des fichiers.
+  await page.context().route('**/assets/SettingsPage-*.js', (route) => {
+    missing += 1
+    return missing === 1 ? route.fulfill({ status: 404, body: '' }) : route.fallback()
+  })
+  await expectPageOk(page, '/reglages')
+  await expect(page.getByText('petit accroc')).toHaveCount(0)
+  await expect.poll(() => missing).toBeGreaterThan(1)
+  await expect(page.locator('h1').filter({ visible: true }).first()).toBeVisible()
+  expect(account.rows('client_errors')).toEqual([])
+})
+
 test('les pages s’ouvrent sans erreur sur un téléphone', async ({ page }) => {
   for (const path of ['/', '/transactions', '/comptes', '/budgets', '/calendrier', '/statistiques', '/objectifs', '/dettes', '/abonnements', '/patrimoine', '/investissements', '/gerer', '/analyse', '/reglages']) {
     await expectPageOk(page, path)

@@ -1,8 +1,10 @@
 import { supabase } from './supabaseClient'
 
+import { isReloading } from './chunkReload'
 import {
   createThrottleState,
   fromConsoleArgs,
+  isExpected,
   shouldReport,
 } from './errorThrottle'
 
@@ -74,7 +76,8 @@ export function reportError(error: unknown, context?: string): void {
     }
 
     const message = truncate(context ? `${context} — ${raw}` : raw, MAX_MESSAGE)
-    if (!message || !shouldSend(message)) return
+    if (!message || isReloading() || isExpected(message, navigator.onLine)) return
+    if (!shouldSend(message)) return
 
     const stack =
       error instanceof Error && error.stack

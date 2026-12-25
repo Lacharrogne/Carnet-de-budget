@@ -37,6 +37,17 @@ export function shouldReport(
   return true
 }
 
+/** Situations normales, déjà expliquées à la personne : rien à corriger. */
+const EXPECTED =
+  /invalid login credentials|email not confirmed|invalid refresh token|refresh token not found|user already registered|compte injoignable/i
+/** Coupure de réseau, si l'appareil se dit hors ligne. En ligne, c'est peut-être une panne. */
+const UNREACHED =
+  /failed to fetch|load failed|networkerror|dynamically imported module|importing a module script/i
+
+export function isExpected(message: string, isOnline: boolean): boolean {
+  return EXPECTED.test(message) || (!isOnline && UNREACHED.test(message))
+}
+
 /**
  * Transforme les arguments d'un `console.error(...)` en erreur à remonter.
  *
