@@ -19,6 +19,14 @@ function dateInCurrentMonth(day: number) {
   return `${year}-${String(month).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`
 }
 
+/** Premier jour d'un mois à venir : une échéance d'exemple ne doit jamais être dépassée. */
+function startOfMonthIn(months: number) {
+  const [year, month] = currentMonth.split('-').map(Number)
+  const date = new Date(year, month - 1 + months, 1)
+
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`
+}
+
 export const accounts: Account[] = [
   {
     id: 'account-current',
@@ -217,7 +225,7 @@ export const savingGoals: SavingGoal[] = [
     title: 'Vacances',
     targetAmount: 800,
     currentAmount: 320,
-    deadline: '2026-08-01',
+    deadline: startOfMonthIn(7),
     emoji: '🌴',
   },
   {
