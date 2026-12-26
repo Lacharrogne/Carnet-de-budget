@@ -273,3 +273,32 @@ test('le lien « Créer mon compte » de la vitrine ouvre l’inscription', asyn
   await page.goto('/auth')
   await expect(page.locator('input[autocomplete="current-password"]')).toBeVisible()
 })
+
+test('un ticket se répartit entre plusieurs catégories sans changer le total', async ({ page, account }) => {
+  await openExpense(page)
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Répartir entre plusieurs catégories' }).click()
+  await dialog.getByLabel('Catégorie de la partie 1').selectOption('shopping')
+  await submit(page).click()
+  await expect(dialog.getByText(/Indiquez un montant/)).toBeVisible()
+  await dialog.getByLabel('Montant de la partie 1').fill('12,50')
+  await expect(dialog.getByText(/Reste en .*30,00/)).toBeVisible()
+
+  // La base refuse le reste une fois : la partie déjà notée ne doit pas être doublée.
+  let calls = 0
+  await page.route('**/rpc/save_movement', (route) => {
+    calls += 1
+    if (calls !== 2) return route.fallback()
+    return route.fulfill({ status: 400, json: { code: '23514', message: 'refus' } })
+  })
+  await submit(page).click()
+  await expect(dialog.getByText(/Impossible de créer/)).toBeVisible()
+  await expect(dialog.getByLabel('Montant', { exact: true })).toHaveValue('30,00')
+  await submit(page).click()
+  await expect(dialog).toHaveCount(0)
+  await expect.poll(() => account.rows('transactions').map((row) => [row.category, Number(row.amount)]).sort()).toEqual([
+    ['other', 30],
+    ['shopping', 12.5],
+  ])
+  expect(account.rows('accounts')[0].balance).toBe(957.5)
+})

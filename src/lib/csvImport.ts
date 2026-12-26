@@ -1,4 +1,6 @@
 import type { Transaction } from '../types/budget'
+import { cents } from './amounts'
+import { splitTickets } from './splitMovement'
 
 /**
  * Lecture d'un relevé bancaire CSV (sans dépendance).
@@ -210,11 +212,28 @@ export function guessColumns(headers: string[]): CsvColumns {
   }
 }
 
-type Known = Pick<Transaction, 'accountId' | 'toAccountId' | 'date' | 'amount' | 'type'>
+type Known = Pick<Transaction, 'accountId' | 'toAccountId' | 'date' | 'amount' | 'type'> & { id?: string; title?: string }
+
+/** Un ticket réparti est une seule ligne sur le relevé : ses morceaux laissent place au total. */
+function asOnStatement(transactions: Known[]): Known[] {
+  const days = new Map<string, (Known & { title: string })[]>()
+  for (const item of transactions) {
+    if (item.type !== 'expense' || !item.title) continue
+    const day = `${item.accountId}|${item.date}`
+    days.set(day, [...(days.get(day) ?? []), { ...item, title: item.title }])
+  }
+  const tickets = [...days.values()].flatMap((day) => splitTickets(day))
+  const pieces = new Set(tickets.flatMap((ticket) => ticket.pieces.map((item) => item.id)))
+  return [
+    ...transactions.filter((item) => !item.id || !pieces.has(item.id)),
+    ...tickets.map((ticket) => ({ ...ticket.pieces[0], amount: cents(ticket.amount) })),
+  ]
+}
 
 /**
  * Lignes du relevé déjà notées sur ce compte : même jour, même montant, même
  * sens. Deux cafés à 2 € le même jour ne masquent que s'ils sont notés deux fois.
+ * Un ticket réparti entre plusieurs catégories compte pour son total.
  */
 export function findKnownRows(
   rows: { index: number; date: string; amount: number; type: string }[],
@@ -224,7 +243,7 @@ export function findKnownRows(
   const key = (item: { date: string; amount: number; type: string }) =>
     `${item.date}|${Math.round(item.amount * 100)}|${item.type}`
   const left = new Map<string, number>()
-  for (const transaction of transactions) {
+  for (const transaction of asOnStatement(transactions)) {
     // Un virement est une sortie sur un compte et une entrée sur l'autre.
     const isEntry = transaction.toAccountId === accountId
     if (transaction.accountId !== accountId && !isEntry) continue

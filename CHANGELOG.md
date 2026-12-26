@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-26
 
+### Répartir un ticket entre plusieurs catégories (#90)
+
+- **Ce qui change** : dans une dépense, « Répartir entre plusieurs catégories » sort du total ce qui va ailleurs (80 € dont 25 € en Shopping), et le reste va à la catégorie principale. Cela marche aussi en modifiant une dépense déjà notée ou importée du relevé.
+- **Pourquoi** : un ticket de supermarché comptait en entier dans une seule catégorie, ce qui faussait les budgets.
+- **À savoir** : chaque partie est un mouvement à part, nommé « Carrefour (Shopping) ». Ce nom évite qu'un seul achat passe pour une habitude ou un abonnement, et permet de reconnaître le ticket entier quand on réimporte le relevé : si on le change à la main, le relevé proposera de nouveau la ligne. Règles dans `src/lib/splitMovement.ts`. Aucun changement en base.
+
 ### Un lien direct vers l'inscription (#89)
 
 - **Ce qui change** : l'adresse `/auth?inscription` ouvre le formulaire d'inscription. Sans ce mot, la page s'ouvre toujours sur la connexion.

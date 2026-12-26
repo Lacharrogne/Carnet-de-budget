@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { FrequentTransaction } from '../../lib/spendingHabits'
 import { AccountPills, CategoryPills } from '../ui/ChoicePills'
+import { SplitFields } from './SplitFields'
 import { FrequentTransactions } from './FrequentTransactions'
 import { budgetCategories } from '../../data/budgetCategories'
 import type {
@@ -21,6 +22,7 @@ export function TransactionFormModal({
   formError,
   accounts,
   isEditing,
+  canSplit,
   showDraftNotice,
   onDiscardDraft,
   onClose,
@@ -34,6 +36,8 @@ export function TransactionFormModal({
   formError: string
   accounts: Account[]
   isEditing: boolean
+  /** Faux pour un mouvement lié à une dette ou une épargne. */
+  canSplit: boolean
   showDraftNotice: boolean
   onDiscardDraft: () => void
   onClose: () => void
@@ -94,6 +98,7 @@ export function TransactionFormModal({
           ? getFirstDestinationAccountId(accounts, accountId)
           : '',
       isRecurring: type === 'transfer' ? false : formValues.isRecurring,
+      parts: [],
     })
   }
 
@@ -270,7 +275,22 @@ export function TransactionFormModal({
           ) : (
             <CategoryPills
               value={formValues.category}
-              onChange={(category) => updateField('category', category)}
+              onChange={(category) =>
+                onChange({
+                  ...formValues,
+                  category,
+                  parts: formValues.parts?.filter((part) => part.category !== category),
+                })
+              }
+            />
+          )}
+
+          {formValues.type === 'expense' && canSplit && (
+            <SplitFields
+              amount={formValues.amount}
+              category={formValues.category}
+              parts={formValues.parts ?? []}
+              onChange={(parts) => updateField('parts', parts)}
             />
           )}
 

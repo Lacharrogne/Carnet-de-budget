@@ -6,6 +6,7 @@ import type {
   Transaction,
   TransactionType,
 } from '../../types/budget'
+import type { SplitPart } from '../../lib/splitMovement'
 import { localDateKey } from '../../lib/dateKey'
 
 export type TransactionFormValues = {
@@ -18,6 +19,8 @@ export type TransactionFormValues = {
   date: string
   note: string
   isRecurring: boolean
+  /** Morceaux du montant rangés dans une autre catégorie (dépenses seulement). */
+  parts?: SplitPart[]
 }
 
 export const transferCategory: BudgetCategory = {
