@@ -1,4 +1,5 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { canBeRefunded, isRefund } from '../../lib/spending'
+import { Pencil, Trash2, Undo2 } from 'lucide-react'
 import type { Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 import {
@@ -13,6 +14,7 @@ export function TransactionCard({
   toAccountName,
   waiting,
   onEditRequest,
+  onRefundRequest,
   onDeleteRequest,
 }: {
   transaction: Transaction
@@ -21,6 +23,8 @@ export function TransactionCard({
   /** Noté sans réseau : pas encore sur le compte. */
   waiting?: 'waiting' | 'refused'
   onEditRequest: (transaction: Transaction) => void
+  /** Noter l'argent rendu sur cette dépense. */
+  onRefundRequest: (transaction: Transaction) => void
   onDeleteRequest: (transaction: Transaction) => void
 }) {
   const category = getTransactionCategory(transaction.category)
@@ -117,11 +121,23 @@ export function TransactionCard({
             </p>
 
             <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {getTransactionTypeLabel(transaction.type)}
+              {isRefund(transaction) ? 'Remboursement' : getTransactionTypeLabel(transaction.type)}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
+            {canBeRefunded(transaction) && !hasLinkedDebt && !hasLinkedSavingGoal && !hasLinkedSinkingFund && (
+              <button
+                type="button"
+                onClick={() => onRefundRequest(transaction)}
+                className="rounded-full bg-emerald-50 p-3 text-emerald-700 transition hover:bg-emerald-100"
+                aria-label={`Noter un remboursement de ${transaction.title}`}
+                title="Noter un remboursement"
+              >
+                <Undo2 className="h-4 w-4" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => onEditRequest(transaction)}

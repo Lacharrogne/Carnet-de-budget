@@ -1,3 +1,4 @@
+import { sumIncome, sumSpent } from './spending'
 import type { BudgetCategoryId, Transaction, TransactionType } from '../types/budget'
 import { normalizeLabel } from '../services/categorizationService'
 import { amountOf, cents } from './amounts'
@@ -57,7 +58,8 @@ export function categoryMonthLink(category: BudgetCategoryId, monthKey: string):
   const [year, month] = monthKey.split('-').map(Number)
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
   const params = writeMovementFilters(new URLSearchParams(), {
-    ...NO_FILTERS, type: 'expense', category, from: `${monthKey}-01`, to: `${monthKey}-${lastDay}`,
+    // Sans filtre de type : les remboursements de la catégorie comptent aussi.
+    ...NO_FILTERS, category, from: `${monthKey}-01`, to: `${monthKey}-${lastDay}`,
   })
   return `/transactions?${params}`
 }
@@ -121,10 +123,8 @@ export function filterMovements(
 }
 
 export function sumMovements(transactions: Transaction[]) {
-  const total = (type: TransactionType) =>
-    cents(transactions.reduce((sum, item) => (item.type === type ? sum + item.amount : sum), 0))
-  const income = total('income')
-  const expenses = total('expense')
+  const income = sumIncome(transactions)
+  const expenses = sumSpent(transactions)
   return {
     income,
     expenses,

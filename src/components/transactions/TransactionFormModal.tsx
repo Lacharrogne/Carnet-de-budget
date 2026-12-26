@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { FrequentTransaction } from '../../lib/spendingHabits'
 import { AccountPills, CategoryPills } from '../ui/ChoicePills'
+import { isRefund } from '../../lib/spending'
 import { SplitFields } from './SplitFields'
 import { FrequentTransactions } from './FrequentTransactions'
 import { budgetCategories } from '../../data/budgetCategories'
@@ -12,6 +13,7 @@ import type {
   TransactionType,
 } from '../../types/budget'
 import {
+  getTransactionCategory,
   type TransactionFormValues,
   getFirstDestinationAccountId,
 } from './transactionsHelpers'
@@ -283,6 +285,14 @@ export function TransactionFormModal({
                 })
               }
             />
+          )}
+
+          {isRefund(formValues) && (
+            <p className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+              Compté comme un remboursement&nbsp;: vos dépenses «&nbsp;
+              {getTransactionCategory(formValues.category).name}&nbsp;» baissent, vos revenus ne
+              changent pas.
+            </p>
           )}
 
           {formValues.type === 'expense' && canSplit && (

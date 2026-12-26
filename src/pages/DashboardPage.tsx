@@ -1,3 +1,4 @@
+import { sumIncome, sumSpent } from '../lib/spending'
 import { TransactionLine } from '../components/transactions/TransactionLine'
 import { Link } from 'react-router'
 import {
@@ -199,13 +200,9 @@ export default function DashboardPage() {
     return transaction.date.startsWith(monthKey)
   })
 
-  const monthlyIncome = monthlyTransactions
-    .filter((transaction) => transaction.type === 'income')
-    .reduce((total, transaction) => total + transaction.amount, 0)
+  const monthlyIncome = sumIncome(monthlyTransactions)
 
-  const monthlyExpenses = monthlyTransactions
-    .filter((transaction) => transaction.type === 'expense')
-    .reduce((total, transaction) => total + transaction.amount, 0)
+  const monthlyExpenses = sumSpent(monthlyTransactions)
 
   const monthlyBalance = monthlyIncome - monthlyExpenses
 

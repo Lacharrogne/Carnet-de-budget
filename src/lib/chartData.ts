@@ -1,3 +1,4 @@
+import { spentByCategory, sumSpent } from './spending'
 import { getCurrency } from './currencyPreference'
 import { getPreviousMonthKey as previousMonthKey } from './envelopes'
 import type { BudgetCategoryId, Transaction } from '../types/budget'
@@ -21,7 +22,7 @@ function expensesOf(transactions: Transaction[], monthKey: string) {
   return transactions.filter((transaction) => transaction.type === 'expense' && transaction.date.startsWith(monthKey))
 }
 
-/** Total des dépenses par jour du mois (index 0 = le 1er). */
+/** Total sorti chaque jour du mois (index 0 = le 1er), sans déduire les remboursements. */
 export function dailyExpenses(transactions: Transaction[], monthKey: string): number[] {
   const totals = Array.from({ length: daysInMonth(monthKey) }, () => 0)
   for (const transaction of expensesOf(transactions, monthKey)) {
@@ -50,26 +51,26 @@ export type SpendingPace = {
   isCurrentMonth: boolean
 }
 
-function cumulate(values: number[]): number[] {
-  return values.reduce<number[]>((sums, value) => {
-    sums.push(round((sums[sums.length - 1] ?? 0) + value))
-    return sums
-  }, [])
+/** Dépense nette cumulée jour après jour : un remboursement fait redescendre la ligne. */
+function cumulativeSpending(transactions: Transaction[], monthKey: string): number[] {
+  const inMonth = transactions.filter((transaction) => transaction.date.startsWith(monthKey))
+  return Array.from({ length: daysInMonth(monthKey) }, (_, index) =>
+    Math.max(0, sumSpent(inMonth.filter((transaction) => Number(transaction.date.slice(8, 10)) <= index + 1))),
+  )
 }
 
 export function buildSpendingPace(transactions: Transaction[], monthKey: string, today: Date): SpendingPace {
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
   const isCurrentMonth = todayKey === monthKey
-  const currentDays = dailyExpenses(transactions, monthKey)
-  const previousDays = dailyExpenses(transactions, previousMonthKey(monthKey))
+  const currentDays = cumulativeSpending(transactions, monthKey)
+  const previous = cumulativeSpending(transactions, previousMonthKey(monthKey))
   const lastDay = isCurrentMonth ? today.getDate() : currentDays.length
 
-  const current = cumulate(currentDays).slice(0, lastDay)
-  const previous = cumulate(previousDays)
+  const current = currentDays.slice(0, lastDay)
   const currentTotal = current[current.length - 1] ?? 0
 
   return {
-    days: Math.max(currentDays.length, previousDays.length),
+    days: Math.max(currentDays.length, previous.length),
     current,
     previous,
     currentTotal,
@@ -161,21 +162,13 @@ export type CategoryShare = {
  * d'un mois à l'autre. Les autres sont regroupées en « Autres » (gris).
  */
 export function categorySlots(transactions: Transaction[], maxSlots = 5): Map<BudgetCategoryId, number> {
-  const totals = new Map<BudgetCategoryId, number>()
-  for (const transaction of transactions) {
-    if (transaction.type !== 'expense') continue
-    totals.set(transaction.category, (totals.get(transaction.category) ?? 0) + Math.max(0, transaction.amount))
-  }
-  const ranked = [...totals.entries()].filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const ranked = [...spentByCategory(transactions)].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   return new Map(ranked.slice(0, maxSlots).map(([id], index) => [id, index]))
 }
 
 export function buildCategoryMix(allTransactions: Transaction[], monthKey: string, maxSlots = 5): CategoryShare[] {
   const slots = categorySlots(allTransactions, maxSlots)
-  const totals = new Map<BudgetCategoryId, number>()
-  for (const transaction of expensesOf(allTransactions, monthKey)) {
-    totals.set(transaction.category, (totals.get(transaction.category) ?? 0) + Math.max(0, transaction.amount))
-  }
+  const totals = spentByCategory(allTransactions.filter((transaction) => transaction.date.startsWith(monthKey)))
   const monthTotal = [...totals.values()].reduce((sum, amount) => sum + amount, 0)
   if (monthTotal <= 0) return []
 
@@ -183,7 +176,6 @@ export function buildCategoryMix(allTransactions: Transaction[], monthKey: strin
   let otherAmount = 0
   let grouped = 0
   for (const [id, amount] of totals) {
-    if (amount <= 0) continue
     const slot = slots.get(id)
     if (slot === undefined) {
       otherAmount += amount

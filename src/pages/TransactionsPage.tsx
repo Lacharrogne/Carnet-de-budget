@@ -387,6 +387,22 @@ export default function TransactionsPage() {
     }
   }
 
+  /** Argent rendu sur une dépense : même catégorie, même compte, le montant reste à ajuster. */
+  function openRefundForm(transaction: Transaction) {
+    setTransactionToEdit(null)
+    setFormValues({
+      ...getDefaultFormValues(accounts),
+      type: 'income',
+      title: `Remboursement ${transaction.title}`,
+      amount: transaction.amount.toFixed(2).replace('.', ','),
+      category: transaction.category,
+      accountId: transaction.accountId,
+    })
+    setFormError('')
+    setShowDraftNotice(false)
+    setIsFormOpen(true)
+  }
+
   function closeForm() {
     // Fermeture volontaire (croix / annuler) = abandon → on efface le brouillon.
     clearFormDraft(TRANSACTION_DRAFT_KEY)
@@ -911,6 +927,7 @@ export default function TransactionsPage() {
                             : undefined
                       }
                       onEditRequest={openEditForm}
+                      onRefundRequest={openRefundForm}
                       onDeleteRequest={setTransactionToDelete}
                     />
                   ))}

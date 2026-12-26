@@ -1,3 +1,4 @@
+import { sumIncome, sumSpent } from '../../lib/spending'
 import { type ReactNode } from 'react'
 import { getAdjacentMonthKey } from '../../services/budgetStatsService'
 import type { Transaction } from '../../types/budget'
@@ -76,13 +77,9 @@ export function getMonthlySeries(
       transaction.date.startsWith(key),
     )
 
-    const income = monthTransactions
-      .filter((transaction) => transaction.type === 'income')
-      .reduce((total, transaction) => total + transaction.amount, 0)
-
-    const expenses = monthTransactions
-      .filter((transaction) => transaction.type === 'expense')
-      .reduce((total, transaction) => total + transaction.amount, 0)
+    const income = sumIncome(monthTransactions)
+    // Une barre ne descend pas sous zéro (mois où l'on n'a eu que des remboursements).
+    const expenses = Math.max(0, sumSpent(monthTransactions))
 
     points.push({ key, label: getMonthShortLabel(key), income, expenses })
   }
