@@ -1,3 +1,4 @@
+import { incomeOf, isRefund, spentByCategory, spentOn, sumIncome, sumSpent } from '../lib/spending'
 import { Link } from 'react-router'
 import {
   AlertTriangle,
@@ -107,46 +108,17 @@ export default function StatsPage() {
   const budgetUsages = getBudgetUsages(allTransactions, monthlyBudgets, monthKey)
 
   const incomeTransactions = monthlyTransactions.filter((transaction) => {
-    return transaction.type === 'income'
+    return transaction.type === 'income' && !isRefund(transaction)
   })
 
   const expenseTransactions = monthlyTransactions.filter((transaction) => {
     return transaction.type === 'expense'
   })
 
-  const previousIncomeTransactions = previousMonthTransactions.filter(
-    (transaction) => {
-      return transaction.type === 'income'
-    },
-  )
-
-  const previousExpenseTransactions = previousMonthTransactions.filter(
-    (transaction) => {
-      return transaction.type === 'expense'
-    },
-  )
-
-  const totalIncome = incomeTransactions.reduce((total, transaction) => {
-    return total + transaction.amount
-  }, 0)
-
-  const totalExpenses = expenseTransactions.reduce((total, transaction) => {
-    return total + transaction.amount
-  }, 0)
-
-  const previousIncome = previousIncomeTransactions.reduce(
-    (total, transaction) => {
-      return total + transaction.amount
-    },
-    0,
-  )
-
-  const previousExpenses = previousExpenseTransactions.reduce(
-    (total, transaction) => {
-      return total + transaction.amount
-    },
-    0,
-  )
+  const totalIncome = sumIncome(monthlyTransactions)
+  const totalExpenses = sumSpent(monthlyTransactions)
+  const previousIncome = sumIncome(previousMonthTransactions)
+  const previousExpenses = sumSpent(previousMonthTransactions)
 
   const netCashFlow = totalIncome - totalExpenses
 
@@ -225,15 +197,7 @@ export default function StatsPage() {
   const totalReservedTarget = totalGoalsTarget + totalFundsTarget
   const reservedProgress = getPercentage(totalReserved, totalReservedTarget)
 
-  const expensesByCategory = expenseTransactions.reduce(
-    (accumulator, transaction) => {
-      const previousAmount = accumulator.get(transaction.category) ?? 0
-      accumulator.set(transaction.category, previousAmount + transaction.amount)
-
-      return accumulator
-    },
-    new Map<Transaction['category'], number>(),
-  )
+  const expensesByCategory = spentByCategory(monthlyTransactions)
 
   const topExpenseCategories = Array.from(expensesByCategory.entries())
     .map(([categoryId, spent]) => ({
@@ -377,11 +341,8 @@ export default function StatsPage() {
       expenses: 0,
     }
 
-    if (transaction.type === 'income') {
-      entry.income += transaction.amount
-    } else {
-      entry.expenses += transaction.amount
-    }
+    entry.income += incomeOf(transaction)
+    entry.expenses += spentOn(transaction)
 
     statementCategoryMap.set(transaction.category, entry)
   })

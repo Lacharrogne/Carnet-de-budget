@@ -58,7 +58,7 @@ describe('recherche et filtres des mouvements', () => {
     expect(readMovementFilters(new URLSearchParams(params.toString()))).toEqual(filters)
     expect(readMovementFilters(new URLSearchParams('type=x&tri=x&du=hier'))).toEqual(NO_FILTERS)
     expect(hasFilters(NO_FILTERS)).toBe(false)
-    expect(categoryMonthLink('housing', '2026-02')).toBe('/transactions?type=expense&categorie=housing&du=2026-02-01&au=2026-02-28')
+    expect(categoryMonthLink('housing', '2026-02')).toBe('/transactions?categorie=housing&du=2026-02-01&au=2026-02-28')
   })
 })
 
@@ -99,7 +99,8 @@ describe('catégorie proposée', () => {
   it('tient compte du sens', () => {
     expect(suggestCategory('Salaire de décembre', undefined, 'income')).toBe('salary')
     expect(suggestCategory('Salaire femme de ménage', undefined, 'expense')).toBeNull()
-    expect(suggestCategory('Remboursement Carrefour', undefined, 'income')).toBeNull()
+    expect(suggestCategory('Remboursement Carrefour', undefined, 'income')).toBe('groceries')
+    expect(suggestCategory('Virement Carrefour', undefined, 'income')).toBeNull()
   })
 
   it('préfère le libellé connu le plus précis', () => {

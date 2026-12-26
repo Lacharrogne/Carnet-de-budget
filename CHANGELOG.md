@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-26
 
+### Les remboursements baissent la dépense (#91)
+
+- **Ce qui change** : de l'argent reçu rangé dans une catégorie de dépense (Shopping, Restaurants, Santé…) compte comme un remboursement. La dépense et le budget de cette catégorie baissent, les revenus ne bougent pas. Chaque dépense a un bouton « Noter un remboursement » qui remplit le formulaire. À l'import, une ligne « Remboursement Carrefour » est proposée en Courses.
+- **Pourquoi** : 120 € de restaurant dont 90 € rendus par des amis comptaient pour 120 € de dépenses et 90 € de revenus. Le budget paraissait dépassé, et les revenus gonflés.
+- **À savoir** : les mois passés suivent aussi cette règle, leurs totaux peuvent donc changer un peu ; le résultat du mois et les soldes, eux, restent les mêmes. Un revenu récurrent (loyer perçu, aide au logement) reste un revenu. Dans « Autre », il faut que le nom commence par « Rembours… ». Le remboursement compte dans le mois où il est reçu. Le calendrier des dépenses garde ce qui est sorti chaque jour. Règle unique dans `src/lib/spending.ts`, reprise par le Hub. Aucun changement en base.
+
 ### Répartir un ticket entre plusieurs catégories (#90)
 
 - **Ce qui change** : dans une dépense, « Répartir entre plusieurs catégories » sort du total ce qui va ailleurs (80 € dont 25 € en Shopping), et le reste va à la catégorie principale. Cela marche aussi en modifiant une dépense déjà notée ou importée du relevé.

@@ -1,3 +1,4 @@
+import { sumIncome, sumSpent } from '../lib/spending'
 import { isHandledIn } from '../lib/recurringDue'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -122,13 +123,9 @@ export default function CalendarPage() {
     ...monthRecurringItems.map((item) => item.dateKey),
   ]).size
 
-  const monthlyIncome = monthTransactions
-    .filter((transaction) => transaction.type === 'income')
-    .reduce((total, transaction) => total + transaction.amount, 0)
+  const monthlyIncome = sumIncome(monthTransactions)
 
-  const monthlyExpenses = monthTransactions
-    .filter((transaction) => transaction.type === 'expense')
-    .reduce((total, transaction) => total + transaction.amount, 0)
+  const monthlyExpenses = sumSpent(monthTransactions)
 
   const recurringAmount = activeRecurringPayments
     .filter((payment) => payment.type !== 'income')

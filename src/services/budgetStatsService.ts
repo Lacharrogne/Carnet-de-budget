@@ -1,3 +1,4 @@
+import { sumSpent } from '../lib/spending'
 import { getExpectedThisMonth, toDateKey } from '../lib/recurringDue'
 import { budgetCategories } from '../data/budgetCategories'
 import type {
@@ -64,16 +65,12 @@ export function getBudgetUsages(
   return budgets
     .filter((budget) => budget.month === monthKey)
     .map((budget) => {
-      const spent = monthTransactions
-        .filter(
-          (transaction) =>
-            transaction.type === 'expense' &&
-            transaction.category === budget.category,
-        )
-        .reduce((total, transaction) => total + transaction.amount, 0)
+      const spent = sumSpent(
+        monthTransactions.filter((transaction) => transaction.category === budget.category),
+      )
 
       const percentage =
-        budget.limit > 0 ? Math.round((spent / budget.limit) * 100) : 0
+        budget.limit > 0 ? Math.max(0, Math.round((spent / budget.limit) * 100)) : 0
 
       let status: BudgetUsage['status'] = 'safe'
 
@@ -157,12 +154,10 @@ export function getEndOfMonthForecast({
   const daysElapsed = Math.min(today.getDate(), daysInMonth)
   const daysRemaining = Math.max(0, daysInMonth - daysElapsed)
 
-  const everydayExpensesSoFar = getTransactionsForMonth(transactions, monthKey)
-    .filter(
-      (transaction) =>
-        transaction.type === 'expense' && !transaction.isRecurring,
-    )
-    .reduce((total, transaction) => total + transaction.amount, 0)
+  const everydayExpensesSoFar = Math.max(
+    0,
+    sumSpent(getTransactionsForMonth(transactions, monthKey).filter((transaction) => !transaction.isRecurring)),
+  )
 
   const dailyPace = everydayExpensesSoFar / Math.max(daysElapsed, 1)
   const projectedEverydayRest = dailyPace * daysRemaining

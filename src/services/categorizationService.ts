@@ -1,3 +1,4 @@
+import { isSpendingCategory } from '../lib/spending'
 import type { BudgetCategoryId, Transaction, TransactionType } from '../types/budget'
 
 /**
@@ -164,12 +165,15 @@ const hasWord = (text: string, keyword: string) =>
  */
 function matchKeywords(normalized: string, type?: TransactionType): BudgetCategoryId | null {
   const text = words(normalized)
+  const isBack = /\b(?:rembours\w*|rbt|rmbt|avoir|annulation|refund)\b/.test(normalized)
   let best: { category: BudgetCategoryId; length: number } | null = null
 
   for (const { category, keywords } of RULES) {
-    // Un salaire ne se dépense pas ; un remboursement de Carrefour n'est pas une course.
+    // Un salaire ne se dépense pas.
     if (type === 'expense' && category === 'salary') continue
-    if (type === 'income' && category !== 'salary') continue
+    // Argent reçu : un magasin ne compte que si la banque écrit « remboursement »,
+    // sinon le salaire versé par Carrefour passerait en Courses.
+    if (type === 'income' && category !== 'salary' && !(isBack && isSpendingCategory(category))) continue
     for (const keyword of keywords) {
       if (keyword.length > (best?.length ?? 0) && hasWord(text, keyword)) {
         best = { category, length: keyword.length }

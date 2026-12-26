@@ -302,3 +302,24 @@ test('un ticket se répartit entre plusieurs catégories sans changer le total',
   ])
   expect(account.rows('accounts')[0].balance).toBe(957.5)
 })
+
+test('un remboursement baisse la dépense sans gonfler les revenus', async ({ page, account }) => {
+  account.tables.transactions = [
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Zara', amount: 120, type: 'expense', category: 'shopping', account_id: ACCOUNT_ID, date: new Date().toLocaleDateString('sv'), is_recurring: false },
+  ]
+  await page.goto('/transactions')
+  await page.getByRole('button', { name: 'Noter un remboursement de Zara' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText(/Compté comme un remboursement/)).toBeVisible()
+  await dialog.getByLabel('Montant', { exact: true }).fill('90')
+  await submit(page).click()
+  await expect(dialog).toHaveCount(0)
+  await expect.poll(() => account.rows('transactions').length).toBe(2)
+  expect(account.rows('transactions')[1]).toMatchObject({ type: 'income', category: 'shopping', amount: 90 })
+  expect(account.rows('accounts')[0].balance).toBe(1090)
+  await expect(page.getByText('Remboursement', { exact: true })).toBeVisible()
+
+  // Même chiffre sur la page des mouvements et sur l'accueil : 30, pas 120.
+  await expect(page.getByText(/^30,00/).first()).toBeVisible()
+  await expect(page.getByText(/^120,00/)).toHaveCount(0)
+})

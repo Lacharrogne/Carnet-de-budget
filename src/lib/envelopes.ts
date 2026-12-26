@@ -1,3 +1,4 @@
+import { sumIncome } from './spending'
 import type { MonthlyBudget, RecurringPayment, Transaction } from '../types/budget'
 
 /**
@@ -25,9 +26,7 @@ export function getToAssign(
   monthlyBudgets: MonthlyBudget[],
   monthKey: string,
 ): ToAssign {
-  const received = transactions
-    .filter((transaction) => transaction.type === 'income' && transaction.date.startsWith(monthKey))
-    .reduce((total, transaction) => total + Math.abs(transaction.amount), 0)
+  const received = sumIncome(transactions.filter((transaction) => transaction.date.startsWith(monthKey)))
 
   const expected = recurringPayments
     .filter((payment) => payment.isActive && payment.type === 'income')
@@ -37,8 +36,8 @@ export function getToAssign(
     .filter((budget) => budget.month === monthKey)
     .reduce((total, budget) => total + Math.max(0, budget.limit), 0)
 
-  // On retient le plus grand des deux : en début de mois, un petit
-  // remboursement encaissé ne doit pas masquer le salaire attendu.
+  // On retient le plus grand des deux : en début de mois, une petite rentrée
+  // d'argent ne doit pas masquer le salaire attendu.
   const source = received <= 0 && expected <= 0 ? 'none' : received >= expected ? 'received' : 'expected'
   const income = Math.max(received, expected)
 
