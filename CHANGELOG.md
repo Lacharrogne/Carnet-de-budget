@@ -10,6 +10,20 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-26
+
+### Un lien direct vers l'inscription (#89)
+
+- **Ce qui change** : l'adresse `/auth?inscription` ouvre le formulaire d'inscription. Sans ce mot, la page s'ouvre toujours sur la connexion.
+- **Pourquoi** : « Créer mon compte » et « Essayer gratuitement », sur lescarnets.app, menaient à l'écran de connexion. Il fallait trouver soi-même l'onglet d'inscription.
+- **À savoir** : les adresses utilisées par la vitrine sont dans son `src/config.ts` (`signupUrl`).
+
+### L'exemple ne montre plus une échéance dépassée (#89)
+
+- **Ce qui change** : dans le carnet d'exemple, l'objectif « Vacances » a toujours une échéance dans sept mois.
+- **Pourquoi** : la date était écrite en dur (1er août 2026). Depuis, les visiteurs voyaient « Échéance dépassée ».
+- **À savoir** : toutes les dates de `budgetDemoData.ts` se calculent à partir du mois en cours, ne pas en écrire en dur.
+
 ## 2026-12-25
 
 ### Se déconnecter n'agit que sur l'appareil utilisé (#88)

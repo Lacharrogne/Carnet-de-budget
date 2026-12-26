@@ -19,6 +19,8 @@ import BrandLogo from '../components/layout/BrandLogo'
 const AUTH_INTENT_KEY = 'budget-auth-intent'
 
 function readInitialMode(): AuthMode {
+  // Lien « Créer mon compte » des pages de lescarnets.app.
+  if (new URLSearchParams(window.location.search).has('inscription')) return 'sign-up'
   try {
     if (sessionStorage.getItem(AUTH_INTENT_KEY) === 'sign-up') {
       sessionStorage.removeItem(AUTH_INTENT_KEY)
