@@ -79,6 +79,7 @@ import {
   type MovementFilters,
   type SortOption,
 } from '../lib/movementFilter'
+import { partTitle, restAfterParts, splitProblem, withoutSavedPart } from '../lib/splitMovement'
 import { getFrequentTransactions } from '../lib/spendingHabits'
 import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
@@ -269,6 +270,11 @@ export default function TransactionsPage() {
     transactionToEdit?.accountId,
     transactionToEdit?.toAccountId,
   ])
+  const canSplit = !(
+    transactionToEdit?.linkedDebtId ||
+    transactionToEdit?.linkedSavingGoalId ||
+    transactionToEdit?.linkedSinkingFundId
+  )
   const displayedFormValues = normalizeFormValues(formValues, formAccounts)
 
   const totals = sumMovements(localTransactions)
@@ -454,10 +460,18 @@ export default function TransactionsPage() {
       return
     }
 
+    const parts = currentFormValues.type === 'expense' && canSplit ? (currentFormValues.parts ?? []) : []
+    const nameOf = (id: Transaction['category']) => getTransactionCategory(id).name
+    const partsProblem = splitProblem(amount, parts, nameOf)
+    if (partsProblem) {
+      setFormError(partsProblem)
+      return
+    }
+
     const nextTransaction: Transaction = {
       id: transactionToEdit?.id ?? createTransactionId(),
       title,
-      amount,
+      amount: restAfterParts(amount, parts),
       type: currentFormValues.type,
       category:
         currentFormValues.type === 'transfer'
@@ -479,10 +493,30 @@ export default function TransactionsPage() {
           : currentFormValues.isRecurring,
     }
 
-    const isSaved = await save(
-      () => (transactionToEdit ? updateTransaction(nextTransaction) : addTransaction(nextTransaction)),
-      setFormError,
-    )
+    // Un mouvement modifié est réduit d'abord : si le réseau manque, rien n'a
+    // bougé. Une partie notée sort du formulaire, réessayer ne la double pas.
+    async function saveAll() {
+      const saveMain = () =>
+        transactionToEdit ? updateTransaction(nextTransaction) : addTransaction(nextTransaction)
+      if (transactionToEdit) {
+        const problem = await saveMain()
+        if (problem) return problem
+      }
+      for (const part of parts) {
+        const problem = await addTransaction({
+          ...nextTransaction,
+          id: createTransactionId(),
+          title: partTitle(title, nameOf(part.category)),
+          amount: parseAmount(part.amount),
+          category: part.category,
+        })
+        if (problem) return problem
+        setFormValues((current) => withoutSavedPart(current, part.id))
+      }
+      return transactionToEdit ? '' : saveMain()
+    }
+
+    const isSaved = await save(saveAll, setFormError)
     if (!isSaved) return
 
     if (!transactionToEdit) {
@@ -921,6 +955,7 @@ export default function TransactionsPage() {
           formError={formError}
           accounts={formAccounts}
           isEditing={Boolean(transactionToEdit)}
+          canSplit={canSplit}
           showDraftNotice={showDraftNotice}
           onDiscardDraft={discardTransactionDraft}
           onClose={closeForm}
