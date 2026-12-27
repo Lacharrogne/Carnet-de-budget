@@ -94,6 +94,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Ticket réparti** : `src/lib/splitMovement.ts` (testé), champs dans `components/transactions/SplitFields.tsx`. Le nom des parties (`partTitle`) sert à les reconnaître à l'import (`findKnownRows`).
 - **Import de relevé** : lecture, encodage, colonnes et lignes déjà notées dans `src/lib/csvImport.ts` (testé).
 - **Patrimoine** : `getNetWorth` de `src/lib/netWorth.ts` (testé), avec `getSetAside` (argent sorti d'un compte pour un objectif ou un fonds), jamais un calcul propre à une page.
+- **Comparer avec la banque** : `src/lib/balanceCheck.ts` (testé) calcule l'écart et les pistes, fenêtre `components/accounts/BalanceCheckModal.tsx`. Corriger un solde passe par `updateAccountBalance(id, de, à)`, qui refuse si la base a changé : ne pas remettre de solde modifiable directement sur une carte.
 - **Comptes clôturés** : `src/lib/closedAccounts.ts` (testé). Tout choix de compte dans un formulaire passe par `openAccounts(accounts, idsÀGarder)` ; les noms, les totaux et l'historique gardent la liste complète. Supprimer un compte efface ses mouvements en base : toujours passer par `deleteAccount`, qui vérifie d'abord.
 - **Listes longues** : Supabase rend au plus 1 000 lignes par lecture, sans prévenir. Toute liste qui grandit avec le temps se lit avec `readAllRows` (`src/lib/readAllRows.ts`, testé, identique dans les 3 carnets), triée sur une colonne unique en dernier.
 - **Quel carnet est ouvert** : `src/context/BudgetSpaceContext.tsx`

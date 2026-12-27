@@ -40,7 +40,7 @@ export type BudgetContextValue = {
   // Enregistrements : la promesse rend '' si c'est fait, sinon le message à afficher.
   addAccount: (account: Account) => Promise<string>
   updateAccount: (account: Account) => Promise<string>
-  updateAccountBalance: (accountId: string, balance: number) => void
+  updateAccountBalance: (accountId: string, from: number, to: number) => Promise<string>
   deleteAccount: (accountId: string) => void
   setAccountClosed: (accountId: string, isClosed: boolean) => Promise<string>
 

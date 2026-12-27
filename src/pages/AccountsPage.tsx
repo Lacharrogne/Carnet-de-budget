@@ -35,6 +35,7 @@ import {
   isTransactionLinkedToAccount,
 } from '../components/accounts/accountsHelpers'
 import { AccountFormModal } from '../components/accounts/AccountFormModal'
+import { BalanceCheckModal } from '../components/accounts/BalanceCheckModal'
 import { AccountCard } from '../components/accounts/AccountCard'
 import { RecentAccountTransaction } from '../components/accounts/RecentAccountTransaction'
 import StatCard from '../components/ui/StatCard'
@@ -74,7 +75,6 @@ export default function AccountsPage() {
     recurringPayments,
     addAccount,
     updateAccount,
-    updateAccountBalance,
     deleteAccount,
     setAccountClosed,
   } = useBudgetData()
@@ -99,6 +99,8 @@ export default function AccountsPage() {
   const [accountToEdit, setAccountToEdit] = useState<Account | null>(null)
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null)
   const [accountToClose, setAccountToClose] = useState<Account | null>(null)
+  const [checkedId, setCheckedId] = useState('')
+  const checkedAccount = allAccounts.find((account) => account.id === checkedId)
   const [showDraftNotice, setShowDraftNotice] = useState(false)
 
   const { clearDraft } = useFormDraft({
@@ -293,12 +295,12 @@ export default function AccountsPage() {
 
     return (
       <AccountCard
-        key={`${account.id}-${account.name}-${account.type}-${account.balance}-${account.emoji}-${account.holder}`}
+        key={account.id}
         account={account}
         transactionCount={accountTransactions.length}
         recurringPaymentCount={accountRecurringPayments.length}
         lastTransactionTitle={lastTransaction?.title}
-        onBalanceChange={updateAccountBalance}
+        onCheckRequest={(item) => setCheckedId(item.id)}
         onEditRequest={openEditAccountForm}
         onDeleteRequest={setAccountToDelete}
         onCloseRequest={account.closedAt === undefined ? undefined : setAccountToClose}
@@ -593,6 +595,10 @@ export default function AccountsPage() {
           onChange={setAccountFormValues}
           onSubmit={handleAccountSubmit}
         />
+      )}
+
+      {checkedAccount && (
+        <BalanceCheckModal account={checkedAccount} onClose={() => setCheckedId('')} />
       )}
 
       {accountToClose && (

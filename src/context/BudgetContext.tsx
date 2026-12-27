@@ -4,7 +4,6 @@ import {
   createAccount,
   editAccount,
   changeAccountBalance,
-  editAccountBalance,
   fetchAccounts,
   editAccountClosing,
   isAccountUsed,
@@ -680,29 +679,23 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function updateAccountBalance(accountId: string, balance: number) {
+  /** Solde corrigé d'après la banque : refusé s'il a changé depuis l'affichage. */
+  async function updateAccountBalance(accountId: string, from: number, to: number): Promise<string> {
     setBudgetError('')
 
     try {
-      const savedAccount = await editAccountBalance(accountId, balance)
+      if (!(await changeAccountBalance(accountId, from, to))) {
+        await reload.current()
+        return fail('Le solde de ce compte vient de changer. Vérifiez l’écart, puis réessayez.')
+      }
 
-      setAccounts((currentAccounts) =>
-        currentAccounts.map((account) => {
-          if (account.id !== savedAccount.id) {
-            return account
-          }
-
-          return savedAccount
-        }),
-      )
+      writes.current += 1
+      latestAccounts.current = withAmounts(latestAccounts.current, 'balance', { [accountId]: to })
+      setAccounts((current) => withAmounts(current, 'balance', { [accountId]: to }))
+      return ''
     } catch (error) {
-      console.error(
-        'Erreur lors de la modification du solde Supabase :',
-        error,
-      )
-      setBudgetError(
-        `Impossible de modifier ce solde. ${saveAdvice(error)}`,
-      )
+      console.error('Erreur lors de la modification du solde Supabase :', error)
+      return fail(`Impossible de modifier ce solde. ${saveAdvice(error)}`)
     }
   }
 

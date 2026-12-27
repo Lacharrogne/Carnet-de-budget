@@ -215,7 +215,7 @@ export function guessColumns(headers: string[]): CsvColumns {
 type Known = Pick<Transaction, 'accountId' | 'toAccountId' | 'date' | 'amount' | 'type'> & { id?: string; title?: string }
 
 /** Un ticket réparti est une seule ligne sur le relevé : ses morceaux laissent place au total. */
-function asOnStatement(transactions: Known[]): Known[] {
+export function asOnStatement(transactions: Known[]): Known[] {
   const days = new Map<string, (Known & { title: string })[]>()
   for (const item of transactions) {
     if (item.type !== 'expense' || !item.title) continue
