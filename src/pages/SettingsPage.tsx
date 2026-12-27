@@ -214,6 +214,7 @@ export default function SettingsPage() {
               <button
                 key={option.code}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setCurrency(option.code)}
                 className={[
                   'flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition',
