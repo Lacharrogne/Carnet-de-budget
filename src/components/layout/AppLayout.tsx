@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'reac
 import { Link, NavLink, useLocation } from 'react-router'
 import { Search } from 'lucide-react'
 
+import { useDemoMode } from '../../context/DemoModeContext'
 import { useAuth } from '../../context/useAuth'
 import { useTour } from '../../context/useTour'
 import { SUBSCRIPTION_HUB_URL, VITRINE_URL } from '../../config/subscription'
@@ -183,6 +184,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
+  // Carnet d'exemple : pas de compte, donc ni abonnement ni déconnexion au menu.
+  const { isDemo, exitDemo } = useDemoMode()
+
   async function handleSignOut() {
     await signOut()
   }
@@ -217,34 +221,50 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <span className="pop-menu-icon">🧭</span>
         Visite guidée
       </button>
-      <a
-        href={SUBSCRIPTION_HUB_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={closeMenu}
-        className="pop-menu-item"
-      >
-        <span className="pop-menu-icon">💎</span>
-        <span className="min-w-0">
-          <span className="block">Mon abonnement</span>
-          <span className="pop-menu-hint">S’abonner ou gérer sur Les Carnets</span>
-        </span>
-      </a>
-      <button
-        type="button"
-        onClick={() => {
-          closeMenu()
-          void handleSignOut()
-        }}
-        className="pop-menu-item is-danger"
-      >
-        <span className="pop-menu-icon">🚪</span>
-        Déconnexion
-      </button>
+      {isDemo ? (
+        <button
+          type="button"
+          onClick={() => {
+            closeMenu()
+            exitDemo()
+          }}
+          className="pop-menu-item"
+        >
+          <span className="pop-menu-icon">🐷</span>
+          Créer mon compte
+        </button>
+      ) : (
+        <>
+          <a
+            href={SUBSCRIPTION_HUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeMenu}
+            className="pop-menu-item"
+          >
+            <span className="pop-menu-icon">💎</span>
+            <span className="min-w-0">
+              <span className="block">Mon abonnement</span>
+              <span className="pop-menu-hint">S’abonner ou gérer sur Les Carnets</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu()
+              void handleSignOut()
+            }}
+            className="pop-menu-item is-danger"
+          >
+            <span className="pop-menu-icon">🚪</span>
+            Déconnexion
+          </button>
+        </>
+      )}
     </>
   )
 
-  const email = user?.email ?? 'Utilisateur'
+  const email = user?.email ?? (isDemo ? 'Carnet d’exemple' : 'Utilisateur')
   const avatar = <span className="pop-avatar">{email.charAt(0).toUpperCase()}</span>
 
   return (

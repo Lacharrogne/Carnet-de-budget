@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Réglages du carnet d'exemple : plus de compte imaginaire (#94)
+
+- **Ce qui change** : sans compte, la page Réglages montre un encart « Vous n'avez pas encore de compte » avec un bouton d'inscription, puis les préférences. L'adresse, l'abonnement et « Se déconnecter » n'apparaissent plus qu'aux personnes connectées. Même chose dans le menu du compte.
+- **Pourquoi** : tour du site sans compte. Le carnet d'exemple affichait « Essai gratuit : 14 jours restants » et « Déconnectez-vous de cet appareil » à un visiteur qui n'avait rien créé.
+
 ### Comparer un compte avec la banque (#93)
 
 - **Ce qui change** : sur la page Comptes, « Comparer avec la banque » demande le solde affiché par la banque et montre l'écart. Le carnet cherche d'où il vient (échéance pas encore notée, mouvement noté deux fois, dépense notée en revenu, paiement pas encore passé), puis propose de noter l'écart comme un mouvement ou de corriger le solde seul.

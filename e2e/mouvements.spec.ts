@@ -371,3 +371,15 @@ test('un écart avec la banque se note comme une dépense ou se corrige', async 
   await expect(dialog.getByRole('alert')).toContainText('vient de changer')
   expect(account.rows('accounts')[0].balance).toBe(-80)
 })
+
+test('sans compte, les réglages du carnet d’exemple proposent d’en créer un', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.clear()
+    if (!window.sessionStorage.getItem('budget-auth-intent')) window.sessionStorage.setItem('budget-demo-mode', '1')
+  })
+  await page.goto('/reglages')
+  await expect(page.getByRole('heading', { name: 'Devise' })).toBeVisible()
+  await expect(page.getByText(/Se déconnecter|Déconnexion|Adresse e-mail|S’abonner/)).toHaveCount(0)
+  await page.locator('main').getByRole('button', { name: 'Créer mon compte' }).click()
+  await expect(page.locator('input[autocomplete="new-password"]')).toBeVisible()
+})
