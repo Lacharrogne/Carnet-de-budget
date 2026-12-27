@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 /**
  * Préférence de devise (par appareil, via localStorage).
@@ -59,15 +59,15 @@ export function setCurrency(code: string) {
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT))
 }
 
+function subscribe(onChange: () => void) {
+  window.addEventListener(CHANGE_EVENT, onChange)
+  return () => window.removeEventListener(CHANGE_EVENT, onChange)
+}
+
 /** Hook réactif : renvoie la devise courante et un setter. */
 export function useCurrency() {
-  const [currency, setCurrencyState] = useState<Currency>(current)
-
-  useEffect(() => {
-    const handler = () => setCurrencyState(current)
-    window.addEventListener(CHANGE_EVENT, handler)
-    return () => window.removeEventListener(CHANGE_EVENT, handler)
-  }, [])
+  // Relit la devise à la mise à l'écoute : un changement arrivé juste avant compte aussi.
+  const currency = useSyncExternalStore(subscribe, () => current)
 
   return { currency, setCurrency }
 }

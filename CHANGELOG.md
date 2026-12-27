@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Devise : l'écran suit toujours le dernier choix (#96)
+
+- **Ce qui change** : la devise affichée est relue au moment où une page se met à l'écoute des changements.
+- **Pourquoi** : un changement arrivé juste pendant l'ouverture d'une page pouvait passer inaperçu. Même motif que le planning des recettes ; ici, sans perte possible.
+
 ### Devise et filtres : le choix en cours est annoncé (#95)
 
 - **Ce qui change** : dans Réglages (devise) et Budgets (filtres), un lecteur d'écran dit quel bouton est choisi.
