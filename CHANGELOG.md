@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Comparer un compte avec la banque (#93)
+
+- **Ce qui change** : sur la page Comptes, « Comparer avec la banque » demande le solde affiché par la banque et montre l'écart. Le carnet cherche d'où il vient (échéance pas encore notée, mouvement noté deux fois, dépense notée en revenu, paiement pas encore passé), puis propose de noter l'écart comme un mouvement ou de corriger le solde seul.
+- **Pourquoi** : une dépense oubliée finit toujours par écarter le carnet du compte réel. On ne pouvait qu'écraser le solde, et l'oubli manquait ensuite dans les statistiques. De plus, toucher le montant de la carte puis en sortir réécrivait le solde affiché, même sans changement : un mouvement noté entre-temps depuis un autre appareil pouvait être effacé du solde.
+- **À savoir** : le montant ne se modifie plus directement sur la carte. Une piste n'est donnée que si elle explique l'écart au centime près. La correction est refusée si le solde a changé en base entre-temps. Sans réseau, la comparaison attend, car le solde affiché peut dater. Une case « à découvert » remplace le signe moins, absent de certains claviers de téléphone.
+
 ### Moins de déploiements Vercel (#92)
 
 - **Ce qui change** : les branches de travail `claude/…` ne créent plus d'aperçu Vercel. Seul `main` est mis en ligne.

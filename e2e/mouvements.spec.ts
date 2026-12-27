@@ -323,3 +323,51 @@ test('un remboursement baisse la dépense sans gonfler les revenus', async ({ pa
   await expect(page.getByText(/^30,00/).first()).toBeVisible()
   await expect(page.getByText(/^120,00/)).toHaveCount(0)
 })
+
+test('un écart avec la banque se note comme une dépense ou se corrige', async ({ page, account }) => {
+  account.tables.transactions = ['2', '1'].map((days) => ({
+    id: crypto.randomUUID(), user_id: USER_ID, title: 'Boulangerie', amount: 8.4, type: 'expense', category: 'groceries', account_id: ACCOUNT_ID,
+    date: new Date(Date.now() - Number(days) * 86_400_000).toLocaleDateString('sv'), is_recurring: false,
+  }))
+  await page.goto('/comptes')
+  const open = page.getByRole('button', { name: 'Comparer Compte courant avec la banque' })
+  const dialog = page.getByRole('dialog')
+  const bank = dialog.getByLabel(/Solde affiché par votre banque/)
+
+  await open.click()
+  await bank.fill('1000')
+  await expect(dialog.getByText('Les deux soldes sont identiques.')).toBeVisible()
+  await bank.fill('1008,40')
+  await expect(dialog.getByText(/« Boulangerie ».*noté deux fois/)).toBeVisible()
+
+  // Il manque une dépense : elle est notée, et le solde suit.
+  await bank.fill('976,60')
+  await expect(dialog.getByText(/noté deux fois/)).toHaveCount(0)
+  await dialog.getByLabel('Nom', { exact: true }).fill('Pharmacie')
+  await dialog.getByRole('button', { name: /Santé/ }).click()
+  await dialog.getByRole('button', { name: /^Noter -23,40/ }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect.poll(() => account.rows('transactions').length).toBe(3)
+  expect(account.rows('transactions')[2]).toMatchObject({ title: 'Pharmacie', type: 'expense', category: 'health', amount: 23.4 })
+  expect(Number(account.rows('accounts')[0].balance)).toBeCloseTo(976.6)
+
+  // Correction seule, à découvert : aucun mouvement en plus.
+  account.rows('accounts')[0].balance = 976.6
+  await page.reload()
+  await open.click()
+  await bank.fill('50')
+  await dialog.getByLabel('Le compte est à découvert').check()
+  await dialog.getByRole('button', { name: 'Corriger le solde sans rien noter' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(account.rows('accounts')[0].balance).toBe(-50)
+  expect(account.rows('transactions')).toHaveLength(3)
+
+  // Le solde a changé ailleurs entre-temps : il n'est pas écrasé.
+  await open.click()
+  await bank.fill('10')
+  await dialog.getByLabel('Le compte est à découvert').uncheck()
+  account.rows('accounts')[0].balance = -80
+  await dialog.getByRole('button', { name: 'Corriger le solde sans rien noter' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('vient de changer')
+  expect(account.rows('accounts')[0].balance).toBe(-80)
+})

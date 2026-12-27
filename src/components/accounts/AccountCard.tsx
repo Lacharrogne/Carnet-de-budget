@@ -1,20 +1,18 @@
-import { useState } from 'react'
-import { Archive, Pencil, Trash2 } from 'lucide-react'
+import { Archive, Pencil, Scale, Trash2 } from 'lucide-react'
 import type { Account } from '../../types/budget'
 import {
-  parseAmount,
   getAccountTypeLabel,
   getAccountTypeIcon,
   getAccountTypeStyle,
 } from './accountsHelpers'
-import { getCurrency } from '../../lib/currencyPreference'
+import { formatCurrency } from '../../utils/formatCurrency'
 
 export function AccountCard({
   account,
   transactionCount,
   recurringPaymentCount,
   lastTransactionTitle,
-  onBalanceChange,
+  onCheckRequest,
   onEditRequest,
   onDeleteRequest,
   onCloseRequest,
@@ -23,25 +21,13 @@ export function AccountCard({
   transactionCount: number
   recurringPaymentCount: number
   lastTransactionTitle?: string
-  onBalanceChange: (accountId: string, balance: number) => void
+  onCheckRequest: (account: Account) => void
   onEditRequest: (account: Account) => void
   onDeleteRequest: (account: Account) => void
   /** Absent tant que la base ne connaît pas la clôture. */
   onCloseRequest?: (account: Account) => void
 }) {
-  const [balanceInput, setBalanceInput] = useState(formatBalanceInput(account.balance))
   const hasLinkedItems = transactionCount > 0 || recurringPaymentCount > 0
-
-  function handleBlur() {
-    const nextBalance = parseAmount(balanceInput)
-
-    if (!Number.isFinite(nextBalance)) {
-      setBalanceInput(formatBalanceInput(account.balance))
-      return
-    }
-
-    onBalanceChange(account.id, nextBalance)
-  }
 
   return (
     <article className="bg-white transition hover:-translate-y-0.5 rounded-3xl shadow-sm p-5 md:p-6">
@@ -94,25 +80,19 @@ export function AccountCard({
           Solde actuel
         </p>
 
-        <div className="mt-2 flex items-center gap-2">
-          <input
-            value={balanceInput}
-            onChange={(event) => setBalanceInput(event.target.value)}
-            onBlur={handleBlur}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur()
-            }}
-            inputMode="decimal"
-            aria-label={`Solde du compte ${account.name}`}
-            className="tabular w-full bg-transparent text-3xl font-black text-slate-950 outline-none"
-          />
-
-          <span className="text-xl font-black text-slate-500">{getCurrency().symbol}</span>
-        </div>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Cliquez sur le montant pour ajuster le solde.
+        <p className="tabular mt-2 break-words text-3xl font-black text-slate-950">
+          {formatCurrency(account.balance)}
         </p>
+
+        <button
+          type="button"
+          aria-label={`Comparer ${account.name} avec la banque`}
+          onClick={() => onCheckRequest(account)}
+          className="pop-btn pop-btn-secondary pop-btn-sm mt-3"
+        >
+          <Scale className="h-4 w-4" />
+          Comparer avec la banque
+        </button>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
@@ -183,9 +163,4 @@ export function AccountCard({
       </div>
     </article>
   )
-}
-
-/** Solde modifiable, écrit à la française : « 507,04 » (jamais « 507.04 »). */
-function formatBalanceInput(balance: number) {
-  return (Number.isInteger(balance) ? String(balance) : balance.toFixed(2)).replace('.', ',')
 }
