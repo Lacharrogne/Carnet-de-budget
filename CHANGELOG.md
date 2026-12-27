@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-27
+
+### Moins de déploiements Vercel (#92)
+
+- **Ce qui change** : les branches de travail `claude/…` ne créent plus d'aperçu Vercel. Seul `main` est mis en ligne.
+- **Pourquoi** : le 26 décembre, la limite quotidienne de déploiements a été atteinte et une mise en ligne du Carnet de recettes a été refusée. Ces aperçus, protégés par une connexion, ne servaient pas.
+- **À savoir** : réglage `git.deploymentEnabled` de `vercel.json`, le même dans les 4 dépôts. Une branche `claude/…` n'a plus de contrôle « Vercel » sur sa PR. Un déploiement refusé pour cause de limite ne repart pas seul : il faut un nouveau commit sur `main` ou « Redeploy » dans Vercel.
+
 ## 2026-12-26
 
 ### Les remboursements baissent la dépense (#91)
