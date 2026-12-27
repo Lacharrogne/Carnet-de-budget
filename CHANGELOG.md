@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-27
 
+### Devise et filtres : le choix en cours est annoncé (#95)
+
+- **Ce qui change** : dans Réglages (devise) et Budgets (filtres), un lecteur d'écran dit quel bouton est choisi.
+- **Pourquoi** : le choix ne se voyait qu'à la couleur du bouton, repéré pendant les tours de vérification.
+
 ### Réglages du carnet d'exemple : plus de compte imaginaire (#94)
 
 - **Ce qui change** : sans compte, la page Réglages montre un encart « Vous n'avez pas encore de compte » avec un bouton d'inscription, puis les préférences. L'adresse, l'abonnement et « Se déconnecter » n'apparaissent plus qu'aux personnes connectées. Même chose dans le menu du compte.
