@@ -5,9 +5,24 @@
     }
   },
   "rewrites": [
-    {
-      "source": "/((?!assets/|_vercel/).*)",
-      "destination": "/index.html"
-    }
-  ]
+    { "source": "/comptes", "destination": "/index.html" },
+    { "source": "/transactions", "destination": "/index.html" },
+    { "source": "/budgets", "destination": "/index.html" },
+    { "source": "/abonnements", "destination": "/index.html" },
+    { "source": "/recurrents", "destination": "/index.html" },
+    { "source": "/dettes", "destination": "/index.html" },
+    { "source": "/patrimoine", "destination": "/index.html" },
+    { "source": "/investissements", "destination": "/index.html" },
+    { "source": "/objectifs", "destination": "/index.html" },
+    { "source": "/calendrier", "destination": "/index.html" },
+    { "source": "/statistiques", "destination": "/index.html" },
+    { "source": "/stats", "destination": "/index.html" },
+    { "source": "/reglages", "destination": "/index.html" },
+    { "source": "/avis", "destination": "/index.html" },
+    { "source": "/gerer", "destination": "/index.html" },
+    { "source": "/analyse", "destination": "/index.html" },
+    { "source": "/auth", "destination": "/index.html" },
+    { "source": "/rejoindre/:code", "destination": "/index.html" }
+  ],
+  "trailingSlash": false
 }

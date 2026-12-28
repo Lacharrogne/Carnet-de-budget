@@ -403,3 +403,14 @@ test('le pied de page mène aux prix et à l’abonnement', async ({ page }) => 
   await expect(footer.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', 'https://lescarnets.app/#tarifs')
   await expect(footer.getByRole('link', { name: 'Mon abonnement' })).toHaveAttribute('href', 'https://lescarnets.app/#hub')
 })
+
+test('une adresse inconnue le dit ; l’inscription et une invitation abîmée mènent à l’accueil', async ({ page }) => {
+  await page.goto('/page-inexistante-test')
+  await expect(page.getByRole('heading', { name: 'Cette page n’existe pas' })).toBeVisible()
+  await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  for (const path of ['/auth?inscription', '/rejoindre/abime']) {
+    await page.goto(path)
+    await expect(page).toHaveURL(/\/$/)
+  }
+})
