@@ -1,7 +1,7 @@
 import { CalendarClock } from 'lucide-react'
 
 import { useAuth } from '../../context/useAuth'
-import { CONTACT_EMAIL, UPGRADE_URL } from '../../config/subscription'
+import { UPGRADE_URL } from '../../config/subscription'
 
 /**
  * Écran affiché quand l'essai est terminé et que le verrouillage est activé
@@ -9,8 +9,6 @@ import { CONTACT_EMAIL, UPGRADE_URL } from '../../config/subscription'
  */
 export default function TrialExpiredScreen() {
   const { signOut } = useAuth()
-
-  const hasUpgrade = Boolean(UPGRADE_URL)
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
@@ -30,19 +28,12 @@ export default function TrialExpiredScreen() {
 
         <div className="mt-7 flex flex-col items-center gap-3">
           <a
-            href={
-              hasUpgrade
-                ? (UPGRADE_URL as string)
-                : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                    'Carnet de budget : abonnement',
-                  )}`
-            }
-            {...(hasUpgrade
-              ? { target: '_blank', rel: 'noopener noreferrer' }
-              : {})}
+            href={UPGRADE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="pop-btn pop-btn-primary w-full"
           >
-            {hasUpgrade ? 'Passer à l’abonnement' : 'Nous contacter'}
+            Passer à l’abonnement
           </a>
 
           <button

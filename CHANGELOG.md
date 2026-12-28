@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### L'adresse de contact n'est plus copiée ici (#99)
+
+- **Ce qui change** : rien à l'écran. L'adresse de contact est retirée du code ; l'écran de fin d'essai mène toujours à l'abonnement.
+- **Pourquoi** : elle ne servait qu'à un lien de secours jamais affiché, et doublait celle de la vitrine.
+- **À savoir** : la seule adresse de contact est `LINKS.CONTACT_EMAIL`, dans `src/config.ts` du dépôt vitrine-carnet. Ne pas en remettre une copie ici.
+
 ### « Tarifs » mène aux prix (#98)
 
 - **Ce qui change** : le lien « Tarifs » du pied de page ouvre les prix de lescarnets.app. « Mon abonnement » ouvre toujours l'espace personnel.
