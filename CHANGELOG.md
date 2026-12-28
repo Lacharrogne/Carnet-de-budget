@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### « Tarifs » mène aux prix (#98)
+
+- **Ce qui change** : le lien « Tarifs » du pied de page ouvre les prix de lescarnets.app. « Mon abonnement » ouvre toujours l'espace personnel.
+- **Pourquoi** : les deux liens menaient à l'espace personnel, qui demande de se connecter avant de montrer un prix.
+
 ### Depuis la démo, le formulaire d'inscription est tout de suite à l'écran (#97)
 
 - **Ce qui change** : sur téléphone, « Créer mon carnet » montre le formulaire en premier, avant la présentation. La page de connexion ne change pas.
