@@ -383,3 +383,16 @@ test('sans compte, les réglages du carnet d’exemple proposent d’en créer u
   await page.locator('main').getByRole('button', { name: 'Créer mon compte' }).click()
   await expect(page.locator('input[autocomplete="new-password"]')).toBeVisible()
 })
+
+for (const [device, width] of [['téléphone', 390], ['ordinateur', 1280]] as const) {
+  test(`depuis la démo, « Créer mon carnet » ouvre l’inscription (${device})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.addInitScript(() => window.localStorage.clear())
+    await page.goto('/')
+    await expect(page.locator('input[autocomplete="current-password"]')).toBeVisible()
+    await page.getByRole('button', { name: /Explorer un carnet d'exemple/ }).click()
+    await page.getByRole('button', { name: /Créer mon carnet/ }).click()
+    // À l'écran sans faire défiler, pas seulement dans la page.
+    await expect(page.locator('input[autocomplete="new-password"]')).toBeInViewport({ ratio: 1 })
+  })
+}
