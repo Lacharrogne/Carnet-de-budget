@@ -396,3 +396,10 @@ for (const [device, width] of [['téléphone', 390], ['ordinateur', 1280]] as co
     await expect(page.locator('input[autocomplete="new-password"]')).toBeInViewport({ ratio: 1 })
   })
 }
+
+test('le pied de page mène aux prix et à l’abonnement', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.locator('footer')
+  await expect(footer.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', 'https://lescarnets.app/#tarifs')
+  await expect(footer.getByRole('link', { name: 'Mon abonnement' })).toHaveAttribute('href', 'https://lescarnets.app/#hub')
+})

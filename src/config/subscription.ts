@@ -29,6 +29,8 @@ export const ENFORCE_TRIAL = true
  */
 export const VITRINE_URL = 'https://lescarnets.app'
 export const SUBSCRIPTION_HUB_URL = `${VITRINE_URL}/#hub`
+/** Les prix, visibles sans compte (le Hub demande de se connecter). */
+export const VITRINE_PRICING_URL = `${VITRINE_URL}/#tarifs`
 
 /**
  * Adresse vers laquelle pointent les boutons « Passer à l'abonnement » : la

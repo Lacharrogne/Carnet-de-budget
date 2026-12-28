@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router'
 
 import {
   SUBSCRIPTION_HUB_URL,
+  VITRINE_PRICING_URL,
   VITRINE_URL,
 } from '../../config/subscription'
 import BrandLogo from './BrandLogo'
@@ -37,7 +38,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLink[] }[] = [
     title: 'Les Carnets',
     links: [
       { label: 'La suite', to: VITRINE_URL },
-      { label: 'Tarifs', to: SUBSCRIPTION_HUB_URL },
+      { label: 'Tarifs', to: VITRINE_PRICING_URL },
       { label: 'Donner mon avis', to: '/avis' },
       { label: 'Mon abonnement', to: SUBSCRIPTION_HUB_URL },
     ],
