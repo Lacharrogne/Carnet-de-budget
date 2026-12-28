@@ -39,6 +39,9 @@ export default function AuthPage() {
   const { enterDemo } = useDemoMode()
 
   const [mode, setMode] = useState<AuthMode>(readInitialMode)
+  // Venu pour s'inscrire : sur téléphone, le formulaire passe avant la présentation.
+  // Fixé à l'ouverture, pour que rien ne bouge en changeant d'onglet.
+  const [isFormFirst] = useState(mode === 'sign-up')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [formMessage, setFormMessage] = useState('')
@@ -152,7 +155,7 @@ export default function AuthPage() {
           </div>
         </section>
 
-        <section className="animate-rise card-premium p-5 md:p-6">
+        <section className={`animate-rise card-premium p-5 md:p-6 ${isFormFirst ? 'order-first lg:order-none' : ''}`}>
           <div className="rounded-3xl bg-stone-50 p-2">
             <div className="grid grid-cols-2 gap-2">
               <button

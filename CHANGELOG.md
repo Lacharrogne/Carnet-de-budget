@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-28
+
+### Depuis la démo, le formulaire d'inscription est tout de suite à l'écran (#97)
+
+- **Ce qui change** : sur téléphone, « Créer mon carnet » montre le formulaire en premier, avant la présentation. La page de connexion ne change pas.
+- **Pourquoi** : le bouton ouvrait bien l'inscription, mais il fallait faire défiler toute la présentation pour voir le formulaire.
+- **À savoir** : test sur téléphone et ordinateur, qui vérifie que le champ est visible sans défiler.
+
 ## 2026-12-27
 
 ### Devise : l'écran suit toujours le dernier choix (#96)
