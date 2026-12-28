@@ -12,6 +12,7 @@ import GuidedTour from './components/tour/GuidedTour'
 // Chargement à la demande : chaque page est découpée dans son propre bundle,
 // pour un premier affichage plus rapide.
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const AccountsPage = lazy(() => import('./pages/AccountsPage'))
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage'))
 const BudgetsPage = lazy(() => import('./pages/BudgetsPage'))
@@ -95,7 +96,10 @@ export default function App() {
                 path="/analyse"
                 element={<SectionHubPage hub={ANALYSE_HUB} />}
               />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                {/* Personne déjà connectée : inscription, ou lien d'invitation abîmé. */}
+                <Route path="/auth" element={<Navigate to="/" replace />} />
+                <Route path="/rejoindre/:code" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
           )}

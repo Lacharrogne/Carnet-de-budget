@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Page « Cette page n'existe pas » (#100)
+
+- **Ce qui change** : une adresse inconnue affiche une page avec Chloé, un retour à l'accueil et des liens vers les trois carnets, avec un vrai code 404.
+- **Pourquoi** : une adresse inconnue répondait comme une page normale (code 200), puis renvoyait à l'accueil sans explication. Les moteurs de recherche pouvaient garder de fausses pages.
+- **À savoir** : `vercel.json` cite maintenant chaque page. Une nouvelle page de `App.tsx` doit y être ajoutée, sinon elle répond 404 au rechargement ; `src/lib/siteRoutes.test.ts` le vérifie. `/auth` et `/rejoindre/:code` mènent à l'accueil pour une personne connectée : ne pas les retirer.
+
 ### L'adresse de contact n'est plus copiée ici (#99)
 
 - **Ce qui change** : rien à l'écran. L'adresse de contact est retirée du code ; l'écran de fin d'essai mène toujours à l'abonnement.
