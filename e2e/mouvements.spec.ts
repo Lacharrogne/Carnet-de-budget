@@ -534,6 +534,16 @@ test('un budget à 0 € montre le dépassement, et se supprime sans toucher au 
   await expect(main.getByText(/Vous avez dépassé votre budget de\s60,00\s€/)).toBeVisible()
   await expect(main.getByText('60,00 € de trop', { exact: true })).toBeVisible()
   await expect(main.getByText(/Il vous reste|^0\s%$/)).toHaveCount(0)
+  // Sur téléphone, le badge ne couvre pas le nom.
+  const name = main.getByRole('heading', { name: 'Restaurants' })
+  const overlaps = await name.evaluate((title) => {
+    const range = document.createRange()
+    range.selectNodeContents(title)
+    const text = range.getBoundingClientRect()
+    const badge = [...title.closest('article')!.querySelectorAll('span')].find((item) => item.textContent === 'Dépassé')!.getBoundingClientRect()
+    return text.right > badge.left && text.bottom > badge.top && text.top < badge.bottom
+  })
+  expect(overlaps).toBe(false)
 
   // Limite à peine changée, puis budget supprimé : l'envoi en attente ne doit pas le recréer.
   account.tables.monthly_budgets.push(budget('leisure', 150, month))

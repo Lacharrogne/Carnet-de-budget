@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Budgets : le nom de la catégorie n'est plus caché sur téléphone (#108)
+
+- **Ce qui change** : sur téléphone, « Dépassé », « Attention » ou « Maîtrisé » s'affiche sous le nom de la catégorie. La progression tient sur une ligne, montant de trop compris.
+- **Pourquoi** : à 375 px, le badge recouvrait la fin de « Restaurants », et « 60,00 € de trop » passait à la ligne.
+
 ### Budgets : en supprimer un seul, et un dépassement lisible à 0 € (#107)
 
 - **Ce qui change** : chaque carte a un bouton « Supprimer ce budget », avec confirmation. Les dépenses et les autres budgets ne changent pas. Un budget à 0 € garde sa valeur : dès la première dépense, la barre est pleine et rouge, avec « 60,00 € de trop » à la place de « 0 % ». Budget dépassé : la page écrit « Vous avez dépassé votre budget de 60,00 € ». L'accueil et les statistiques suivent la même règle.
