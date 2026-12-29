@@ -1,35 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
 
-import {
-  getAdjacentMonthKey,
-  getCurrentMonthKey,
-  getMonthLabel,
-} from '../services/budgetStatsService'
-import {
-  SelectedMonthContext,
-  type SelectedMonthContextValue,
-} from './SelectedMonthContextDefinition'
+import { getCurrentMonthKey } from '../services/budgetStatsService'
+import { SelectedMonthContext } from './SelectedMonthContextDefinition'
 
 export function SelectedMonthProvider({ children }: { children: ReactNode }) {
-  const [monthKey, setMonthKey] = useState(() => getCurrentMonthKey())
-
-  const value = useMemo<SelectedMonthContextValue>(() => {
-    const currentMonthKey = getCurrentMonthKey()
-
-    return {
-      monthKey,
-      monthLabel: getMonthLabel(monthKey),
-      isCurrentMonth: monthKey === currentMonthKey,
-      canGoNext: monthKey < currentMonthKey,
-      goToPreviousMonth: () =>
-        setMonthKey((current) => getAdjacentMonthKey(current, -1)),
-      goToNextMonth: () =>
-        setMonthKey((current) =>
-          current < currentMonthKey ? getAdjacentMonthKey(current, 1) : current,
-        ),
-      goToCurrentMonth: () => setMonthKey(currentMonthKey),
-    }
-  }, [monthKey])
+  const [chosenMonth, setChosenMonth] = useState(() => getCurrentMonthKey())
+  const value = useMemo(() => ({ chosenMonth, setChosenMonth }), [chosenMonth])
 
   return (
     <SelectedMonthContext.Provider value={value}>

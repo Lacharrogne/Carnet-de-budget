@@ -2,7 +2,8 @@ import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 
 import { useSelectedMonth } from '../../context/useSelectedMonth'
 
-export default function MonthSwitcher() {
+/** `canPrepare` : la flèche va un mois plus loin que le mois en cours. */
+export default function MonthSwitcher({ canPrepare = false }: { canPrepare?: boolean }) {
   const {
     monthLabel,
     isCurrentMonth,
@@ -10,7 +11,7 @@ export default function MonthSwitcher() {
     goToPreviousMonth,
     goToNextMonth,
     goToCurrentMonth,
-  } = useSelectedMonth()
+  } = useSelectedMonth({ canPrepare })
 
   return (
     <div className="flex flex-wrap items-center gap-2">

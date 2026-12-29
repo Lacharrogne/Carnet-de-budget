@@ -54,6 +54,7 @@ export type BudgetContextValue = {
     limit: number,
     monthKey?: string,
   ) => Promise<string>
+  copyMonthlyBudgets: (monthKey: string, budgets: MonthlyBudget[]) => Promise<string>
   clearMonthlyBudgets: (monthKey: string) => Promise<string>
 
   addRecurringPayment: (payment: RecurringPayment) => Promise<string>

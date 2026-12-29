@@ -26,6 +26,7 @@ export function BudgetCategoryCard({
   status,
   average,
   monthKey,
+  isNextMonth,
   onLimitChange,
 }: {
   categoryId: BudgetCategoryId
@@ -39,6 +40,8 @@ export function BudgetCategoryCard({
   status: string
   average: SpendingAverage | null
   monthKey: string
+  /** Mois pas encore commencé : seule la limite a un sens. */
+  isNextMonth: boolean
   onLimitChange: (categoryId: BudgetCategoryId, value: number) => Promise<string>
 }) {
   const statusClasses = getBudgetStatusClasses(status)
@@ -96,38 +99,42 @@ export function BudgetCategoryCard({
           </div>
         </div>
 
-        <span
-          className={`shrink-0 rounded-full border px-3 py-1 text-sm font-black ${statusClasses.badge}`}
-        >
-          {getBudgetStatusLabel(status)}
-        </span>
-      </div>
-
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-            Dépensé
-          </p>
-
-          <p className="tabular mt-2 text-2xl font-black text-slate-950">
-            {formatCurrency(spent)}
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-stone-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-            Restant
-          </p>
-
-          <p
-            className={`tabular mt-2 text-2xl font-black ${statusClasses.remaining}`}
+        {!isNextMonth && (
+          <span
+            className={`shrink-0 rounded-full border px-3 py-1 text-sm font-black ${statusClasses.badge}`}
           >
-            {remaining >= 0
-              ? formatCurrency(remaining)
-              : formatOutflow(remaining)}
-          </p>
-        </div>
+            {getBudgetStatusLabel(status)}
+          </span>
+        )}
       </div>
+
+      {!isNextMonth && (
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-stone-50 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Dépensé
+            </p>
+
+            <p className="tabular mt-2 text-2xl font-black text-slate-950">
+              {formatCurrency(spent)}
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-stone-50 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Restant
+            </p>
+
+            <p
+              className={`tabular mt-2 text-2xl font-black ${statusClasses.remaining}`}
+            >
+              {remaining >= 0
+                ? formatCurrency(remaining)
+                : formatOutflow(remaining)}
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="mt-5">
         <AmountSlider
@@ -140,43 +147,45 @@ export function BudgetCategoryCard({
         />
       </div>
 
-      <div className="mt-6">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <p className="font-black text-slate-800">Progression du budget</p>
+      {!isNextMonth && (
+        <div className="mt-6">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="font-black text-slate-800">Progression du budget</p>
 
-          <p className="tabular font-black text-slate-500">{percentage}&nbsp;%</p>
+            <p className="tabular font-black text-slate-500">{percentage}&nbsp;%</p>
+          </div>
+
+          <div className="h-4 overflow-hidden rounded-full bg-stone-100">
+            <div
+              className={`h-full rounded-full ${statusClasses.bar} transition-[width] duration-500 ease-out`}
+              style={{ width: `${Math.min(percentage, 100)}%` }}
+            />
+          </div>
+
+          <p className="mt-3 text-sm leading-6 text-slate-500">
+            {status === 'danger'
+              ? `Budget dépassé de ${formatCurrency(
+                  Math.abs(remaining),
+                )}. Pensez à lever le pied sur cette catégorie le reste du mois.`
+              : status === 'warning'
+                ? `Il vous reste ${formatCurrency(
+                    remaining,
+                  )} pour finir le mois. Encore dans la limite, mais à surveiller.`
+                : `Il vous reste ${formatCurrency(
+                    remaining,
+                  )} sur cette catégorie.`}
+          </p>
+
+          {spent > 0 && (
+            <Link
+              to={categoryMonthLink(categoryId, monthKey)}
+              className="mt-2 inline-block text-sm font-bold text-emerald-700 underline underline-offset-2"
+            >
+              Voir ces dépenses
+            </Link>
+          )}
         </div>
-
-        <div className="h-4 overflow-hidden rounded-full bg-stone-100">
-          <div
-            className={`h-full rounded-full ${statusClasses.bar} transition-[width] duration-500 ease-out`}
-            style={{ width: `${Math.min(percentage, 100)}%` }}
-          />
-        </div>
-
-        <p className="mt-3 text-sm leading-6 text-slate-500">
-          {status === 'danger'
-            ? `Budget dépassé de ${formatCurrency(
-                Math.abs(remaining),
-              )}. Pensez à lever le pied sur cette catégorie le reste du mois.`
-            : status === 'warning'
-              ? `Il vous reste ${formatCurrency(
-                  remaining,
-                )} pour finir le mois. Encore dans la limite, mais à surveiller.`
-              : `Il vous reste ${formatCurrency(
-                  remaining,
-                )} sur cette catégorie.`}
-        </p>
-
-        {spent > 0 && (
-          <Link
-            to={categoryMonthLink(categoryId, monthKey)}
-            className="mt-2 inline-block text-sm font-bold text-emerald-700 underline underline-offset-2"
-          >
-            Voir ces dépenses
-          </Link>
-        )}
-      </div>
+      )}
     </article>
   )
 }

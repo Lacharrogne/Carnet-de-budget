@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Budgets : préparer le mois suivant (#106)
+
+- **Ce qui change** : sur la page Budgets, la flèche « Mois suivant » va un mois après le mois en cours. « Reprendre les budgets de ce mois » y copie les catégories et leurs limites, et n'ajoute que celles qui manquent. On voit le total prévu et les revenus fixes attendus, sans « Dépensé » ni « Alertes ».
+- **Pourquoi** : il fallait attendre le 1er pour régler les limites du mois.
+- **À savoir** : rien n'est copié tout seul. La reprise relit le mois en base avant d'écrire, pour ne pas écraser une limite réglée sur un autre appareil ou par l'autre personne (la table n'a pas de contrainte unique). Le mois suivant n'existe que pour les pages qui appellent `useSelectedMonth({ canPrepare: true })` ; les statistiques restent au mois en cours.
+
 ### Le bouton « Virement » grisé dit pourquoi (#105)
 
 - **Ce qui change** : avec un seul compte, « Ajoutez un deuxième compte pour faire un virement » s'affiche sous le bouton.

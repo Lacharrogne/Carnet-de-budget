@@ -11,8 +11,9 @@ type EnvelopesCardProps = {
   recurringPayments: RecurringPayment[]
   monthlyBudgets: MonthlyBudget[]
   monthKey: string
-  /** Crée l'enveloppe ; en cas d'échec, le contexte affiche lui-même son bandeau d'erreur. */
-  onAddBudget: (budget: MonthlyBudget) => Promise<string>
+  /** On prépare le mois suivant : le mois repris est celui en cours. */
+  isNextMonth: boolean
+  onCopyBudgets: (monthKey: string, budgets: MonthlyBudget[]) => Promise<string>
 }
 
 /**
@@ -24,7 +25,8 @@ export default function EnvelopesCard({
   recurringPayments,
   monthlyBudgets,
   monthKey,
-  onAddBudget,
+  isNextMonth,
+  onCopyBudgets,
 }: EnvelopesCardProps) {
   const [copying, setCopying] = useState(false)
   const [message, setMessage] = useState('')
@@ -37,13 +39,7 @@ export default function EnvelopesCard({
   async function copyPreviousEnvelopes() {
     setCopying(true)
     setMessage('')
-    for (const budget of toCopy) {
-      const problem = await onAddBudget(budget)
-      if (problem) {
-        setMessage(problem)
-        break
-      }
-    }
+    setMessage(await onCopyBudgets(monthKey, toCopy))
     setCopying(false)
   }
 
@@ -89,15 +85,22 @@ export default function EnvelopesCard({
         </div>
 
         {toCopy.length > 0 && (
-          <button
-            type="button"
-            onClick={() => void copyPreviousEnvelopes()}
-            disabled={copying}
-            className="pop-btn pop-btn-primary shrink-0"
-          >
-            <Copy className="h-4 w-4" aria-hidden="true" />
-            {copying ? 'Reprise…' : `Reprendre les ${toCopy.length} enveloppe${toCopy.length > 1 ? 's' : ''} de ${previousLabel}`}
-          </button>
+          <div className="shrink-0 md:max-w-xs">
+            <button
+              type="button"
+              onClick={() => void copyPreviousEnvelopes()}
+              disabled={copying}
+              className="pop-btn pop-btn-primary w-full"
+            >
+              <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {copying ? 'Reprise…' : `Reprendre les budgets de ${isNextMonth ? 'ce mois' : previousLabel}`}
+            </button>
+            <p className="mt-2 text-center text-xs leading-5 text-slate-500">
+              {isNextMonth ? `${previousLabel}\u00a0: ` : ''}
+              {toCopy.length} {toCopy.length > 1 ? 'budgets à copier' : 'budget à copier'}, avec{' '}
+              {toCopy.length > 1 ? 'leurs limites' : 'sa limite'}.
+            </p>
+          </div>
         )}
       </div>
 

@@ -93,6 +93,7 @@ possible, et **sans jamais mentionner un nom de modèle d'IA**.
 - **Revenus et dépenses** : tout total passe par `sumIncome`, `sumSpent` ou `spentByCategory` de `src/lib/spending.ts` (testé), jamais par un filtre sur `type` : un remboursement est un `income` dans une catégorie de dépense et se déduit de celle-ci. Même règle dans le Hub (`src/lib/spendingCategories.ts` de vitrine-carnet).
 - **Prévision de fin de mois** : `src/lib/endOfMonth.ts` (testé), seuils en haut du fichier. `tone` (argent restant, sans l'épargne) et `flow` (revenus et dépenses) restent deux réponses séparées : un mois sans revenu noté n'est pas une fin de mois « juste ».
 - **Catégories proposées** : `categoriesFor` (`src/lib/movementCategories.ts`, testé) selon le type du mouvement ; `keep` garde celle d'un mouvement déjà enregistré.
+- **Mois affiché** : `useSelectedMonth` (bornes dans `src/lib/monthView.ts`, testé). Seule la page Budgets passe `canPrepare` et voit le mois suivant. Reprendre des budgets : `copyMonthlyBudgets`, qui n'ajoute que ce qui manque en base.
 - **Ticket réparti** : `src/lib/splitMovement.ts` (testé), champs dans `components/transactions/SplitFields.tsx`. Le nom des parties (`partTitle`) sert à les reconnaître à l'import (`findKnownRows`).
 - **Import de relevé** : lecture, encodage, colonnes et lignes déjà notées dans `src/lib/csvImport.ts` (testé).
 - **Patrimoine** : `getNetWorth` de `src/lib/netWorth.ts` (testé), avec `getSetAside` (argent sorti d'un compte pour un objectif ou un fonds), jamais un calcul propre à une page.

@@ -1,5 +1,6 @@
 import type { BudgetCategoryId, MonthlyBudget } from '../../types/budget'
 import {
+  addMissingMonthlyBudgets,
   removeMonthlyBudgetsForMonth,
   saveMonthlyBudget,
 } from '../../services/monthlyBudgetsSupabaseService'
@@ -40,6 +41,25 @@ export function createMonthlyBudgetActions({
       return fail(
         `Impossible de créer ce budget. ${saveAdvice(error)}`,
       )
+    }
+  }
+
+  /** Reprend des budgets dans un mois, sans changer ceux qui y sont déjà. */
+  async function copyMonthlyBudgets(monthKey: string, budgets: MonthlyBudget[]): Promise<string> {
+    if (!user) return ''
+
+    setBudgetError('')
+
+    try {
+      const saved = await addMissingMonthlyBudgets(budgetOwnerId, monthKey, budgets)
+      setMonthlyBudgets((current) => [
+        ...saved,
+        ...current.filter((budget) => budget.month !== monthKey),
+      ])
+      return ''
+    } catch (error) {
+      console.error('Erreur lors de la reprise des budgets :', error)
+      return fail(`Impossible de reprendre ces budgets. ${saveAdvice(error)}`)
     }
   }
 
@@ -111,6 +131,7 @@ export function createMonthlyBudgetActions({
   return {
     addMonthlyBudget,
     updateMonthlyBudgetLimit,
+    copyMonthlyBudgets,
     clearMonthlyBudgets,
   }
 }

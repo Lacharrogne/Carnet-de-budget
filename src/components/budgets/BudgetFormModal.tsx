@@ -60,7 +60,7 @@ export function BudgetFormModal({
 
               <p className="mt-1 text-sm text-slate-500">
                 Choisissez une catégorie et définissez le montant maximum à ne
-                pas dépasser ce mois-ci.
+                pas dépasser dans le mois.
               </p>
             </div>
 
@@ -102,7 +102,7 @@ export function BudgetFormModal({
 
               <p className="mt-2 text-sm leading-6 text-emerald-800">
                 Toutes les catégories disponibles possèdent déjà une limite pour
-                ce mois-ci. Vous pouvez modifier directement les montants depuis
+                ce mois. Vous pouvez modifier directement les montants depuis
                 les cartes de budgets.
               </p>
             </div>

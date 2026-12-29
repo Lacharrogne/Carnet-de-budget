@@ -1,8 +1,11 @@
 import { PiggyBank, Plus } from 'lucide-react'
 
 export function EmptyBudgetsGuide({
+  preparedMonth,
   onCreateBudget,
 }: {
+  /** Nom du mois suivant, quand on le prépare. */
+  preparedMonth?: string
   onCreateBudget: () => void
 }) {
   return (
@@ -15,18 +18,17 @@ export function EmptyBudgetsGuide({
 
           <div>
             <p className="pop-eyebrow">
-              Aucun budget pour ce mois
+              {preparedMonth ? `Rien de prêt pour ${preparedMonth}` : 'Aucun budget pour ce mois'}
             </p>
 
             <h2 className="mt-1 text-xl text-amber-950">
-              Créez vos premières limites mensuelles
+              {preparedMonth ? 'Fixez vos limites à l’avance' : 'Créez vos premières limites mensuelles'}
             </h2>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">
-              Un budget vous dit en un coup d’œil si une catégorie est maîtrisée,
-              proche de la limite ou dépassée. Il se base uniquement sur vos
-              dépenses du mois&nbsp;: les revenus et les virements internes ne
-              consomment pas de budget.
+              {preparedMonth
+                ? 'Reprenez les budgets du mois en cours ou créez-les un par un. Ils s’appliqueront dès le 1er.'
+                : 'Un budget vous dit en un coup d’œil si une catégorie est maîtrisée, proche de la limite ou dépassée. Il se base uniquement sur vos dépenses du mois\u00a0: les revenus et les virements internes ne consomment pas de budget.'}
             </p>
           </div>
         </div>
