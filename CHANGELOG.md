@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Ticket et Radis accueillent les écrans vides (à publier)
+
+- **Ce qui change** : un Mipop remplace l'emoji ou l'icône quand il n'y a encore aucun mouvement (Transactions), aucun budget dans le mois (Budgets) ou aucun objectif (Objectifs).
+- **Pourquoi** : ces personnages jouent déjà dans les vidéos des Carnets, et un écran vide doit donner envie de commencer.
+- **À savoir** : les dessins de `public/mipops/` ne se modifient pas. `offlineReady.ts` les garde d'avance pour les écrans ouverts sans réseau. Jamais de Mipop près d'un dépassement, d'un découvert ou d'une dette. Chloé reste la mascotte principale.
+
 ### Budgets : le nom de la catégorie n'est plus caché sur téléphone (#108)
 
 - **Ce qui change** : sur téléphone, « Dépassé », « Attention » ou « Maîtrisé » s'affiche sous le nom de la catégorie. La progression tient sur une ligne, montant de trop compris.

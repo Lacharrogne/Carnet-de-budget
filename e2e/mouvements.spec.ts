@@ -567,3 +567,24 @@ test('un budget à 0 € montre le dépassement, et se supprime sans toucher au 
   expect(account.rows('accounts')[0]?.balance).toBe(1000)
   await expect(page.getByRole('button', { name: 'Vider ce mois' })).toBeVisible()
 })
+
+test('chaque écran vide montre son Mipop, même sans réseau', async ({ page, account }) => {
+  const mipop = (file: string) => page.locator(`img[src="/mipops/budget/${file}.svg"]`)
+  await page.goto('/transactions')
+  await expect(page.getByRole('heading', { name: 'Notez votre première dépense' })).toBeVisible()
+  await expect(mipop('ticket-base')).toBeVisible()
+  await page.goto('/budgets')
+  await expect(mipop('ticket-idee')).toBeVisible()
+  await expect(page.locator('.mipop')).toHaveCount(1)
+
+  // Les objectifs n'ont pas encore été ouverts : leur dessin a été gardé d'avance.
+  await waitForOfflineCopy(page, 'BudgetsPage')
+  await expect
+    .poll(() => page.evaluate(async () => Boolean(await caches.match('/mipops/budget/radis-base.svg'))), { timeout: 20_000 })
+    .toBe(true)
+  await setOffline(page, account, true)
+  await page.goto('/objectifs')
+  await mipop('radis-base').scrollIntoViewIfNeeded()
+  await expect.poll(() => mipop('radis-base').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await setOffline(page, account, false)
+})

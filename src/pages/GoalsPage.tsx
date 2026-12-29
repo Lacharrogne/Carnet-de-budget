@@ -14,6 +14,7 @@ import {
   TrendingUp,
   WalletCards,
 } from 'lucide-react'
+import Mipop from '../components/Mipop'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
@@ -656,10 +657,10 @@ export default function GoalsPage() {
             ))
           ) : (
             <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
-              <p className="text-3xl">🎯</p>
+              <Mipop nom="radis" pose="base" decoratif className="mx-auto h-36 w-auto sm:h-48" />
 
               <h3 className="mt-4 text-xl text-slate-950">
-                Aucun objectif
+                Un projet en tête&nbsp;? Commencez par un petit montant
               </h3>
 
               <p className="mt-2 text-sm text-slate-500">

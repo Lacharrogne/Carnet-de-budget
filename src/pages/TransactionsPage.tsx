@@ -32,6 +32,7 @@ import {
   WalletCards,
   XCircle,
 } from 'lucide-react'
+import Mipop from '../components/Mipop'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import ImportTransactionsModal from '../components/transactions/ImportTransactionsModal'
 import { useSaving } from '../hooks/useSaving'
@@ -636,15 +637,15 @@ export default function TransactionsPage() {
 
       {hasAccounts && allTransactions.length === 0 && (
         <section className="rounded-3xl bg-white p-8 text-center shadow-sm">
-          <p className="text-3xl">🧾</p>
+          <Mipop nom="ticket" pose="base" decoratif className="mx-auto h-36 w-auto sm:h-48" />
 
-          <h2 className="mt-3 text-xl text-slate-950">
-            Aucun mouvement pour le moment
+          <h2 className="mt-4 text-xl text-slate-950">
+            Notez votre première dépense
           </h2>
 
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Notez une première dépense, ou importez le relevé de votre banque
-            avec le bouton « Importer ».
+            Vous pouvez aussi importer le relevé de votre banque avec le bouton
+            «&nbsp;Importer&nbsp;».
           </p>
         </section>
       )}

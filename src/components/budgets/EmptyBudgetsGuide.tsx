@@ -1,4 +1,6 @@
-import { PiggyBank, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
+
+import Mipop from '../Mipop'
 
 export function EmptyBudgetsGuide({
   preparedMonth,
@@ -11,10 +13,8 @@ export function EmptyBudgetsGuide({
   return (
     <section className="bg-amber-50 rounded-3xl shadow-sm p-5 md:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-start gap-4">
-          <div className="p-3 text-amber-700 rounded-2xl border border-stone-200 bg-white">
-            <PiggyBank className="h-6 w-6" />
-          </div>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <Mipop nom="ticket" pose="idee" decoratif className="h-28 w-auto shrink-0 sm:h-32" />
 
           <div>
             <p className="pop-eyebrow">
@@ -22,7 +22,7 @@ export function EmptyBudgetsGuide({
             </p>
 
             <h2 className="mt-1 text-xl text-amber-950">
-              {preparedMonth ? 'Fixez vos limites à l’avance' : 'Créez vos premières limites mensuelles'}
+              {preparedMonth ? 'Fixez vos limites à l’avance' : 'Fixez un montant par catégorie pour savoir où vous en êtes'}
             </h2>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-800">

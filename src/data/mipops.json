@@ -1,0 +1,43 @@
+{
+  "personnages": [
+    {
+      "id": "radis",
+      "nom": "Radis",
+      "carnet": "budget",
+      "teinte": "#FFDCEB",
+      "couleur": "#FF7FB6",
+      "alt": "Radis, radis rose qui serre un cochon tirelire",
+      "poses": {
+        "base": {
+          "fichier": "budget/radis-base.svg",
+          "viewBox": "-206 -469 415 490",
+          "largeur": 415,
+          "hauteur": 490
+        }
+      }
+    },
+    {
+      "id": "ticket",
+      "nom": "Ticket",
+      "carnet": "budget",
+      "teinte": "#D5F3E4",
+      "couleur": "#FFFDF8",
+      "alt": "Ticket, petit ticket de caisse avec un crayon",
+      "poses": {
+        "base": {
+          "fichier": "budget/ticket-base.svg",
+          "viewBox": "-168 -401 353 414",
+          "largeur": 353,
+          "hauteur": 414
+        },
+        "idee": {
+          "fichier": "budget/ticket-idee.svg",
+          "viewBox": "-165 -401 373 414",
+          "largeur": 373,
+          "hauteur": 414
+        }
+      }
+    }
+  ],
+  "scenes": {}
+}
