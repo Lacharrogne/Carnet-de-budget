@@ -1,9 +1,10 @@
-import { type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { FrequentTransaction } from '../../lib/spendingHabits'
 import { AccountPills, CategoryPills } from '../ui/ChoicePills'
-import { isRefund } from '../../lib/spending'
+import { categoriesFor, fittingCategory } from '../../lib/movementCategories'
+import { isRefund, isSpendingCategory } from '../../lib/spending'
 import { SplitFields } from './SplitFields'
 import { FrequentTransactions } from './FrequentTransactions'
 import { budgetCategories } from '../../data/budgetCategories'
@@ -49,12 +50,21 @@ export function TransactionFormModal({
   /** Mouvements qui reviennent souvent, proposés en tête d'un ajout. */
   frequentTransactions: FrequentTransaction[]
 }) {
+  // Ce qui est déjà enregistré reste au choix, même mal rangé.
+  const [saved] = useState(() => (isEditing ? formValues : null))
+  const keep = saved?.type === formValues.type ? saved.category : undefined
+  // Un revenu fixe rangé en Logement (loyer perçu) n'est pas un remboursement.
+  const isMoneyBack =
+    formValues.type === 'income' && !formValues.isRecurring && isSpendingCategory(formValues.category)
   const suggestedCategory =
     formValues.type !== 'transfer' && formValues.title.trim().length >= 3
       ? suggestCategoryFor(formValues.title, formValues.type)
       : null
   const suggestion =
-    suggestedCategory && suggestedCategory !== formValues.category
+    suggestedCategory &&
+    suggestedCategory !== formValues.category &&
+    formValues.type !== 'transfer' &&
+    fittingCategory(formValues.type, suggestedCategory) === suggestedCategory
       ? budgetCategories.find((category) => category.id === suggestedCategory)
       : null
   const canTransfer = accounts.length >= 2
@@ -215,7 +225,10 @@ export function TransactionFormModal({
                   ...formValues,
                   title: item.title,
                   amount: item.amount.toFixed(2).replace('.', ','),
-                  category: item.category,
+                  category:
+                    formValues.type === 'transfer'
+                      ? item.category
+                      : fittingCategory(formValues.type, item.category),
                   accountId: item.accountId,
                 })
               }
@@ -276,6 +289,10 @@ export function TransactionFormModal({
             </p>
           ) : (
             <CategoryPills
+              categories={categoriesFor(formValues.type, {
+                isRefund: isMoneyBack,
+                keep: formValues.type === 'income' ? formValues.category : keep,
+              })}
               value={formValues.category}
               onChange={(category) =>
                 onChange({
@@ -285,6 +302,33 @@ export function TransactionFormModal({
                 })
               }
             />
+          )}
+
+          {formValues.type === 'income' && !formValues.isRecurring && (
+            <label className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3">
+              <input
+                type="checkbox"
+                checked={isMoneyBack}
+                onChange={(event) =>
+                  updateField(
+                    'category',
+                    !event.target.checked
+                      ? 'salary'
+                      : suggestedCategory && isSpendingCategory(suggestedCategory)
+                        ? suggestedCategory
+                        : 'shopping',
+                  )
+                }
+                className="h-5 w-5 shrink-0 rounded border-stone-300 accent-emerald-700"
+              />
+
+              <span>
+                <span className="block text-sm font-bold text-slate-700">C’est un remboursement</span>
+                <span className="text-xs text-slate-500">
+                  Exemple&nbsp;: un achat rendu, un soin remboursé.
+                </span>
+              </span>
+            </label>
           )}
 
           {isRefund(formValues) && (
