@@ -49,8 +49,8 @@ describe('buildTrialReminder', () => {
       text: 'Plus que 2 jours d’essai : abonnez-vous pour garder votre carnet',
       href: hub,
     })
-    expect(buildTrialReminder('trialing', 1, hub, { tutoiement: true })?.text).toBe(
-      'Plus que 1 jour d’essai : abonne-toi pour garder ton carnet',
+    expect(buildTrialReminder('trialing', 1, hub)?.text).toBe(
+      'Plus que 1 jour d’essai : abonnez-vous pour garder votre carnet',
     )
   })
 
