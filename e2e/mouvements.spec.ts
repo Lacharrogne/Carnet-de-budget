@@ -588,3 +588,15 @@ test('chaque écran vide montre son Mipop, même sans réseau', async ({ page, a
   await expect.poll(() => mipop('radis-base').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await setOffline(page, account, false)
 })
+
+test('Ticket accueille les charges fixes vides, et part à la première', async ({ page, account }) => {
+  await page.goto('/abonnements')
+  await expect(page.getByRole('heading', { name: 'Ajoutez vos abonnements pour voir leur coût sur un an' })).toBeVisible()
+  await expect(page.locator('.mipop')).toHaveCount(1)
+  account.tables.recurring_payments = [
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Internet', amount: 30, category: 'subscriptions', account_id: ACCOUNT_ID, day_of_month: 5, is_active: true, type: 'expense' },
+  ]
+  await page.reload()
+  await expect(page.getByText('Internet').first()).toBeVisible()
+  await expect(page.locator('.mipop')).toHaveCount(0)
+})

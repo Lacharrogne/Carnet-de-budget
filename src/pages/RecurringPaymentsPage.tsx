@@ -10,6 +10,7 @@ import {
   Trash2,
   WalletCards,
 } from 'lucide-react'
+import Mipop from '../components/Mipop'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import SessionCostCard from '../components/recurring/SessionCostCard'
 import { useFormDraft } from '../lib/useFormDraft'
@@ -559,17 +560,21 @@ export default function RecurringPaymentsPage() {
             ))
           ) : (
             <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
-              <p className="text-3xl">{hasAccounts ? '🔁' : '🏦'}</p>
+              {hasAccounts ? (
+                <Mipop nom="ticket" pose="idee" decoratif className="mx-auto h-36 w-auto sm:h-48" />
+              ) : (
+                <p className="text-3xl">🏦</p>
+              )}
 
-              <h3 className="mt-4 text-xl text-slate-950">
+              <h3 className="mt-4 text-balance text-xl text-slate-950">
                 {hasAccounts
-                  ? 'Aucune charge fixe'
+                  ? 'Ajoutez vos abonnements pour voir leur coût sur un an'
                   : 'Aucun compte disponible'}
               </h3>
 
               <p className="mt-2 text-sm text-slate-500">
                 {hasAccounts
-                  ? 'Ajoutez vos charges fixes pour mieux anticiper le mois.'
+                  ? 'Loyer, assurance, téléphone : tout ce qui revient chaque mois a sa place ici.'
                   : 'Créez votre premier compte pour pouvoir enregistrer des abonnements et prélèvements.'}
               </p>
             </div>
