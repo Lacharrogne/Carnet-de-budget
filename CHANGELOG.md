@@ -12,7 +12,7 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
-### Ticket et Radis accueillent les écrans vides (à publier)
+### Ticket et Radis accueillent les écrans vides (#109)
 
 - **Ce qui change** : un Mipop remplace l'emoji ou l'icône quand il n'y a encore aucun mouvement (Transactions), aucun budget dans le mois (Budgets) ou aucun objectif (Objectifs).
 - **Pourquoi** : ces personnages jouent déjà dans les vidéos des Carnets, et un écran vide doit donner envie de commencer.
