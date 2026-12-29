@@ -27,7 +27,6 @@ import {
 import {
   getBudgetUsages,
   getCurrentMonthKey,
-  getEndOfMonthForecast,
   getMonthLabel,
 } from '../services/budgetStatsService'
 import { detectSubscriptions } from '../services/subscriptionDetectionService'
@@ -38,6 +37,7 @@ import {
 import { formatCurrency, formatOutflow } from '../utils/formatCurrency'
 import ChloeBust from '../components/playful/ChloeBust'
 import DailyReminder from '../components/playful/DailyReminder'
+import { getEndOfMonthForecast } from '../lib/endOfMonth'
 import { buildBudgetReminders } from '../lib/budgetReminders'
 import { buildTrialReminder } from '../lib/reminders'
 import { useEntitlement } from '../hooks/useEntitlement'
@@ -300,10 +300,7 @@ export default function DashboardPage() {
   const endOfMonthForecast = getEndOfMonthForecast({
     transactions,
     recurringPayments,
-    liquidBalance: liquidAccountsTotal,
-    monthIncome: monthlyIncome,
-    monthExpenses: monthlyExpenses,
-    monthKey,
+    accounts: visibleAccounts,
   })
 
   const dismissedKeys = readDismissedKeys()
@@ -450,7 +447,7 @@ export default function DashboardPage() {
         />
       </section>
 
-      {endOfMonthForecast && <ForecastCard forecast={endOfMonthForecast} />}
+      <ForecastCard forecast={endOfMonthForecast} />
 
       {financialTips.length > 0 && (
         <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">

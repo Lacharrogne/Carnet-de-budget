@@ -414,3 +414,28 @@ test('une adresse inconnue le dit ; l’inscription et une invitation abîmée m
     await expect(page).toHaveURL(/\/$/)
   }
 })
+
+test('sans revenu, la fin de mois juge l’argent restant et propose d’ajouter un revenu', async ({ page, account }) => {
+  account.tables.accounts[0].balance = 1205.2
+  account.tables.accounts.push({
+    ...account.tables.accounts[0], id: crypto.randomUUID(), name: 'Livret', type: 'savings', balance: 5000,
+  })
+  account.tables.transactions = [
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Courses', amount: 45.3, type: 'expense', category: 'groceries', account_id: ACCOUNT_ID, date: new Date().toLocaleDateString('sv'), is_recurring: false },
+  ]
+  await page.goto('/')
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Votre fin de mois' }) })
+  await expect(card.getByText('Estimation provisoire')).toBeVisible()
+  await expect(card.getByText(/sans l’épargne/)).toBeVisible()
+  await expect(card.getByText(/de peu/)).toHaveCount(0)
+  await expect(card.getByText('Ajoutez vos revenus du mois pour une prévision plus fiable.')).toBeVisible()
+
+  await card.getByRole('link', { name: 'Ajouter un revenu' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Montant', { exact: true }).fill('2000')
+  await dialog.getByLabel('Titre').fill('Salaire')
+  await submit(page).click()
+  await expect(dialog).toHaveCount(0)
+  await expect.poll(() => account.rows('transactions').length).toBe(2)
+  expect(account.rows('transactions')[1]).toMatchObject({ type: 'income', category: 'salary', amount: 2000 })
+})

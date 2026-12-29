@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { LineChart } from 'lucide-react'
-import { type EndOfMonthForecast } from '../../services/budgetStatsService'
+import { type EndOfMonthForecast } from '../../lib/endOfMonth'
 import { formatCurrency, formatOutflow } from '../../utils/formatCurrency'
 import { forecastToneStyles } from './dashboardHelpers'
 import { SectionHeader } from '../ui/SectionHeader'
@@ -36,11 +36,6 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
       value: formatOutflow(forecast.projectedRemainingExpenses),
       hint: 'rythme + charges fixes',
     },
-    {
-      label: 'Résultat du mois projeté',
-      value: formatCurrency(forecast.projectedMonthResult),
-      hint: 'revenus - dépenses estimées',
-    },
   ]
 
   return (
@@ -61,15 +56,23 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className={`rounded-3xl border p-5 ${styles.panel}`}>
-          <div
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${styles.chip}`}
-          >
-            <span className={`h-2 w-2 rounded-full ${styles.dot}`} />
-            {forecast.label}
+          <div className="flex flex-wrap gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${styles.chip}`}
+            >
+              <span className={`h-2 w-2 rounded-full ${styles.dot}`} />
+              {forecast.label}
+            </span>
+
+            {forecast.isProvisional && (
+              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-600">
+                Estimation provisoire
+              </span>
+            )}
           </div>
 
           <p className="mt-3 text-sm font-semibold text-slate-500">
-            Argent disponible estimé en fin de mois
+            Argent restant estimé en fin de mois{forecast.excludesSavings ? ', sans l’épargne' : ''}
           </p>
 
           <p
@@ -80,6 +83,8 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
 
           <p className="mt-3 text-sm leading-6 text-slate-600">
             {forecast.message}
+            {forecast.isProvisional &&
+              ' Vous notez vos mouvements depuis moins de deux semaines : ce montant peut encore beaucoup bouger.'}
           </p>
 
           <div className="mt-5">
@@ -118,12 +123,36 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
               <p className="mt-1 text-xs text-slate-500">{item.hint}</p>
             </div>
           ))}
+
+          <div className="rounded-2xl border border-stone-100 bg-stone-50 p-4 sm:col-span-2">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Revenus et dépenses du mois
+            </p>
+            {forecast.flow !== 'no-income' && (
+              <p className="tabular mt-2 text-xl font-black text-slate-950">
+                {forecast.projectedMonthResult > 0 ? '+' : ''}
+                {formatCurrency(forecast.projectedMonthResult)}
+              </p>
+            )}
+            <p className="mt-1 text-sm leading-6 text-slate-600">{forecast.flowLabel}</p>
+            {forecast.flow === 'no-income' && (
+              <Link
+                to="/transactions?action=new"
+                state={{ isIncome: true }}
+                className="pop-btn pop-btn-secondary pop-btn-sm mt-3"
+              >
+                Ajouter un revenu
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 
       <p className="mt-4 text-xs leading-5 text-slate-500">
         Estimation basée sur votre rythme de dépenses du mois, vos charges fixes
-        et vos revenus récurrents encore attendus d’ici la fin du mois.
+        et vos revenus récurrents encore attendus. «&nbsp;Large&nbsp;» ou
+        «&nbsp;juste&nbsp;» compare ce qui resterait à un mois de dépenses habituel, soit{' '}
+        {formatCurrency(forecast.usualMonth)}.
       </p>
     </section>
   )

@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-29
+
+### « Votre fin de mois » juge l'argent restant, pas l'absence de revenu (#102)
+
+- **Ce qui change** : le bloc donne deux réponses séparées. L'argent restant en fin de mois : « À découvert » sous 0 €, « Fin de mois juste » sous un quart d'un mois de dépenses habituel, « Fin de mois large » au-delà. L'équilibre du mois : revenus au-dessus des dépenses, à l'équilibre (5 % d'écart ou moins) ou dépenses au-dessus des revenus. Sans revenu noté ni attendu, le bloc écrit « Ajoutez vos revenus du mois pour une prévision plus fiable. », avec un bouton qui ouvre le formulaire réglé sur « Revenu ». Moins de 14 jours après le premier mouvement, l'estimation est dite provisoire.
+- **Pourquoi** : avec 1 205,20 € sur le compte et une seule dépense de 45,30 €, l'accueil annonçait « Ça passe, mais de peu ». La règle regardait seulement si les dépenses dépassaient les revenus, jamais combien il restait.
+- **À savoir** : l'épargne n'est plus comptée dans ce montant (sauf s'il n'y a que des livrets), il est donc plus bas qu'avant pour qui a un livret, et peut passer « À découvert ». Un mois habituel est la moyenne des 3 mois précédents suivis, jamais moins que les charges fixes actives ; un premier mois commencé après le 7 est écarté, il est trop incomplet.
+
 ## 2026-12-28
 
 ### Notifications et rappel d'essai : une seule version des textes (#101)

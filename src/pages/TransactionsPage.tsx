@@ -149,9 +149,12 @@ export default function TransactionsPage() {
   )
 
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const [formValues, setFormValues] = useState<TransactionFormValues>(() =>
-    getDefaultFormValues(accounts),
-  )
+  const { key: locationKey, state: locationState } = useLocation()
+  // « Ajouter un revenu », depuis la prévision de l'accueil.
+  const [formValues, setFormValues] = useState<TransactionFormValues>(() => ({
+    ...getDefaultFormValues(accounts),
+    ...(locationState?.isIncome ? { type: 'income', category: 'salary' } : {}),
+  }))
   const [formError, setFormError] = useState('')
   const [transactionToEdit, setTransactionToEdit] =
     useState<Transaction | null>(null)
@@ -162,7 +165,6 @@ export default function TransactionsPage() {
   const [showDraftNotice, setShowDraftNotice] = useState(false)
   const hasRestoredDraft = useRef(false)
   const [searchParams, setSearchParams] = useSearchParams()
-  const { key: locationKey, state: locationState } = useLocation()
 
   // Les filtres vivent dans l'adresse : ils restent après un rechargement, et
   // la recherche générale ou un budget peuvent ouvrir la page déjà filtrée.
