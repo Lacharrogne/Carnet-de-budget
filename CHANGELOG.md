@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Prévision : plus de case vide (#103)
+
+- **Ce qui change** : sur ordinateur, « Dépenses restantes estimées » prend toute la largeur quand aucun revenu n'est attendu.
+- **Pourquoi** : il restait un trou à côté, depuis que l'équilibre du mois a sa propre ligne.
+
 ### « Votre fin de mois » juge l'argent restant, pas l'absence de revenu (#102)
 
 - **Ce qui change** : le bloc donne deux réponses séparées. L'argent restant en fin de mois : « À découvert » sous 0 €, « Fin de mois juste » sous un quart d'un mois de dépenses habituel, « Fin de mois large » au-delà. L'équilibre du mois : revenus au-dessus des dépenses, à l'équilibre (5 % d'écart ou moins) ou dépenses au-dessus des revenus. Sans revenu noté ni attendu, le bloc écrit « Ajoutez vos revenus du mois pour une prévision plus fiable. », avec un bouton qui ouvre le formulaire réglé sur « Revenu ». Moins de 14 jours après le premier mouvement, l'estimation est dite provisoire.

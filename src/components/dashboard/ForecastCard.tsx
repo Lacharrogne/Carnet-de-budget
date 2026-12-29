@@ -112,7 +112,9 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
           {breakdown.map((item) => (
             <div
               key={item.label}
-              className="rounded-2xl border border-stone-100 bg-stone-50 p-4"
+              className={`rounded-2xl border border-stone-100 bg-stone-50 p-4 ${
+                breakdown.length % 2 === 1 ? 'sm:[&:nth-child(3)]:col-span-2' : ''
+              }`}
             >
               <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                 {item.label}
