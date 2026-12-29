@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Le bouton « Virement » grisé dit pourquoi (#105)
+
+- **Ce qui change** : avec un seul compte, « Ajoutez un deuxième compte pour faire un virement » s'affiche sous le bouton.
+- **Pourquoi** : le bouton était grisé sans aucune explication. Le message prévu ne s'affichait qu'une fois « Virement » choisi, donc jamais.
+- **À savoir** : un compte clôturé ne compte pas.
+
 ### Nouveau mouvement : des catégories adaptées au type (#104)
 
 - **Ce qui change** : une dépense ne propose plus « Revenus ». Un revenu propose Revenus, Épargne, Investissements et Autre. Une case « C'est un remboursement » affiche à la place les catégories de dépense. Même tri quand on note un écart avec la banque.
