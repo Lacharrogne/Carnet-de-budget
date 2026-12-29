@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Ticket accueille les charges fixes vides (#110)
+
+- **Ce qui change** : quand aucune charge fixe n'est notée, Ticket remplace l'emoji et le titre dit à quoi sert la page : voir le coût des abonnements sur un an.
+- **Pourquoi** : suite de l'arrivée des Mipops, sur les écrans vides restants.
+- **À savoir** : sans compte, l'écran garde son emoji et propose d'abord d'en créer un.
+
 ### Ticket et Radis accueillent les écrans vides (#109)
 
 - **Ce qui change** : un Mipop remplace l'emoji ou l'icône quand il n'y a encore aucun mouvement (Transactions), aucun budget dans le mois (Budgets) ou aucun objectif (Objectifs).
