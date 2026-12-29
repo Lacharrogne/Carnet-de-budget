@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-28
 
+### Notifications et rappel d'essai : une seule version des textes (#101)
+
+- **Ce qui change** : l'option `tutoiement` de `PushCard` et de `buildTrialReminder` est retirée. Rien ne change à l'écran, ce carnet vouvoyait déjà.
+- **Pourquoi** : elle ne servait qu'au Carnet de sport, qui passe au vouvoiement.
+- **À savoir** : ces deux fichiers restent identiques dans les 3 carnets.
+
 ### Page « Cette page n'existe pas » (#100)
 
 - **Ce qui change** : une adresse inconnue affiche une page avec Chloé, un retour à l'accueil et des liens vers les trois carnets, avec un vrai code 404.

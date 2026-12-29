@@ -114,22 +114,19 @@ export const TRIAL_ENDING_DAYS = 3
 
 /**
  * Rappel « fin d'essai proche » (pur, testé) : seulement pendant l'essai et
- * dans les derniers jours. `tutoiement` pour le Carnet de sport.
+ * dans les derniers jours.
  */
 export function buildTrialReminder(
   status: string,
   daysLeft: number,
   hubUrl: string,
-  { tutoiement = false }: { tutoiement?: boolean } = {},
 ): Reminder | null {
   if (status !== 'trialing' || daysLeft < 1 || daysLeft > TRIAL_ENDING_DAYS) return null
   const days = `${daysLeft} jour${daysLeft > 1 ? 's' : ''}`
   return {
     id: 'trial-ending',
     emoji: '⏳',
-    text: tutoiement
-      ? `Plus que ${days} d’essai : abonne-toi pour garder ton carnet`
-      : `Plus que ${days} d’essai : abonnez-vous pour garder votre carnet`,
+    text: `Plus que ${days} d’essai : abonnez-vous pour garder votre carnet`,
     href: hubUrl,
   }
 }

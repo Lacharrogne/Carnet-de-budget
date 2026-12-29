@@ -20,7 +20,6 @@ type PushCardProps = {
   /** Ce qui sera envoyé, et quand. */
   description: string
   defaultHour: number
-  tutoiement?: boolean
 }
 
 /**
@@ -33,7 +32,6 @@ export default function PushCard({
   userId,
   description,
   defaultHour,
-  tutoiement = false,
 }: PushCardProps) {
   const [isAvailable, setIsAvailable] = useState(false)
   const [support, setSupport] = useState(getPushSupport)
@@ -54,7 +52,6 @@ export default function PushCard({
 
   if (!isAvailable || support === 'none') return null
 
-  const say = (tu: string, vous: string) => (tutoiement ? tu : vous)
   const isOn = support === 'ready' && choice !== null && Notification.permission === 'granted'
 
   async function run(action: () => Promise<string>) {
@@ -65,10 +62,7 @@ export default function PushCard({
     } catch (error) {
       console.error(error)
       setMessage(
-        say(
-          'Le changement n’a pas pu être enregistré. Vérifie ta connexion et réessaie.',
-          'Le changement n’a pas pu être enregistré. Vérifiez votre connexion et réessayez.',
-        ),
+        'Le changement n’a pas pu être enregistré. Vérifiez votre connexion et réessayez.',
       )
     } finally {
       setSupport(getPushSupport())
@@ -129,19 +123,13 @@ export default function PushCard({
 
       {support === 'install-first' && (
         <p className="mt-3 text-sm font-bold">
-          {say(
-            'Sur iPhone et iPad, ajoute d’abord le carnet à ton écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), ouvre-le de là et reviens ici.',
-            'Sur iPhone et iPad, ajoutez d’abord le carnet à votre écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), ouvrez-le de là et revenez ici.',
-          )}
+          {'Sur iPhone et iPad, ajoutez d’abord le carnet à votre écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), ouvrez-le de là et revenez ici.'}
         </p>
       )}
 
       {support === 'blocked' && (
         <p className="mt-3 text-sm font-bold">
-          {say(
-            'Les notifications de ce carnet sont bloquées. Autorise-les dans les réglages du navigateur ou du téléphone, puis recharge la page.',
-            'Les notifications de ce carnet sont bloquées. Autorisez-les dans les réglages du navigateur ou du téléphone, puis rechargez la page.',
-          )}
+          {'Les notifications de ce carnet sont bloquées. Autorisez-les dans les réglages du navigateur ou du téléphone, puis rechargez la page.'}
         </p>
       )}
 
