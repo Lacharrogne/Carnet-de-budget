@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Nouveau mouvement : des catégories adaptées au type (#104)
+
+- **Ce qui change** : une dépense ne propose plus « Revenus ». Un revenu propose Revenus, Épargne, Investissements et Autre. Une case « C'est un remboursement » affiche à la place les catégories de dépense. Même tri quand on note un écart avec la banque.
+- **Pourquoi** : on pouvait ranger une dépense dans « Revenus », ou un salaire dans « Courses » : il devenait alors un remboursement et faisait baisser les courses.
+- **À savoir** : les mouvements existants ne changent pas. En les modifiant, leur catégorie reste proposée même si elle ne convient plus. Listes dans `src/lib/movementCategories.ts`, testé.
+
 ### Prévision : plus de case vide (#103)
 
 - **Ce qui change** : sur ordinateur, « Dépenses restantes estimées » prend toute la largeur quand aucun revenu n'est attendu.

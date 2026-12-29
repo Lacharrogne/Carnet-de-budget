@@ -80,6 +80,7 @@ import {
   type SortOption,
 } from '../lib/movementFilter'
 import { partTitle, restAfterParts, splitProblem, withoutSavedPart } from '../lib/splitMovement'
+import { fittingCategory } from '../lib/movementCategories'
 import { getFrequentTransactions } from '../lib/spendingHabits'
 import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
@@ -219,7 +220,12 @@ export default function TransactionsPage() {
 
     const draft = loadFormDraft<TransactionFormValues>(TRANSACTION_DRAFT_KEY)
     if (draft && transactionDraftHasContent(draft)) {
-      setFormValues(normalizeFormValues(draft, accounts))
+      const values = normalizeFormValues(draft, accounts)
+      setFormValues(
+        values.type === 'transfer'
+          ? values
+          : { ...values, category: fittingCategory(values.type, values.category) },
+      )
       setTransactionToEdit(null)
       setShowDraftNotice(true)
       setIsFormOpen(true)

@@ -439,3 +439,30 @@ test('sans revenu, la fin de mois juge l’argent restant et propose d’ajouter
   await expect.poll(() => account.rows('transactions').length).toBe(2)
   expect(account.rows('transactions')[1]).toMatchObject({ type: 'income', category: 'salary', amount: 2000 })
 })
+
+test('chaque type de mouvement ne propose que ses catégories', async ({ page, account }) => {
+  account.tables.transactions = [
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Mal rangé', amount: 20, type: 'expense', category: 'salary', account_id: ACCOUNT_ID, date: new Date().toLocaleDateString('sv'), is_recurring: false },
+  ]
+  await page.goto('/transactions?action=new')
+  const dialog = page.getByRole('dialog')
+  const categories = dialog.getByRole('group', { name: 'Catégorie' })
+  await expect(categories.getByRole('button')).toHaveCount(12)
+  await expect(categories.getByRole('button', { name: 'Revenus' })).toHaveCount(0)
+
+  await dialog.getByRole('button', { name: 'Revenu', exact: true }).click()
+  await expect(categories.getByRole('button')).toHaveCount(4)
+  await dialog.getByLabel(/C’est un remboursement/).check()
+  await expect(categories.getByRole('button', { name: 'Courses' })).toBeVisible()
+  await expect(dialog.getByText(/Compté comme un remboursement/)).toBeVisible()
+  await dialog.getByLabel(/C’est un remboursement/).uncheck()
+  await expect(categories.getByRole('button', { name: 'Revenus', pressed: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Annuler' }).click()
+
+  // Un mouvement déjà noté garde sa catégorie tant qu'on n'y touche pas.
+  await page.getByRole('button', { name: /Modifier/ }).first().click()
+  await expect(categories.getByRole('button', { name: 'Revenus', pressed: true })).toBeVisible()
+  await submit(page).click()
+  await expect(dialog).toHaveCount(0)
+  expect(account.rows('transactions')[0]).toMatchObject({ category: 'salary', type: 'expense' })
+})

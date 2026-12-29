@@ -8,6 +8,7 @@ import { useSaving } from '../../hooks/useSaving'
 import { cents, parseAmount } from '../../lib/amounts'
 import { clueLink, findGapClues, gapWithBank, type GapClue } from '../../lib/balanceCheck'
 import { getCurrency } from '../../lib/currencyPreference'
+import { categoriesFor } from '../../lib/movementCategories'
 import { getDuePayments, toDateKey } from '../../lib/recurringDue'
 import { createTransactionId } from '../../lib/transactionEffects'
 import type { Account, BudgetCategoryId } from '../../types/budget'
@@ -234,7 +235,11 @@ export function BalanceCheckModal({ account, onClose }: { account: Account; onCl
                     className="pop-field mt-2"
                   />
                 </label>
-                <CategoryPills value={category} onChange={setCategory} />
+                <CategoryPills
+                  categories={categoriesFor(gap < 0 ? 'expense' : 'income', { keep: gap < 0 ? undefined : category })}
+                  value={category}
+                  onChange={setCategory}
+                />
               </div>
             </>
           )}
