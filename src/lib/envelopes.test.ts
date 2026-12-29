@@ -56,4 +56,11 @@ describe('reprise des enveloppes', () => {
     )
     expect(toCopy).toEqual([{ id: '2026-12-groceries', category: 'groceries', limit: 400, month: '2026-12' }])
   })
+
+  it('reprend le mois en cours dans le suivant, sans écraser ce qui y est déjà réglé', () => {
+    const budgets = [budget('groceries', 400, '2026-12'), budget('leisure', 150, '2026-12'), budget('groceries', 350, '2027-01')]
+    expect(getBudgetsToCopy(budgets, '2027-01')).toEqual([
+      { id: '2027-01-leisure', category: 'leisure', limit: 150, month: '2027-01' },
+    ])
+  })
 })

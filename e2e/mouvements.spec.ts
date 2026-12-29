@@ -479,3 +479,33 @@ test('le virement grisé dit pourquoi, et s’ouvre avec un deuxième compte', a
   await expect(transfer).toBeEnabled()
   await expect(hint).toHaveCount(0)
 })
+
+test('le mois suivant se prépare sans écraser une limite ni changer le mois en cours', async ({ page, account }) => {
+  const now = new Date()
+  const key = (delta: number) => new Date(now.getFullYear(), now.getMonth() + delta, 1).toLocaleDateString('sv').slice(0, 7)
+  const limits = (month: string) =>
+    Object.fromEntries(account.rows('monthly_budgets').filter((row) => row.month === month).map((row) => [row.category, row.limit_amount]))
+  const budget = (category: string, limit_amount: number, month: string) => ({
+    id: crypto.randomUUID(), user_id: USER_ID, category, limit_amount, month, created_at: now.toISOString(),
+  })
+  account.tables.monthly_budgets = [budget('groceries', 400, key(0)), budget('leisure', 150, key(0))]
+  await page.goto('/budgets')
+  await page.getByRole('button', { name: 'Mois suivant' }).click()
+  await expect(page.getByRole('heading', { name: /^Préparer / })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mois suivant' })).toBeDisabled()
+
+  // Réglé entre-temps sur un autre appareil : cette limite doit rester.
+  account.tables.monthly_budgets.push(budget('groceries', 350, key(1)))
+  const copy = page.getByRole('button', { name: 'Reprendre les budgets de ce mois' })
+  await copy.click()
+  await expect(page.getByText('Total prévu')).toBeVisible()
+  await expect(copy).toHaveCount(0)
+  expect(limits(key(1))).toEqual({ groceries: 350, leisure: 150 })
+  expect(limits(key(0))).toEqual({ groceries: 400, leisure: 150 })
+  await expect(page.getByText('Alertes')).toHaveCount(0)
+
+  // Les statistiques ne vont pas dans le futur.
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Analyse' }).click()
+  await expect(page.getByRole('button', { name: 'Mois suivant' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Mois en cours' })).toHaveCount(0)
+})

@@ -71,6 +71,36 @@ export async function saveMonthlyBudget(
   return mapMonthlyBudgetFromRow(data as MonthlyBudgetRow)
 }
 
+/**
+ * Ajoute des budgets sans toucher à ceux qui existent. Le mois est relu en
+ * base : une limite réglée sur un autre appareil, ou par l'autre personne du
+ * budget à deux, ne doit pas être écrasée. Rend tous les budgets du mois.
+ */
+export async function addMissingMonthlyBudgets(userId: string, month: string, budgets: MonthlyBudget[]) {
+  const { data: existing, error } = await supabase
+    .from('monthly_budgets')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('month', month)
+
+  if (error) throw error
+
+  const rows = (existing ?? []) as MonthlyBudgetRow[]
+  const known = new Set(rows.map((row) => row.category))
+  const missing = budgets
+    .filter((budget) => !known.has(budget.category))
+    .map(({ category, limit }) => ({ user_id: userId, category, limit_amount: limit, month }))
+
+  if (missing.length > 0) {
+    // Une seule écriture : tout est repris, ou rien.
+    const { data, error: insertError } = await supabase.from('monthly_budgets').insert(missing).select('*')
+    if (insertError) throw insertError
+    rows.push(...((data ?? []) as MonthlyBudgetRow[]))
+  }
+
+  return rows.map(mapMonthlyBudgetFromRow)
+}
+
 export async function removeMonthlyBudgetsForMonth(userId: string, month: string) {
   const { error } = await supabase
     .from('monthly_budgets')

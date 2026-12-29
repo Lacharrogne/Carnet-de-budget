@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import MonthSwitcher from '../components/layout/MonthSwitcher'
+import { getToAssign } from '../lib/envelopes'
 import { getAverageSpending } from '../lib/spendingHabits'
 import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
@@ -43,6 +44,7 @@ export default function BudgetsPage() {
     recurringPayments,
     monthlyBudgets,
     addMonthlyBudget,
+    copyMonthlyBudgets,
     updateMonthlyBudgetLimit,
     clearMonthlyBudgets,
   } = useBudgetData()
@@ -59,7 +61,9 @@ export default function BudgetsPage() {
   const action = searchParams.get('action')
   const shouldShowBudgetForm = isBudgetFormOpen || action === 'new'
 
-  const { monthKey, monthLabel } = useSelectedMonth()
+  const { monthKey, monthLabel, currentMonthKey, isNextMonth } = useSelectedMonth({ canPrepare: true })
+  // Pour le mois suivant, le mois en cours est trop incomplet pour la moyenne.
+  const averageMonth = isNextMonth ? currentMonthKey : monthKey
 
   const availableCategories = getAvailableBudgetCategories(
     monthlyBudgets,
@@ -84,6 +88,7 @@ export default function BudgetsPage() {
 
   const budgetUsages = getBudgetUsages(transactions, monthlyBudgets, monthKey)
   const hasBudgets = budgetUsages.length > 0
+  const expectedIncome = getToAssign([], recurringPayments, [], monthKey).income
 
   const totalBudget = budgetUsages.reduce((total, budget) => {
     return total + budget.limit
@@ -113,7 +118,7 @@ export default function BudgetsPage() {
   )
 
   const filteredBudgets = budgetUsages.filter((budget) => {
-    if (activeFilter === 'all') {
+    if (activeFilter === 'all' || isNextMonth) {
       return true
     }
 
@@ -165,7 +170,7 @@ export default function BudgetsPage() {
     const limit = parseBudgetAmount(displayedBudgetFormValues.limit)
 
     if (availableCategories.length === 0) {
-      setBudgetFormError('Tous les budgets sont déjà créés pour ce mois-ci.')
+      setBudgetFormError('Tous les budgets sont déjà créés pour ce mois.')
       return
     }
 
@@ -182,7 +187,7 @@ export default function BudgetsPage() {
       })
     ) {
       setBudgetFormError(
-        'Cette catégorie possède déjà un budget pour ce mois-ci.',
+        'Cette catégorie possède déjà un budget pour ce mois.',
       )
       return
     }
@@ -229,18 +234,18 @@ export default function BudgetsPage() {
               </p>
 
               <h1 className="pop-title mt-2">
-                Vos budgets du mois
+                {isNextMonth ? `Préparer ${monthLabel}` : 'Vos budgets du mois'}
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-                Suivez vos limites par catégorie. Les budgets se mettent à jour
-                automatiquement avec vos dépenses du mois. Les revenus et les
-                virements internes ne comptent pas dans les budgets.
+                {isNextMonth
+                  ? 'Fixez vos limites à l’avance. Elles s’appliqueront dès le 1er, et le mois en cours ne change pas.'
+                  : 'Suivez vos limites par catégorie. Les budgets se mettent à jour automatiquement avec vos dépenses du mois. Les revenus et les virements internes ne comptent pas dans les budgets.'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <MonthSwitcher />
+              <MonthSwitcher canPrepare />
 
               <button
                 type="button"
@@ -271,12 +276,38 @@ export default function BudgetsPage() {
         recurringPayments={recurringPayments}
         monthlyBudgets={monthlyBudgets}
         monthKey={monthKey}
-        onAddBudget={addMonthlyBudget}
+        isNextMonth={isNextMonth}
+        onCopyBudgets={copyMonthlyBudgets}
       />
 
-      {!hasBudgets && <EmptyBudgetsGuide onCreateBudget={openBudgetForm} />}
+      {!hasBudgets && (
+        <EmptyBudgetsGuide
+          preparedMonth={isNextMonth ? monthLabel : undefined}
+          onCreateBudget={openBudgetForm}
+        />
+      )}
 
-      {hasBudgets && (
+      {hasBudgets && isNextMonth && (
+        <section className="grid grid-cols-2 gap-3 md:gap-4">
+          <StatCard
+            title="Total prévu"
+            value={formatCurrency(totalBudget)}
+            description={`${budgetUsages.length} budget${budgetUsages.length > 1 ? 's' : ''} pour ${monthLabel}`}
+            icon={<PiggyBank className="h-5 w-5" />}
+            variant="emerald"
+          />
+
+          <StatCard
+            title="Revenus fixes attendus"
+            value={formatCurrency(expectedIncome)}
+            description={expectedIncome > 0 ? 'Salaire et revenus récurrents' : 'Aucun revenu fixe noté'}
+            icon={<WalletCards className="h-5 w-5" />}
+            variant="blue"
+          />
+        </section>
+      )}
+
+      {hasBudgets && !isNextMonth && (
         <>
           <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
             <StatCard
@@ -408,62 +439,65 @@ export default function BudgetsPage() {
               </div>
             </div>
           </section>
-
-          <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <div>
-                <p className="pop-eyebrow">
-                  Catégories
-                </p>
-
-                <h2 className="mt-1 text-slate-950 text-2xl">
-                  {filteredBudgets.length} budget
-                  {filteredBudgets.length > 1 ? 's' : ''}
-                </h2>
-              </div>
-
-              <p className="text-sm text-slate-500">
-                Les limites sont sauvegardées et modifiables à tout moment.
-              </p>
-            </div>
-
-            <div className="mt-6 space-y-5">
-              {filteredBudgets.length > 0 ? (
-                filteredBudgets.map((budget) => (
-                  <BudgetCategoryCard
-                    key={`${monthKey}-${budget.category.id}`}
-                    categoryId={budget.category.id}
-                    emoji={budget.category.emoji}
-                    name={budget.category.name}
-                    description={budget.category.description}
-                    spent={budget.spent}
-                    limit={budget.limit}
-                    remaining={budget.remaining}
-                    percentage={budget.percentage}
-                    status={budget.status}
-                    average={getAverageSpending(transactions, budget.category.id, monthKey)}
-                    monthKey={monthKey}
-                    onLimitChange={handleLimitChange}
-                  />
-                ))
-              ) : (
-                <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-                    <CheckCircle2 className="h-6 w-6" />
-                  </div>
-
-                  <h3 className="mt-4 text-xl text-slate-950">
-                    Aucun budget dans ce filtre
-                  </h3>
-
-                  <p className="mt-2 text-sm text-slate-500">
-                    Changez de filtre pour afficher les autres catégories.
-                  </p>
-                </div>
-              )}
-            </div>
-          </section>
         </>
+      )}
+
+      {hasBudgets && (
+        <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="pop-eyebrow">
+                Catégories
+              </p>
+
+              <h2 className="mt-1 text-slate-950 text-2xl">
+                {filteredBudgets.length} budget
+                {filteredBudgets.length > 1 ? 's' : ''}
+              </h2>
+            </div>
+
+            <p className="text-sm text-slate-500">
+              Les limites sont sauvegardées et modifiables à tout moment.
+            </p>
+          </div>
+
+          <div className="mt-6 space-y-5">
+            {filteredBudgets.length > 0 ? (
+              filteredBudgets.map((budget) => (
+                <BudgetCategoryCard
+                  key={`${monthKey}-${budget.category.id}`}
+                  categoryId={budget.category.id}
+                  emoji={budget.category.emoji}
+                  name={budget.category.name}
+                  description={budget.category.description}
+                  spent={budget.spent}
+                  limit={budget.limit}
+                  remaining={budget.remaining}
+                  percentage={budget.percentage}
+                  status={budget.status}
+                  average={getAverageSpending(transactions, budget.category.id, averageMonth)}
+                  isNextMonth={isNextMonth}
+                  monthKey={monthKey}
+                  onLimitChange={handleLimitChange}
+                />
+              ))
+            ) : (
+              <div className="rounded-3xl border border-dashed border-stone-200 bg-stone-50 p-8 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                  <CheckCircle2 className="h-6 w-6" />
+                </div>
+
+                <h3 className="mt-4 text-xl text-slate-950">
+                  Aucun budget dans ce filtre
+                </h3>
+
+                <p className="mt-2 text-sm text-slate-500">
+                  Changez de filtre pour afficher les autres catégories.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
       )}
 
       {shouldShowBudgetForm && (
@@ -472,7 +506,7 @@ export default function BudgetsPage() {
           formValues={displayedBudgetFormValues}
           formError={budgetFormError}
           availableCategories={availableCategories}
-          average={getAverageSpending(transactions, displayedBudgetFormValues.category, monthKey)}
+          average={getAverageSpending(transactions, displayedBudgetFormValues.category, averageMonth)}
           onClose={closeBudgetForm}
           onChange={setBudgetFormValues}
           onSubmit={handleBudgetSubmit}
