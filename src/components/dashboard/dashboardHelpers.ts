@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { AlertTriangle, Lightbulb, PiggyBank } from 'lucide-react'
-import { type EndOfMonthForecast } from '../../services/budgetStatsService'
+import { type EndOfMonthForecast } from '../../lib/endOfMonth'
 import { type FinancialTip } from '../../services/financialTipsService'
 import type { Transaction } from '../../types/budget'
 
@@ -149,7 +149,7 @@ export const forecastToneStyles: Record<
   EndOfMonthForecast['tone'],
   { panel: string; chip: string; dot: string; amount: string; bar: string }
 > = {
-  serein: {
+  large: {
     panel: 'border-emerald-100 bg-emerald-50',
     chip: 'bg-emerald-100 text-emerald-800',
     dot: 'bg-emerald-500',
@@ -163,7 +163,7 @@ export const forecastToneStyles: Record<
     amount: 'text-amber-900',
     bar: 'bg-amber-500',
   },
-  risque: {
+  decouvert: {
     panel: 'border-rose-100 bg-rose-50',
     chip: 'bg-rose-100 text-rose-800',
     dot: 'bg-rose-500',

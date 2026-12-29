@@ -1,4 +1,5 @@
-import type { BudgetUsage, EndOfMonthForecast } from './budgetStatsService'
+import type { EndOfMonthForecast } from '../lib/endOfMonth'
+import type { BudgetUsage } from './budgetStatsService'
 import type { SavingGoal, SinkingFund } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
 
@@ -81,7 +82,7 @@ export function getFinancialTips({
   }
 
   // 2. Fin de mois tendue (prévision).
-  if (forecast && forecast.tone === 'risque') {
+  if (forecast && forecast.tone === 'decouvert') {
     tips.push({
       id: 'forecast-risk',
       tone: 'warning',
@@ -125,7 +126,7 @@ export function getFinancialTips({
   // 5. Épargne possible (vous dégagez de la marge ce mois-ci).
   if (
     monthlyBalance > 0 &&
-    (!forecast || forecast.tone !== 'risque')
+    (!forecast || forecast.tone !== 'decouvert')
   ) {
     tips.push({
       id: 'savings-opportunity',
