@@ -201,17 +201,27 @@ export function TransactionFormModal({
             <button
               type="button"
               disabled={!canTransfer}
+              aria-describedby={canTransfer ? undefined : 'transfer-hint'}
               onClick={() => updateType('transfer')}
               className={`rounded-2xl px-2 py-3 text-sm font-black transition sm:px-4 ${
                 formValues.type === 'transfer'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : canTransfer
                     ? 'text-slate-500 hover:bg-white'
-                    : 'cursor-not-allowed text-slate-300'
+                    : 'cursor-not-allowed text-slate-400'
               }`}
             >
               Virement
             </button>
+
+            {!canTransfer && (
+              <p
+                id="transfer-hint"
+                className="col-span-3 px-2 pb-1 text-center text-sm font-semibold text-slate-600"
+              >
+                Ajoutez un deuxième compte pour faire un virement
+              </p>
+            )}
           </div>
 
           {!isEditing && (
@@ -233,12 +243,6 @@ export function TransactionFormModal({
                 })
               }
             />
-          )}
-
-          {formValues.type === 'transfer' && !canTransfer && (
-            <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
-              Il faut au moins deux comptes pour faire un virement.
-            </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

@@ -466,3 +466,16 @@ test('chaque type de mouvement ne propose que ses catégories', async ({ page, a
   await expect(dialog).toHaveCount(0)
   expect(account.rows('transactions')[0]).toMatchObject({ category: 'salary', type: 'expense' })
 })
+
+test('le virement grisé dit pourquoi, et s’ouvre avec un deuxième compte', async ({ page, account }) => {
+  await page.goto('/transactions?action=new')
+  const transfer = page.getByRole('dialog').getByRole('button', { name: 'Virement' })
+  const hint = page.getByText('Ajoutez un deuxième compte pour faire un virement')
+  await expect(transfer).toBeDisabled()
+  await expect(hint).toBeVisible()
+
+  account.tables.accounts.push({ ...account.tables.accounts[0], id: crypto.randomUUID(), name: 'Livret', type: 'savings' })
+  await page.reload()
+  await expect(transfer).toBeEnabled()
+  await expect(hint).toHaveCount(0)
+})
