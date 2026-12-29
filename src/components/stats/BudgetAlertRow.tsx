@@ -6,6 +6,7 @@ export function BudgetAlertRow({
   spent,
   limit,
   percentage,
+  progressLabel,
   status,
 }: {
   emoji: string
@@ -13,6 +14,7 @@ export function BudgetAlertRow({
   spent: number
   limit: number
   percentage: number
+  progressLabel: string
   status: string
 }) {
   const isDanger = status === 'danger'
@@ -32,7 +34,7 @@ export function BudgetAlertRow({
         </div>
 
         <span
-          className={`rounded-full px-3 py-1 text-xs font-black ${
+          className={`shrink-0 rounded-full px-3 py-1 text-xs font-black ${
             isDanger
               ? 'bg-rose-50 text-rose-700'
               : isWarning
@@ -40,7 +42,7 @@ export function BudgetAlertRow({
                 : 'bg-emerald-50 text-emerald-700'
           }`}
         >
-          {percentage}&nbsp;%
+          {progressLabel}
         </span>
       </div>
 

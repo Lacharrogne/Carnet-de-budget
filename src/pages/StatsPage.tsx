@@ -1,3 +1,4 @@
+import { getBudgetProgress } from '../lib/budgetProgress'
 import { incomeOf, isRefund, spentByCategory, spentOn, sumIncome, sumSpent } from '../lib/spending'
 import { Link } from 'react-router'
 import {
@@ -133,7 +134,7 @@ export default function StatsPage() {
     return total + budget.spent
   }, 0)
 
-  const budgetUsageRate = getPercentage(totalBudgetSpent, totalBudgetLimit)
+  const totalUsage = getBudgetProgress(totalBudgetSpent, totalBudgetLimit)
 
   const budgetAlerts = budgetUsages.filter((budget) => {
     return budget.status === 'warning' || budget.status === 'danger'
@@ -671,7 +672,11 @@ export default function StatsPage() {
           <SectionHeader
             eyebrow="Budgets"
             title={
-              hasBudgets ? `Utilisation à ${budgetUsageRate}\u00a0%` : 'Aucun budget créé'
+              !hasBudgets
+                ? 'Aucun budget créé'
+                : totalUsage.status === 'danger' && totalBudgetLimit <= 0
+                  ? `Dépassé\u00a0: ${totalUsage.label}`
+                  : `Utilisation à ${totalUsage.label}`
             }
             icon={<BarChart3 className="h-5 w-5" />}
             action={
@@ -689,13 +694,13 @@ export default function StatsPage() {
               <div className="mt-6 h-5 overflow-hidden rounded-full bg-stone-100">
                 <div
                   className={`h-full rounded-full ${
-                    budgetUsageRate >= 100
+                    totalUsage.status === 'danger'
                       ? 'bg-rose-500'
-                      : budgetUsageRate >= 75
+                      : totalUsage.status === 'warning'
                         ? 'bg-amber-400'
                         : 'bg-emerald-500'
                   }`}
-                  style={{ width: `${Math.min(budgetUsageRate, 100)}%` }}
+                  style={{ width: `${Math.min(totalUsage.percentage, 100)}%` }}
                 />
               </div>
 
@@ -721,6 +726,7 @@ export default function StatsPage() {
                       spent={budget.spent}
                       limit={budget.limit}
                       percentage={budget.percentage}
+                      progressLabel={budget.label}
                       status={budget.status}
                     />
                   ))

@@ -112,3 +112,15 @@ export async function removeMonthlyBudgetsForMonth(userId: string, month: string
     throw error
   }
 }
+
+/** Un seul budget : cette catégorie, ce mois. */
+export async function removeMonthlyBudget(userId: string, category: BudgetCategoryId, month: string) {
+  const { error } = await supabase
+    .from('monthly_budgets')
+    .delete()
+    .eq('user_id', userId)
+    .eq('category', category)
+    .eq('month', month)
+
+  if (error) throw error
+}

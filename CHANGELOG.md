@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
+### Budgets : en supprimer un seul, et un dépassement lisible à 0 € (#107)
+
+- **Ce qui change** : chaque carte a un bouton « Supprimer ce budget », avec confirmation. Les dépenses et les autres budgets ne changent pas. Un budget à 0 € garde sa valeur : dès la première dépense, la barre est pleine et rouge, avec « 60,00 € de trop » à la place de « 0 % ». Budget dépassé : la page écrit « Vous avez dépassé votre budget de 60,00 € ». L'accueil et les statistiques suivent la même règle.
+- **Pourquoi** : pour enlever un budget, il fallait vider tout le mois ou le mettre à 0 €. On lisait alors « Dépassé », « utilisé à 0 % » et « Il vous reste donc -60,00 € ».
+- **À savoir** : le calcul est dans `getBudgetProgress` (`src/lib/budgetProgress.ts`, testé). À 100 % pile, le budget est tenu : la barre générale reste jaune, comme celle de la carte. Avant de supprimer, la carte annule une limite pas encore envoyée, qui recréerait le budget.
+
 ### Budgets : préparer le mois suivant (#106)
 
 - **Ce qui change** : sur la page Budgets, la flèche « Mois suivant » va un mois après le mois en cours. « Reprendre les budgets de ce mois » y copie les catégories et leurs limites, et n'ajoute que celles qui manquent. On voit le total prévu et les revenus fixes attendus, sans « Dépensé » ni « Alertes ».
