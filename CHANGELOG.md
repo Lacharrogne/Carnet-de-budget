@@ -12,7 +12,7 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-29
 
-### Ticket accueille les charges fixes vides (à publier)
+### Ticket accueille les charges fixes vides (#110)
 
 - **Ce qui change** : quand aucune charge fixe n'est notée, Ticket remplace l'emoji et le titre dit à quoi sert la page : voir le coût des abonnements sur un an.
 - **Pourquoi** : suite de l'arrivée des Mipops, sur les écrans vides restants.
