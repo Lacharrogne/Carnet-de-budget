@@ -1,4 +1,5 @@
 import { sumSpent } from '../lib/spending'
+import { getBudgetProgress, type BudgetProgress } from '../lib/budgetProgress'
 import { budgetCategories } from '../data/budgetCategories'
 import type {
   BudgetCategory,
@@ -7,13 +8,10 @@ import type {
   Transaction,
 } from '../types/budget'
 
-export type BudgetUsage = {
+export type BudgetUsage = BudgetProgress & {
   category: BudgetCategory
   spent: number
   limit: number
-  remaining: number
-  percentage: number
-  status: 'safe' | 'warning' | 'danger'
 }
 
 export function getCurrentMonthKey(date = new Date()) {
@@ -67,25 +65,11 @@ export function getBudgetUsages(
         monthTransactions.filter((transaction) => transaction.category === budget.category),
       )
 
-      const percentage =
-        budget.limit > 0 ? Math.max(0, Math.round((spent / budget.limit) * 100)) : 0
-
-      let status: BudgetUsage['status'] = 'safe'
-
-      // Dépensé pile la limite : le budget est tenu, pas dépassé.
-      if (Math.round(spent * 100) > Math.round(budget.limit * 100)) {
-        status = 'danger'
-      } else if (percentage >= 75) {
-        status = 'warning'
-      }
-
       return {
         category: getCategoryById(budget.category),
         spent,
         limit: budget.limit,
-        remaining: budget.limit - spent,
-        percentage,
-        status,
+        ...getBudgetProgress(spent, budget.limit),
       }
     })
     .sort((a, b) => b.percentage - a.percentage)

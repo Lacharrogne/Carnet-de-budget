@@ -509,3 +509,51 @@ test('le mois suivant se prépare sans écraser une limite ni changer le mois en
   await expect(page.getByRole('button', { name: 'Mois suivant' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Mois en cours' })).toHaveCount(0)
 })
+
+test('un budget à 0 € montre le dépassement, et se supprime sans toucher au reste', async ({ page, account }) => {
+  const now = new Date()
+  const month = now.toLocaleDateString('sv').slice(0, 7)
+  const last = new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString('sv').slice(0, 7)
+  const budget = (category: string, limit_amount: number, key: string) => ({
+    id: crypto.randomUUID(), user_id: USER_ID, category, limit_amount, month: key, created_at: now.toISOString(),
+  })
+  const budgets = () => account.rows('monthly_budgets').map((row) => `${row.month === month ? '' : 'avant '}${row.category} ${row.limit_amount}`).sort()
+  account.tables.monthly_budgets = [budget('restaurant', 80, month), budget('restaurant', 90, last)]
+  account.tables.transactions = [{
+    id: crypto.randomUUID(), user_id: USER_ID, title: 'Dîner', amount: 60, type: 'expense',
+    category: 'restaurant', account_id: ACCOUNT_ID, date: `${month}-01`, is_recurring: false,
+  }]
+  await page.goto('/budgets')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { name: 'Budget utilisé à 75 %' })).toBeVisible()
+  await expect(main.getByText(/Il vous reste donc\s20,00\s€/)).toBeVisible()
+
+  await page.getByRole('slider', { name: 'Budget du mois' }).focus()
+  await page.keyboard.press('Home')
+  await expect.poll(budgets).toEqual(['avant restaurant 90', 'restaurant 0'])
+  await expect(main.getByText(/Vous avez dépassé votre budget de\s60,00\s€/)).toBeVisible()
+  await expect(main.getByText('60,00 € de trop', { exact: true })).toBeVisible()
+  await expect(main.getByText(/Il vous reste|^0\s%$/)).toHaveCount(0)
+
+  // Limite à peine changée, puis budget supprimé : l'envoi en attente ne doit pas le recréer.
+  account.tables.monthly_budgets.push(budget('leisure', 150, month))
+  await page.reload()
+  const slider = page.getByRole('slider', { name: 'Budget du mois' })
+  await expect(slider).toHaveCount(2)
+  const remove = page.getByRole('button', { name: /^Supprimer ce budget.*Restaurant/ })
+  await remove.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Vos dépenses et vos autres budgets ne changent pas.')
+  await dialog.getByRole('button', { name: 'Annuler' }).click()
+  expect(budgets()).toHaveLength(3)
+  await slider.first().focus()
+  await page.keyboard.press('ArrowRight')
+  await remove.click()
+  await dialog.getByRole('button', { name: 'Supprimer', exact: true }).click()
+  await expect(slider).toHaveCount(1)
+  await page.waitForTimeout(1000)
+  expect(budgets()).toEqual(['avant restaurant 90', 'leisure 150'])
+  expect(account.rows('transactions')).toHaveLength(1)
+  expect(account.rows('accounts')[0]?.balance).toBe(1000)
+  await expect(page.getByRole('button', { name: 'Vider ce mois' })).toBeVisible()
+})

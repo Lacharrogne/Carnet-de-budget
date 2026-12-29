@@ -1,6 +1,7 @@
 import type { BudgetCategoryId, MonthlyBudget } from '../../types/budget'
 import {
   addMissingMonthlyBudgets,
+  removeMonthlyBudget,
   removeMonthlyBudgetsForMonth,
   saveMonthlyBudget,
 } from '../../services/monthlyBudgetsSupabaseService'
@@ -128,10 +129,27 @@ export function createMonthlyBudgetActions({
     }
   }
 
+  /** Efface un seul budget. Les dépenses de la catégorie ne changent pas. */
+  async function deleteMonthlyBudget(categoryId: BudgetCategoryId, monthKey: string): Promise<string> {
+    setBudgetError('')
+
+    try {
+      if (user) await removeMonthlyBudget(budgetOwnerId, categoryId, monthKey)
+      setMonthlyBudgets((current) =>
+        current.filter((budget) => budget.month !== monthKey || budget.category !== categoryId),
+      )
+      return ''
+    } catch (error) {
+      console.error('Erreur lors de la suppression du budget :', error)
+      return fail(`Impossible de supprimer ce budget. ${saveAdvice(error)}`)
+    }
+  }
+
   return {
     addMonthlyBudget,
     updateMonthlyBudgetLimit,
     copyMonthlyBudgets,
     clearMonthlyBudgets,
+    deleteMonthlyBudget,
   }
 }

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { Trash2 } from 'lucide-react'
 
 import { categoryMonthLink } from '../../lib/movementFilter'
+import ConfirmActionModal from '../ui/ConfirmActionModal'
 import { AmountSlider } from '../ui/AmountSlider'
 import { amountOf, roundCeiling } from '../../lib/amounts'
 import { type SpendingAverage } from '../../lib/spendingHabits'
@@ -23,11 +25,14 @@ export function BudgetCategoryCard({
   limit,
   remaining,
   percentage,
+  progressLabel,
   status,
   average,
   monthKey,
+  monthLabel,
   isNextMonth,
   onLimitChange,
+  onDelete,
 }: {
   categoryId: BudgetCategoryId
   emoji: string
@@ -37,12 +42,15 @@ export function BudgetCategoryCard({
   limit: number
   remaining: number
   percentage: number
+  progressLabel: string
   status: string
   average: SpendingAverage | null
   monthKey: string
+  monthLabel: string
   /** Mois pas encore commencé : seule la limite a un sens. */
   isNextMonth: boolean
   onLimitChange: (categoryId: BudgetCategoryId, value: number) => Promise<string>
+  onDelete: (categoryId: BudgetCategoryId) => Promise<string>
 }) {
   const statusClasses = getBudgetStatusClasses(status)
   const [limitInput, setLimitInput] = useState(String(limit))
@@ -54,6 +62,9 @@ export function BudgetCategoryCard({
   // Le curseur envoie des dizaines de valeurs : on enregistre quand il se pose.
   const saveTimer = useRef<number | undefined>(undefined)
   const pendingSave = useRef<(() => void) | null>(null)
+  const lastSave = useRef<Promise<void>>(Promise.resolve())
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   useEffect(
     () => () => {
       window.clearTimeout(saveTimer.current)
@@ -72,12 +83,25 @@ export function BudgetCategoryCard({
 
     pendingSave.current = () => {
       pendingSave.current = null
-      void onLimitChange(categoryId, nextLimit).then((problem) => {
+      lastSave.current = onLimitChange(categoryId, nextLimit).then((problem) => {
         // Refusé : on remontre le budget réellement enregistré.
         if (problem) setLimitInput(String(limit))
       })
     }
     saveTimer.current = window.setTimeout(() => pendingSave.current?.(), 700)
+  }
+
+  async function handleDelete() {
+    setIsConfirmingDelete(false)
+    setIsDeleting(true)
+    // Une limite encore en route recréerait le budget juste après.
+    window.clearTimeout(saveTimer.current)
+    pendingSave.current = null
+    await lastSave.current
+    const problem = await onDelete(categoryId)
+    if (!problem) return
+    setLimitInput(String(limit))
+    setIsDeleting(false)
   }
 
   return (
@@ -152,7 +176,7 @@ export function BudgetCategoryCard({
           <div className="mb-2 flex items-center justify-between gap-3">
             <p className="font-black text-slate-800">Progression du budget</p>
 
-            <p className="tabular font-black text-slate-500">{percentage}&nbsp;%</p>
+            <p className="tabular font-black text-slate-500">{progressLabel}</p>
           </div>
 
           <div className="h-4 overflow-hidden rounded-full bg-stone-100">
@@ -185,6 +209,31 @@ export function BudgetCategoryCard({
             </Link>
           )}
         </div>
+      )}
+
+      <div className="mt-5 flex justify-end border-t border-stone-100 pt-4">
+        <button
+          type="button"
+          onClick={() => setIsConfirmingDelete(true)}
+          disabled={isDeleting}
+          aria-label={`Supprimer ce budget\u00a0: ${name}`}
+          className="pop-btn pop-btn-secondary pop-btn-sm"
+        >
+          <Trash2 className="h-4 w-4" />
+          Supprimer ce budget
+        </button>
+      </div>
+
+      {isConfirmingDelete && (
+        <ConfirmActionModal
+          eyebrow={`Budget de ${monthLabel}`}
+          title={`Supprimer le budget ${name}\u00a0?`}
+          description={`Seule la limite de ${formatCurrency(limit)} est supprimée. Vos dépenses et vos autres budgets ne changent pas.`}
+          confirmLabel="Supprimer"
+          icon={<Trash2 className="h-5 w-5" />}
+          onCancel={() => setIsConfirmingDelete(false)}
+          onConfirm={() => void handleDelete()}
+        />
       )}
     </article>
   )

@@ -1,3 +1,4 @@
+import { getBudgetProgress } from '../lib/budgetProgress'
 import { sumIncome, sumSpent } from '../lib/spending'
 import { TransactionLine } from '../components/transactions/TransactionLine'
 import { Link } from 'react-router'
@@ -228,7 +229,7 @@ export default function DashboardPage() {
     return total + budget.spent
   }, 0)
 
-  const totalBudgetRemaining = totalBudgetLimit - totalBudgetSpent
+  const { remaining: totalBudgetRemaining } = getBudgetProgress(totalBudgetSpent, totalBudgetLimit)
 
   const alertBudgets = budgetUsages.filter((budget) => {
     return budget.status === 'warning' || budget.status === 'danger'
@@ -592,7 +593,9 @@ export default function DashboardPage() {
             eyebrow="Budgets"
             title={
               hasBudgets
-                ? `Reste ${formatCurrency(totalBudgetRemaining)}`
+                ? totalBudgetRemaining < 0
+                  ? `Dépassé de ${formatCurrency(-totalBudgetRemaining)}`
+                  : `Reste ${formatCurrency(totalBudgetRemaining)}`
                 : 'Aucun budget'
             }
             icon={<BarChart3 className="h-5 w-5" />}

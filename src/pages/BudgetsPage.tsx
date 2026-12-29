@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import MonthSwitcher from '../components/layout/MonthSwitcher'
+import { getBudgetProgress } from '../lib/budgetProgress'
 import { getToAssign } from '../lib/envelopes'
 import { getAverageSpending } from '../lib/spendingHabits'
 import { useSaving } from '../hooks/useSaving'
@@ -28,6 +29,7 @@ import {
   type BudgetFormValues,
   defaultBudgetFormValues,
   getAvailableBudgetCategories,
+  getBudgetStatusClasses,
   getFirstCategoryWithoutBudget,
   parseBudgetAmount,
   hasBudgetForCategory,
@@ -47,6 +49,7 @@ export default function BudgetsPage() {
     copyMonthlyBudgets,
     updateMonthlyBudgetLimit,
     clearMonthlyBudgets,
+    deleteMonthlyBudget,
   } = useBudgetData()
 
   const [activeFilter, setActiveFilter] = useState<BudgetFilter>('all')
@@ -98,10 +101,9 @@ export default function BudgetsPage() {
     return total + budget.spent
   }, 0)
 
-  const totalRemaining = totalBudget - totalSpent
-
-  const totalProgress =
-    totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0
+  const total = getBudgetProgress(totalSpent, totalBudget)
+  const totalRemaining = total.remaining
+  const isOverBudget = total.status === 'danger'
 
   const alertsCount = budgetUsages.filter((budget) => {
     return budget.status === 'warning' || budget.status === 'danger'
@@ -329,7 +331,7 @@ export default function BudgetsPage() {
             <StatCard
               title="Restant"
               value={formatCurrency(totalRemaining)}
-              description="Budget disponible"
+              description={isOverBudget ? 'Budget dépassé' : 'Budget disponible'}
               icon={<WalletCards className="h-5 w-5" />}
               variant={totalRemaining >= 0 ? 'blue' : 'rose'}
             />
@@ -352,7 +354,9 @@ export default function BudgetsPage() {
                   </p>
 
                   <h2 className="mt-1 text-slate-950 text-2xl">
-                    Budget utilisé à {totalProgress}&nbsp;%
+                    {isOverBudget && totalBudget <= 0
+                      ? `Budget dépassé\u00a0: ${total.label}`
+                      : `Budget utilisé à ${total.label}`}
                     </h2>
                 </div>
 
@@ -364,13 +368,9 @@ export default function BudgetsPage() {
               <div className="mt-6 h-5 overflow-hidden rounded-full bg-stone-100">
                     <div
                       className={`h-full rounded-full ${
-                        totalProgress >= 100
-                          ? 'bg-rose-500'
-                          : totalProgress >= 75
-                            ? 'bg-amber-400'
-                            : 'bg-emerald-500'
+                        getBudgetStatusClasses(total.status).bar
                       }`}
-                      style={{ width: `${Math.min(totalProgress, 100)}%` }}
+                      style={{ width: `${Math.min(total.percentage, 100)}%` }}
                     />
                   </div>
 
@@ -383,13 +383,13 @@ export default function BudgetsPage() {
                     <span className="tabular font-black text-slate-950">
                       {formatCurrency(totalBudget)}
                     </span>
-                    . Il vous reste donc{' '}
+                    . {isOverBudget ? 'Vous avez dépassé votre budget de' : 'Il vous reste donc'}{' '}
                     <span
                       className={`tabular font-black ${
-                        totalRemaining >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                        isOverBudget ? 'text-rose-700' : 'text-emerald-700'
                       }`}
                     >
-                      {formatCurrency(totalRemaining)}
+                      {formatCurrency(Math.abs(totalRemaining))}
                     </span>
                     .
                   </p>
@@ -474,11 +474,14 @@ export default function BudgetsPage() {
                   limit={budget.limit}
                   remaining={budget.remaining}
                   percentage={budget.percentage}
+                  progressLabel={budget.label}
                   status={budget.status}
                   average={getAverageSpending(transactions, budget.category.id, averageMonth)}
                   isNextMonth={isNextMonth}
                   monthKey={monthKey}
+                  monthLabel={monthLabel}
                   onLimitChange={handleLimitChange}
+                  onDelete={(categoryId) => deleteMonthlyBudget(categoryId, monthKey)}
                 />
               ))
             ) : (
