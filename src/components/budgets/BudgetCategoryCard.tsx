@@ -106,7 +106,7 @@ export function BudgetCategoryCard({
 
   return (
     <article className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
         <div className="flex min-w-0 items-start gap-4">
           <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
             <span className="text-3xl">{emoji}</span>
@@ -174,9 +174,9 @@ export function BudgetCategoryCard({
       {!isNextMonth && (
         <div className="mt-6">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="font-black text-slate-800">Progression du budget</p>
+            <p className="font-black text-slate-800">Progression</p>
 
-            <p className="tabular font-black text-slate-500">{progressLabel}</p>
+            <p className="tabular shrink-0 font-black text-slate-500">{progressLabel}</p>
           </div>
 
           <div className="h-4 overflow-hidden rounded-full bg-stone-100">
