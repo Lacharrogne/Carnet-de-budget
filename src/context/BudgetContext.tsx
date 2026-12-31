@@ -1,4 +1,4 @@
-import { cents } from '../lib/amounts'
+import { cents, MAX_AMOUNT } from '../lib/amounts'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   createAccount,
@@ -61,9 +61,11 @@ import {
   canWait,
   createMovementOutbox,
   withWaitingBalances,
+  withWaitingMovements,
   type OutboxEntry,
 } from '../lib/movementOutbox'
 import { saveAdvice } from '../lib/saveAdvice'
+import { floorProblem, typedBalanceProblem } from '../lib/accountFloor'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { UserPlus } from 'lucide-react'
 import {
@@ -306,6 +308,27 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     return message
   }
 
+  const waitingHere = useMemo(
+    () => waiting.filter((entry) => entry.ownerId === budgetOwnerId),
+    [waiting, budgetOwnerId],
+  )
+  const waitingIds = waitingHere.map((entry) => entry.transaction.id)
+  const shownAccounts = useMemo(
+    () => withWaitingBalances(accounts, waitingHere),
+    [accounts, waitingHere],
+  )
+  const shownTransactions = useMemo(
+    () => withWaitingMovements(transactions, waitingHere),
+    [transactions, waitingHere],
+  )
+
+  /** Un livret ou des espèces ne passent pas sous zéro : dit avant d'écrire, mouvements en attente compris. */
+  function findFloorProblem(balanceUpdates: BalanceUpdate[]) {
+    // Relu sur l'appareil : en import, l'affichage a une ligne de retard.
+    const waitingNow = outbox.list(userId).filter((entry) => entry.ownerId === budgetOwnerId)
+    return floorProblem(withWaitingBalances(latestAccounts.current, waitingNow), balanceUpdates)
+  }
+
   function clearBudgetError() {
     setBudgetError('')
   }
@@ -322,7 +345,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }
 
   /** Affiche les montants que la base vient d'enregistrer. */
-  function showSavedAmounts(saved: SavedMovement) {
+  function showSavedAmounts(saved: Pick<SavedMovement, 'accounts' | 'debts' | 'goals' | 'funds'>) {
     writes.current += 1
     latestAccounts.current = withAmounts(latestAccounts.current, 'balance', saved.accounts)
     setAccounts((current) => withAmounts(current, 'balance', saved.accounts))
@@ -438,7 +461,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         const nextCurrentAmount = clampAmount(
           cents(goalToUpdate.currentAmount + update.amount),
           0,
-          goalToUpdate.targetAmount,
+          MAX_AMOUNT,
         )
 
         return editSavingGoal({
@@ -493,7 +516,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         const nextCurrentAmount = clampAmount(
           cents(fundToUpdate.currentAmount + update.amount),
           0,
-          fundToUpdate.targetAmount,
+          MAX_AMOUNT,
         )
 
         return editSinkingFund({
@@ -639,6 +662,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
 
     setBudgetError('')
+    const problem = typedBalanceProblem(account)
+    if (problem) return fail(problem)
 
     try {
       const createdAccount = await createAccount(budgetOwnerId, account)
@@ -656,6 +681,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
   async function updateAccount(updatedAccount: Account): Promise<string> {
     setBudgetError('')
+    const known = latestAccounts.current.find((account) => account.id === updatedAccount.id)
+    const problem = typedBalanceProblem(updatedAccount, known)
+    if (problem) return fail(problem)
 
     try {
       const savedAccount = await editAccount(updatedAccount)
@@ -682,6 +710,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   /** Solde corrigé d'après la banque : refusé s'il a changé depuis l'affichage. */
   async function updateAccountBalance(accountId: string, from: number, to: number): Promise<string> {
     setBudgetError('')
+    const account = latestAccounts.current.find((item) => item.id === accountId)
+    const problem = account ? typedBalanceProblem({ ...account, balance: to }, account) : ''
+    if (problem) return fail(problem)
 
     try {
       if (!(await changeAccountBalance(accountId, from, to))) {
@@ -747,6 +778,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
    * envoyer », et repartira sans être compté deux fois (`movementOutbox.ts`).
    */
   async function addMovement(transaction: Transaction): Promise<string> {
+    const problem = findFloorProblem(getTransactionBalanceUpdates(transaction))
+    if (problem) return fail(problem)
+
     settling.current.add(transaction.id)
     try {
       outbox.add(userId, budgetOwnerId, transaction)
@@ -791,6 +825,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   /** Mouvement lié à une dette ou une épargne : son montant lié change avec lui. */
   async function createLinkedMovement(transaction: Transaction, failure: string): Promise<string> {
     let isCreated = false
+    const problem = findFloorProblem(getTransactionBalanceUpdates(transaction))
+    if (problem) return fail(problem)
 
     try {
       const saved = await saver.create(budgetOwnerId, transaction)
@@ -854,6 +890,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }
 
   async function updateTransaction(updatedTransaction: Transaction): Promise<string> {
+    const shown = shownTransactions.find((transaction) => transaction.id === updatedTransaction.id)
+    const problem = shown
+      ? findFloorProblem([
+          ...reverseBalanceUpdates(getTransactionBalanceUpdates(shown)),
+          ...getTransactionBalanceUpdates(updatedTransaction),
+        ])
+      : ''
+    if (problem) return fail(problem)
+
     if (waiting.some((entry) => entry.transaction.id === updatedTransaction.id)) {
       setBudgetError('')
       if (!outbox.replace(userId, updatedTransaction)) return fail(SENDING_MESSAGE)
@@ -968,6 +1013,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }
 
   async function deleteTransaction(transactionId: string) {
+    const shown = shownTransactions.find((transaction) => transaction.id === transactionId)
+    const problem = shown ? findFloorProblem(reverseBalanceUpdates(getTransactionBalanceUpdates(shown))) : ''
+    if (problem) {
+      setBudgetError(problem)
+      return
+    }
+
     if (waiting.some((entry) => entry.transaction.id === transactionId)) {
       setBudgetError('')
       if (!outbox.remove(userId, transactionId)) setBudgetError(SENDING_MESSAGE)
@@ -1070,26 +1122,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     return isStillWaiting ? fail(WAITING_MESSAGE) : ''
   }
 
-  const waitingHere = useMemo(
-    () => waiting.filter((entry) => entry.ownerId === budgetOwnerId),
-    [waiting, budgetOwnerId],
-  )
-  const waitingIds = waitingHere.map((entry) => entry.transaction.id)
-  const shownAccounts = useMemo(
-    () => withWaitingBalances(accounts, waitingHere),
-    [accounts, waitingHere],
-  )
-  const shownTransactions = useMemo(() => {
-    if (waitingHere.length === 0) return transactions
-    const ids = new Set(waitingHere.map((entry) => entry.transaction.id))
-    return [
-      ...waitingHere.map((entry) => entry.transaction).reverse(),
-      ...transactions.filter((transaction) => !ids.has(transaction.id)),
-    ]
-  }, [transactions, waitingHere])
-
   const tools: BudgetActionTools = {
     addMovement,
+    transactions: shownTransactions,
+    showSavedAmounts,
+    reload: () => reload.current(),
     user,
     budgetOwnerId,
     setBudgetError,

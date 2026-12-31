@@ -8,6 +8,9 @@ import type { BudgetCategoryId, Transaction } from '../types/budget'
  * (« Remboursement Zara » en Shopping). Il fait baisser cette dépense au lieu
  * de gonfler les revenus. Un revenu récurrent (loyer perçu, aide au logement)
  * reste un revenu.
+ *
+ * L'argent repris d'un objectif ou d'un fonds annule de même la mise de côté :
+ * elle comptait comme une dépense, son retour n'est pas un revenu.
  */
 const SPENDING_CATEGORIES: ReadonlySet<BudgetCategoryId> = new Set<BudgetCategoryId>([
   'groceries',
@@ -20,15 +23,25 @@ const SPENDING_CATEGORIES: ReadonlySet<BudgetCategoryId> = new Set<BudgetCategor
   'shopping',
 ])
 
-type Movement = Pick<Transaction, 'type' | 'amount' | 'category' | 'title' | 'isRecurring'>
+type Movement = Pick<
+  Transaction,
+  'type' | 'amount' | 'category' | 'title' | 'isRecurring' | 'linkedSavingGoalId' | 'linkedSinkingFundId' | 'savingRef'
+>
 
 export const isSpendingCategory = (category: BudgetCategoryId) => SPENDING_CATEGORIES.has(category)
 
 /** Dans « Autre », un revenu peut être un cadeau : seul le nom dit que c'est un remboursement. */
 const saysRefund = (title: string | undefined) => /^\s*rembours/i.test(title ?? '')
 
+/** Retour d'argent mis de côté ; les intérêts d'un livret, eux, ne sont liés à rien. */
+export const isSavingReturn = (movement: Omit<Movement, 'amount'>) =>
+  movement.type === 'income' &&
+  movement.category === 'savings' &&
+  Boolean(movement.linkedSavingGoalId || movement.linkedSinkingFundId || movement.savingRef)
+
 export function isRefund(movement: Omit<Movement, 'amount'>) {
   if (movement.type !== 'income' || movement.isRecurring) return false
+  if (isSavingReturn(movement)) return true
   return isSpendingCategory(movement.category) || (movement.category === 'other' && saysRefund(movement.title))
 }
 

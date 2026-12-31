@@ -1,3 +1,4 @@
+import type { ReleaseChoice, SavingKind } from '../lib/savings'
 import { createContext } from 'react'
 
 import type {
@@ -77,7 +78,12 @@ export type BudgetContextValue = {
   accountId: string,
   amount: number,
 ) => Promise<string>
-  deleteSavingGoal: (goalId: string) => void
+  /** Rend l'argent venu de vos comptes ; `isDeleted` supprime ensuite l'objectif ou le fonds. */
+  releaseSavings: (
+    kind: SavingKind,
+    id: string,
+    request: { amount: number; choice: ReleaseChoice; isDeleted: boolean },
+  ) => Promise<string>
 
   addSinkingFund: (fund: SinkingFund) => Promise<string>
   updateSinkingFund: (fund: SinkingFund) => Promise<string>
@@ -87,7 +93,6 @@ export type BudgetContextValue = {
   accountId: string,
   amount: number,
 ) => Promise<string>
-  deleteSinkingFund: (fundId: string) => void
 
   addDebt: (debt: Debt) => Promise<string>
   updateDebt: (debt: Debt) => Promise<string>

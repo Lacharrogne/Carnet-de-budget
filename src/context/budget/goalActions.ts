@@ -4,9 +4,9 @@ import {
   createSinkingFund,
   editSavingGoal,
   editSinkingFund,
-  removeSavingGoal,
-  removeSinkingFund,
 } from '../../services/goalsSupabaseService'
+import { sendRelease } from '../../services/transactionsSupabaseService'
+import { buildRelease, getSavingSources, totalOf, type ReleaseChoice, type SavingKind } from '../../lib/savings'
 import { saveAdvice } from '../../lib/saveAdvice'
 import { cents } from '../../lib/amounts'
 import {
@@ -15,18 +15,25 @@ import {
 } from '../../lib/transactionEffects'
 import type { BudgetActionTools } from './budgetActionTools'
 
+const CHANGED_MESSAGE =
+  'Le montant de cette épargne vient de changer. Vérifiez-le, puis réessayez.'
+
 /** Objectifs d’épargne et enveloppes de prévision. Recréées à chaque rendu : elles lisent l'état affiché. */
 export function createGoalActions({
   user,
   budgetOwnerId,
   setBudgetError,
   accounts,
+  transactions,
   savingGoals,
   setSavingGoals,
   sinkingFunds,
   setSinkingFunds,
   fail,
   createLinkedMovement,
+  setTransactions,
+  showSavedAmounts,
+  reload,
 }: BudgetActionTools) {
   async function addSavingGoal(goal: SavingGoal): Promise<string> {
     if (!user) {
@@ -172,22 +179,62 @@ export function createGoalActions({
     return createLinkedMovement(savingTransaction, 'Impossible d’enregistrer cette mise de côté.')
   }
 
-  async function deleteSavingGoal(goalId: string) {
+  /**
+   * Rend l'argent d'un objectif ou d'un fonds, puis le supprime si demandé.
+   * `amount` : somme annoncée dans la fenêtre. Si elle n'est plus la bonne, rien n'est écrit.
+   */
+  async function releaseSavings(
+    kind: SavingKind,
+    id: string,
+    { amount, choice, isDeleted }: { amount: number; choice: ReleaseChoice; isDeleted: boolean },
+  ): Promise<string> {
+    if (!user) {
+      return ''
+    }
+
+    const item = (kind === 'goal' ? savingGoals : sinkingFunds).find((entry) => entry.id === id)
+    if (!item) return fail('Impossible de trouver cette épargne.')
+
     setBudgetError('')
+    const sources = getSavingSources(item, transactions)
+    if (totalOf(sources) !== amount) return fail(CHANGED_MESSAGE)
+
+    const moves = buildRelease({ kind, item, sources, choice, date: getTodayDate(), newId: () => crypto.randomUUID() })
 
     try {
-      await removeSavingGoal(goalId)
+      const result = await sendRelease(budgetOwnerId, { kind, id, amount, moves, isDeleted })
 
-      setSavingGoals((currentGoals) =>
-        currentGoals.filter((goal) => goal.id !== goalId),
-      )
+      if (result.status !== 'saved') {
+        await reload()
+        return result.status === 'changed' ? fail(CHANGED_MESSAGE) : ''
+      }
+
+      const remaining = { [id]: result.current }
+      showSavedAmounts({
+        accounts: result.accounts,
+        debts: {},
+        goals: kind === 'goal' ? remaining : {},
+        funds: kind === 'fund' ? remaining : {},
+      })
+      setTransactions((current) => {
+        const next = [...[...result.transactions].reverse(), ...current]
+        if (!isDeleted) return next
+        return next.map((transaction) =>
+          transaction.linkedSavingGoalId === id || transaction.linkedSinkingFundId === id
+            ? { ...transaction, linkedSavingGoalId: undefined, linkedSinkingFundId: undefined, savingRef: id }
+            : transaction,
+        )
+      })
+      if (isDeleted) {
+        setSavingGoals((current) => current.filter((goal) => goal.id !== id))
+        setSinkingFunds((current) => current.filter((fund) => fund.id !== id))
+      }
+
+      return ''
     } catch (error) {
-      console.error(
-        'Erreur lors de la suppression de l’objectif Supabase :',
-        error,
-      )
-      setBudgetError(
-        `Impossible de supprimer cet objectif. ${saveAdvice(error)}`,
+      console.error('Erreur lors du retour d’épargne Supabase :', error)
+      return fail(
+        `Impossible de ${isDeleted ? 'supprimer cette épargne' : 'reprendre cet argent'}. ${saveAdvice(error)}`,
       )
     }
   }
@@ -327,33 +374,15 @@ export function createGoalActions({
     return createLinkedMovement(savingTransaction, 'Impossible d’enregistrer cette mise de côté.')
   }
 
-  async function deleteSinkingFund(fundId: string) {
-    setBudgetError('')
-
-    try {
-      await removeSinkingFund(fundId)
-
-      setSinkingFunds((currentFunds) =>
-        currentFunds.filter((fund) => fund.id !== fundId),
-      )
-    } catch (error) {
-      console.error('Erreur lors de la suppression du fonds Supabase :', error)
-      setBudgetError(
-        `Impossible de supprimer ce fonds. ${saveAdvice(error)}`,
-      )
-    }
-  }
-
   return {
     addSavingGoal,
     updateSavingGoal,
     updateSavingGoalAmount,
     saveMoneyToGoalFromAccount,
-    deleteSavingGoal,
+    releaseSavings,
     addSinkingFund,
     updateSinkingFund,
     updateSinkingFundAmount,
     saveMoneyToSinkingFundFromAccount,
-    deleteSinkingFund,
   }
 }

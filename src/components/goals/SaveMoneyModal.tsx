@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
 import { AccountPills } from '../ui/ChoicePills'
 import { AmountSlider } from '../ui/AmountSlider'
+import { availableOn, withinAccount } from '../../lib/accountFloor'
 import { amountOf } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { Account } from '../../types/budget'
@@ -48,6 +49,10 @@ export function SaveMoneyModal({
   const progress = getProgress(currentAmount, targetAmount)
   const amount = amountOf(formValues.amount) ?? 0
   const selectedAccount = accounts.find((account) => account.id === formValues.accountId)
+  // Un livret ou des espèces ne passent pas sous zéro : on propose au plus ce qu'il y a.
+  const available = selectedAccount ? availableOn(selectedAccount) : null
+  const maximum = available === null ? remainingAmount : Math.min(remainingAmount, available)
+  const isShort = available !== null && available < remainingAmount
   const monthlyContribution = target.type === 'fund' ? target.fund.monthlyContribution : 0
 
   function updateField<Field extends keyof SaveMoneyFormValues>(
@@ -145,18 +150,31 @@ export function SaveMoneyModal({
             label="Compte source"
             accounts={accounts}
             value={formValues.accountId}
-            onChange={(accountId) => updateField('accountId', accountId)}
+            onChange={(accountId) =>
+              onChange({
+                accountId,
+                amount: withinAccount(accounts.find((account) => account.id === accountId), formValues.amount),
+              })
+            }
           />
 
-          {remainingAmount > 0 && (
+          {selectedAccount && isShort && (
+            <p className="rounded-2xl bg-amber-50 p-4 text-sm font-semibold leading-6 text-slate-700">
+              {maximum > 0
+                ? `Il y a ${formatCurrency(maximum)} sur ${selectedAccount.name} : c’est le maximum, car ce compte ne peut pas passer sous zéro.`
+                : `Il n’y a rien à prendre sur ${selectedAccount.name}. Choisissez un autre compte.`}
+            </p>
+          )}
+
+          {maximum > 0 && (
             <div className="space-y-3">
               <AmountSlider
                 label="Montant à mettre de côté"
                 value={formValues.amount}
                 onChange={(value) => updateField('amount', value)}
-                max={remainingAmount}
+                max={maximum}
                 capped
-                restingValue={Math.min(50, remainingAmount)}
+                restingValue={Math.min(50, maximum)}
                 marker={
                   monthlyContribution > 0
                     ? { value: monthlyContribution, label: 'Mise de côté prévue chaque mois' }
@@ -180,10 +198,10 @@ export function SaveMoneyModal({
 
               <button
                 type="button"
-                onClick={() => updateField('amount', String(remainingAmount))}
+                onClick={() => updateField('amount', String(maximum))}
                 className="pop-btn pop-btn-secondary pop-btn-sm"
               >
-                Tout compléter
+                {isShort ? `Mettre les ${formatCurrency(maximum)} disponibles` : 'Tout compléter'}
               </button>
             </div>
           )}
@@ -205,7 +223,7 @@ export function SaveMoneyModal({
 
             <button
               type="submit"
-              disabled={isSaving || accounts.length === 0 || remainingAmount <= 0}
+              disabled={isSaving || accounts.length === 0 || maximum <= 0}
               className="pop-btn pop-btn-primary"
             >
               {isSaving ? 'Enregistrement…' : 'Mettre de côté'}

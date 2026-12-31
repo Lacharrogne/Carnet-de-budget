@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FileUp, Upload, X } from 'lucide-react'
 
 import { budgetCategories } from '../../data/budgetCategories'
+import { hasFloor } from '../../lib/accountFloor'
 import {
   decodeCsv,
   findKnownRows,
@@ -161,7 +162,13 @@ export default function ImportTransactionsModal({
     setImporting(true)
     setProgress(0)
 
-    const toCreate: Transaction[] = included.map((row, i) => ({
+    // Sur un livret, les entrées d'abord : une sortie notée avant son dépôt passerait sous zéro.
+    const account = accounts.find((item) => item.id === accountId)
+    const ordered =
+      account && hasFloor(account.type)
+        ? [...included].sort((a, b) => Number(b.type === 'income') - Number(a.type === 'income'))
+        : included
+    const toCreate: Transaction[] = ordered.map((row, i) => ({
       id: `${importId}-${Date.now()}-${i}`,
       title: row.label,
       amount: row.amount,
@@ -177,7 +184,7 @@ export default function ImportTransactionsModal({
 
       if (problem) {
         // Les lignes déjà passées sont décochées : relancer reprend à la suite.
-        setDone(new Set([...done, ...included.slice(0, count).map((row) => row.index)]))
+        setDone(new Set([...done, ...ordered.slice(0, count).map((row) => row.index)]))
         setError(
           count > 0
             ? `${count} opération${count > 1 ? 's' : ''} sur ${toCreate.length} importée${count > 1 ? 's' : ''}. ${problem} Relancez l’import pour ajouter les suivantes.`

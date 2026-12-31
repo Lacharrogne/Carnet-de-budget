@@ -1,4 +1,4 @@
-import { canBeRefunded, isRefund } from '../../lib/spending'
+import { canBeRefunded, isRefund, isSavingReturn } from '../../lib/spending'
 import { Pencil, Trash2, Undo2 } from 'lucide-react'
 import type { Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
@@ -93,6 +93,12 @@ export function TransactionCard({
                   Fonds lié
                 </span>
               )}
+
+              {transaction.savingRef && (
+                <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700">
+                  Épargne supprimée
+                </span>
+              )}
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
@@ -121,12 +127,12 @@ export function TransactionCard({
             </p>
 
             <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {isRefund(transaction) ? 'Remboursement' : getTransactionTypeLabel(transaction.type)}
+              {isSavingReturn(transaction) ? 'Retour d’épargne' : isRefund(transaction) ? 'Remboursement' : getTransactionTypeLabel(transaction.type)}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            {canBeRefunded(transaction) && !hasLinkedDebt && !hasLinkedSavingGoal && !hasLinkedSinkingFund && (
+            {canBeRefunded(transaction) && !hasLinkedDebt && !hasLinkedSavingGoal && !hasLinkedSinkingFund && !transaction.savingRef && (
               <button
                 type="button"
                 onClick={() => onRefundRequest(transaction)}

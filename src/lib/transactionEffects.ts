@@ -169,6 +169,10 @@ export function getDebtRemainingUpdatesForTransaction(
   ]
 }
 
+/** Une dépense « Épargne » remplit l'objectif, un revenu « Épargne » lié (retour) le vide. */
+const savedAmount = ({ type, amount }: Transaction, mode: 'apply' | 'reverse') =>
+  (type === 'income') === (mode === 'apply') ? -amount : amount
+
 export function mergeSavingGoalAmountUpdates(goalUpdates: SavingGoalAmountUpdate[]) {
   const updatesByGoal = new Map<string, number>()
 
@@ -191,7 +195,7 @@ export function getSavingGoalAmountUpdatesForTransaction(
 ): SavingGoalAmountUpdate[] {
   if (
     !transaction.linkedSavingGoalId ||
-    transaction.type !== 'expense' ||
+    transaction.type === 'transfer' ||
     transaction.category !== 'savings' ||
     transaction.amount <= 0
   ) {
@@ -201,7 +205,7 @@ export function getSavingGoalAmountUpdatesForTransaction(
   return [
     {
       goalId: transaction.linkedSavingGoalId,
-      amount: mode === 'apply' ? transaction.amount : -transaction.amount,
+      amount: savedAmount(transaction, mode),
     },
   ]
 }
@@ -228,7 +232,7 @@ export function getSinkingFundAmountUpdatesForTransaction(
 ): SinkingFundAmountUpdate[] {
   if (
     !transaction.linkedSinkingFundId ||
-    transaction.type !== 'expense' ||
+    transaction.type === 'transfer' ||
     transaction.category !== 'savings' ||
     transaction.amount <= 0
   ) {
@@ -238,7 +242,7 @@ export function getSinkingFundAmountUpdatesForTransaction(
   return [
     {
       fundId: transaction.linkedSinkingFundId,
-      amount: mode === 'apply' ? transaction.amount : -transaction.amount,
+      amount: savedAmount(transaction, mode),
     },
   ]
 }

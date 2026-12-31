@@ -600,3 +600,111 @@ test('Ticket accueille les charges fixes vides, et part à la première', async 
   await expect(page.getByText('Internet').first()).toBeVisible()
   await expect(page.locator('.mipop')).toHaveCount(0)
 })
+
+/** `save_movement` et `release_savings` (migration 0038), réduits à une épargne et ses comptes. */
+function savingProcedures(account: { procedures: Record<string, (params: Row, tables: Record<string, Row[]>) => unknown> }) {
+  const add = (row: Row, id: unknown, tables: Record<string, Row[]>) => {
+    const sign = row.type === 'income' ? 1 : -1
+    const source = tables.accounts.find((item) => item.id === row.account_id)!
+    source.balance = Number(source.balance) + sign * Number(row.amount)
+    const goal = tables.saving_goals.find((item) => item.id === row.linked_saving_goal_id)
+    if (goal && row.category === 'savings') goal.current_amount = Number(goal.current_amount) - sign * Number(row.amount)
+    const written = { ...row, id, user_id: USER_ID }
+    tables.transactions.push(written)
+    return { written, goal }
+  }
+  const balances = (tables: Record<string, Row[]>) =>
+    Object.fromEntries(tables.accounts.map((item) => [item.id, item.balance]))
+  account.procedures.save_movement = (params, tables) => {
+    const { written, goal } = add(params.p_row as Row, params.p_id, tables)
+    return { status: 'saved', transaction: written, accounts: balances(tables), goals: goal ? { [String(goal.id)]: goal.current_amount } : {} }
+  }
+  account.procedures.release_savings = (params, tables) => {
+    const moves = (params.p_moves as Row[]).map((row) => add(row, row.id, tables).written)
+    const goal = tables.saving_goals.find((item) => item.id === params.p_id)!
+    if (params.p_delete) {
+      tables.saving_goals = tables.saving_goals.filter((item) => item !== goal)
+      for (const row of tables.transactions) {
+        if (row.linked_saving_goal_id === goal.id) Object.assign(row, { linked_saving_goal_id: null, saving_ref: goal.id })
+      }
+    }
+    return { status: 'saved', transactions: moves, accounts: balances(tables), current: goal.current_amount }
+  }
+}
+
+const LIVRET_ID = '99999999-2222-4222-8222-222222222222'
+function withGoal(account: Parameters<typeof savingProcedures>[0] & { tables: Record<string, Row[]> }, target: number) {
+  savingProcedures(account)
+  const [current] = account.tables.accounts
+  account.tables.accounts = [{ ...current, id: LIVRET_ID, name: 'Livret A', type: 'savings', balance: 300 }, current]
+  const deadline = new Date()
+  deadline.setDate(deadline.getDate() + 120)
+  account.tables.saving_goals = [{
+    id: '66666666-1111-4111-8111-111111111111', user_id: USER_ID, title: 'Voyage', emoji: '🏝️', target_amount: target,
+    current_amount: 0, deadline: deadline.toLocaleDateString('sv'), created_at: new Date().toISOString(),
+  }]
+}
+const expectNetWorth = async (page: Page, amount: RegExp) => {
+  await page.goto('/patrimoine')
+  await expect(page.locator('article, section, div').filter({ hasText: /^Patrimoine net/ }).filter({ hasText: amount }).first()).toBeVisible()
+}
+
+test('un livret ne passe pas sous zéro, et l’objectif supprimé rend son argent', async ({ page, account }) => {
+  withGoal(account, 500)
+  await expectNetWorth(page, /1\s300,00/)
+  await page.goto('/objectifs')
+  await expect(page.getByText('125,00 €').first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Mettre de côté' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(/Il y a 300,00\s€ sur Livret A : c’est le maximum/)
+  await dialog.getByRole('button', { name: /^Mettre les 300,00/ }).click()
+  await submit(page).click()
+  await expect(dialog).toHaveCount(0)
+  expect(account.rows('accounts')[0].balance).toBe(0)
+  await expectNetWorth(page, /1\s300,00/)
+
+  await page.goto('/objectifs')
+  await page.getByRole('button', { name: 'Supprimer Voyage' }).click()
+  await expect(dialog).toContainText(/300,00\s€ sur Livret A/)
+  await expect(dialog.getByRole('radio', { name: /compte d’origine/ })).toBeChecked()
+  await dialog.getByRole('button', { name: 'Supprimer l’objectif' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(account.rows('accounts').map((row) => row.balance)).toEqual([300, 1000])
+  expect(account.rows('transactions').map((row) => `${row.type} ${row.amount} ${row.saving_ref ? 'relié' : ''}`)).toEqual(['expense 300 relié', 'income 300 relié'])
+  await expectNetWorth(page, /1\s300,00/)
+  await page.goto('/transactions')
+  await expect(page.getByText('Retour d’épargne Voyage')).toBeVisible()
+})
+
+test('un découvert se confirme, et l’argent d’un objectif atteint s’utilise', async ({ page, account }) => {
+  withGoal(account, 1200)
+  await page.goto('/objectifs')
+  await page.getByRole('button', { name: 'Mettre de côté' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Compte courant/ }).click()
+  await dialog.getByRole('button', { name: 'Tout compléter' }).click()
+  await submit(page).click()
+  await expect(page.getByRole('dialog').last()).toContainText(/Compte courant à découvert.*-200,00/s)
+  // Échap ne ferme que la question, pas la saisie.
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(1)
+  expect(account.rows('transactions')).toHaveLength(0)
+  await submit(page).click()
+  await page.getByRole('button', { name: 'Mettre de côté quand même' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(account.rows('accounts')[1].balance).toBe(-200)
+
+  await page.getByRole('button', { name: 'Utiliser cet argent' }).click()
+  await dialog.getByRole('radio', { name: /dépensé/ }).check()
+  await dialog.getByRole('button', { name: 'Loisirs' }).click()
+  await dialog.getByRole('button', { name: 'Noter l’achat' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Mettre de côté' })).toBeVisible()
+  expect(account.rows('accounts')[1].balance).toBe(-200)
+  expect(account.rows('saving_goals')[0].current_amount).toBe(0)
+  expect(account.rows('transactions').map((row) => `${row.type} ${row.category} ${row.amount}`)).toEqual([
+    'expense savings 1200', 'income savings 1200', 'expense leisure 1200',
+  ])
+  await expectNetWorth(page, /100,00/)
+})
