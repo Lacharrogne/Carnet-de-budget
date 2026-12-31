@@ -6,7 +6,7 @@
  * de vitrine-carnet, dont un test vérifie qu'elle suit). Elle part avec
  * l'inscription ; la base note la date et refuse un compte sans elle (migration 0039).
  */
-export const TERMS_VERSION = '2026-12-29'
+export const TERMS_VERSION = '2026-12-31'
 export const TERMS_URL = 'https://lescarnets.app/#cgu'
 export const PRIVACY_URL = 'https://lescarnets.app/#confidentialite'
 

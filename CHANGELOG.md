@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-31
 
+### Nouvelle version des conditions envoyée à l'inscription (#115)
+
+- **Ce qui change** : l'inscription envoie la version `2026-12-31` au lieu de `2026-12-29`.
+- **Pourquoi** : la politique de confidentialité de lescarnets.app a changé ce jour-là (vitrine-carnet #78) : elle cite la date et la version des conditions acceptées.
+
 ### Conditions à accepter à l'inscription, et une page réservée dit pourquoi (#114)
 
 - **Ce qui change** : créer un compte demande de cocher « J'accepte les conditions d'utilisation et la politique de confidentialité » ; la version acceptée part avec l'inscription. Un visiteur qui ouvre directement une page (objectifs, budgets, comptes…) voit à quoi elle sert et deux boutons identiques, « Créer mon carnet » et « J'ai déjà un compte ». La page demandée s'ouvre après connexion.
