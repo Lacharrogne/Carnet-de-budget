@@ -1,4 +1,4 @@
-import { sumSpent } from '../lib/spending'
+import { isSetAsideCategory, sumForBudget } from '../lib/spending'
 import { getBudgetProgress, type BudgetProgress } from '../lib/budgetProgress'
 import { budgetCategories } from '../data/budgetCategories'
 import type {
@@ -12,6 +12,8 @@ export type BudgetUsage = BudgetProgress & {
   category: BudgetCategory
   spent: number
   limit: number
+  /** Budget d'épargne : un montant à atteindre, pas une limite à ne pas dépasser. */
+  isSetAside: boolean
 }
 
 export function getCurrentMonthKey(date = new Date()) {
@@ -61,16 +63,36 @@ export function getBudgetUsages(
   return budgets
     .filter((budget) => budget.month === monthKey)
     .map((budget) => {
-      const spent = sumSpent(
+      const spent = sumForBudget(
         monthTransactions.filter((transaction) => transaction.category === budget.category),
       )
+
+      const isSetAside = isSetAsideCategory(budget.category)
+      const progress = getBudgetProgress(spent, budget.limit)
 
       return {
         category: getCategoryById(budget.category),
         spent,
         limit: budget.limit,
-        ...getBudgetProgress(spent, budget.limit),
+        isSetAside,
+        ...progress,
+        // Mettre plus de côté que prévu n'est pas un dépassement.
+        status: isSetAside ? ('safe' as const) : progress.status,
       }
     })
     .sort((a, b) => b.percentage - a.percentage)
+}
+
+/** Total des budgets de dépense. L'épargne a sa propre carte et n'entre pas dans le « dépensé ». */
+export function getBudgetTotals(usages: BudgetUsage[]) {
+  const spending = usages.filter((usage) => !usage.isSetAside)
+  const spent = Math.round(spending.reduce((total, usage) => total + usage.spent, 0) * 100) / 100
+  const limit = spending.reduce((total, usage) => total + usage.limit, 0)
+  return {
+    spent,
+    limit,
+    progress: getBudgetProgress(spent, limit),
+    alerts: spending.filter(({ status }) => status !== 'safe'),
+    count: spending.length,
+  }
 }

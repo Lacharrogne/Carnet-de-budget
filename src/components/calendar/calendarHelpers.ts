@@ -1,3 +1,4 @@
+import { isSetAside, isSetAsideCategory, movementLabel } from '../../lib/spending'
 import { budgetCategories } from '../../data/budgetCategories'
 import type {
   BudgetCategoryId,
@@ -26,6 +27,8 @@ export type CalendarItem = {
   category: BudgetCategoryId
   label: string
   isRecurring: boolean
+  /** Argent mis de côté ou repris : ni dépense, ni revenu. */
+  isSetAside: boolean
 }
 
 export const weekDays = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM']
@@ -148,18 +151,6 @@ export function getCategoryById(categoryId: BudgetCategoryId) {
   )
 }
 
-export function getCalendarItemLabel(type: TransactionType) {
-  if (type === 'income') {
-    return 'Revenu'
-  }
-
-  if (type === 'expense') {
-    return 'Dépense'
-  }
-
-  return 'Virement'
-}
-
 export function getAmountLabel(item: CalendarItem) {
   if (item.type === 'income') {
     return `+${formatCurrency(item.amount)}`
@@ -172,7 +163,11 @@ export function getAmountLabel(item: CalendarItem) {
   return `↔ ${formatCurrency(item.amount)}`
 }
 
-export function getAmountColorClass(type: TransactionType) {
+export function getAmountColorClass({ type, isSetAside }: Pick<CalendarItem, 'type' | 'isSetAside'>) {
+  if (isSetAside) {
+    return 'text-violet-700'
+  }
+
   if (type === 'income') {
     return 'text-emerald-700'
   }
@@ -192,8 +187,9 @@ export function createTransactionCalendarItem(transaction: Transaction): Calenda
     dateKey: transaction.date,
     category: transaction.category,
     type: transaction.type,
-    label: getCalendarItemLabel(transaction.type),
+    label: movementLabel(transaction),
     isRecurring: transaction.isRecurring ?? false,
+    isSetAside: isSetAside(transaction),
   }
 }
 
@@ -203,6 +199,7 @@ export function createRecurringPaymentCalendarItem(
 ): CalendarItem {
   const dateKey = getRecurringPaymentDateKey(monthDate, payment)
   const isIncome = payment.type === 'income'
+  const isSaved = !isIncome && isSetAsideCategory(payment.category)
 
   return {
     id: `recurring-${payment.id}-${dateKey}`,
@@ -211,7 +208,8 @@ export function createRecurringPaymentCalendarItem(
     dateKey,
     category: payment.category,
     type: isIncome ? 'income' : 'expense',
-    label: isIncome ? 'Revenu fixe' : 'Charge fixe',
+    label: isIncome ? 'Revenu fixe' : isSaved ? 'Épargne prévue' : 'Charge fixe',
     isRecurring: true,
+    isSetAside: isSaved,
   }
 }

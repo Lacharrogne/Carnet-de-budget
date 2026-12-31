@@ -1,3 +1,4 @@
+import { isSetAside } from '../../lib/spending'
 import type { Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { getTransactionAccountLabel } from './accountsHelpers'
@@ -17,6 +18,8 @@ export function RecentAccountTransaction({
   const isExpense = transaction.type === 'expense'
   const isTransfer = transaction.type === 'transfer'
 
+  const isSaved = isSetAside(transaction)
+
   const accountLabel = getTransactionAccountLabel({
     transaction,
     sourceAccountName,
@@ -33,7 +36,9 @@ export function RecentAccountTransaction({
         <div className="flex min-w-0 items-center gap-3">
           <div
             className={`rounded-2xl border p-3 ${
-              isIncome
+              isSaved
+                ? 'border-violet-100 bg-violet-50'
+                : isIncome
                 ? 'border-emerald-100 bg-emerald-50'
                 : isExpense
                   ? 'border-rose-100 bg-rose-50'
@@ -56,7 +61,9 @@ export function RecentAccountTransaction({
 
         <p
           className={`font-black ${
-            isIncome
+            isSaved
+              ? 'text-violet-700'
+              : isIncome
               ? 'text-emerald-700'
               : isExpense
                 ? 'text-rose-700'

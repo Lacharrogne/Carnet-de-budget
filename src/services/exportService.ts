@@ -1,4 +1,5 @@
 import type { Transaction } from '../types/budget'
+import { getSavingsRate, movementLabel, type SetAside } from '../lib/spending'
 import { formatCurrency } from '../utils/formatCurrency'
 import { getCurrency } from '../lib/currencyPreference'
 
@@ -28,12 +29,6 @@ export type TransactionExportHelpers = {
   getCategoryName: (transaction: Transaction) => string
 }
 
-const TYPE_LABELS: Record<Transaction['type'], string> = {
-  income: 'Revenu',
-  expense: 'Dépense',
-  transfer: 'Virement',
-}
-
 /** Date ISO (AAAA-MM-JJ) → JJ/MM/AAAA, sans dépendre du fuseau horaire. */
 function formatDateFr(isoDate: string) {
   const [year, month, day] = isoDate.split('-')
@@ -52,7 +47,7 @@ export function buildTransactionRows(
   return transactions.map((transaction) => ({
     date: transaction.date,
     title: transaction.title,
-    typeLabel: TYPE_LABELS[transaction.type],
+    typeLabel: movementLabel(transaction),
     category: getCategoryName(transaction),
     account: getAccountName(transaction.accountId),
     toAccount:
@@ -154,6 +149,18 @@ export type ReportTotals = {
   income: number
   expenses: number
   net: number
+  setAside: SetAside
+}
+
+const investedNote = ({ total, invested }: SetAside) =>
+  invested > 0 && invested < total ? ` (dont ${formatCurrency(invested)} investis)` : ''
+
+/** Case « Mis de côté » des deux relevés imprimés, absente à zéro. */
+function setAsideTile(setAside: SetAside) {
+  if (setAside.total === 0) return ''
+  return `<div class="total"><div class="label">${
+    setAside.total < 0 ? 'Repris de l’épargne' : `Mis de côté${escapeHtml(investedNote(setAside))}`
+  }</div><div class="value" style="color:#6b3fa0">${escapeHtml(formatCurrency(Math.abs(setAside.total)))}</div></div>`
 }
 
 function escapeHtml(value: string | number) {
@@ -240,8 +247,8 @@ export function exportTransactionsToPdf({
   h1 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; font-size: 24px; margin: 0; color: #22183a; }
   .subtitle { color: #6e6482; font-size: 13px; margin-top: 4px; }
   .meta { text-align: right; color: #6e6482; font-size: 12px; }
-  .totals { display: flex; gap: 12px; margin-bottom: 22px; }
-  .total { flex: 1; border: 1.5px solid #22183a; border-radius: 14px; box-shadow: 3px 3px 0 #22183a; padding: 12px 14px; }
+  .totals { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+  .total { flex: 1 1 130px; border: 1.5px solid #22183a; border-radius: 14px; box-shadow: 3px 3px 0 #22183a; padding: 12px 14px; }
   .total .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6482; }
   .total .value { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -275,6 +282,7 @@ export function exportTransactionsToPdf({
     <div class="total"><div class="label">Solde net</div><div class="value">${escapeHtml(
       formatCurrency(totals.net),
     )}</div></div>
+    ${setAsideTile(totals.setAside)}
   </div>
 
   <table>
@@ -306,6 +314,8 @@ export type MonthlyCategoryRow = {
   emoji: string
   income: number
   expenses: number
+  /** Négatif pour l'argent repris. */
+  setAside: number
 }
 
 export type MonthlyReportMeta = {
@@ -326,13 +336,14 @@ export function monthlyReportToCsv(
   ]
 
   const { symbol } = getCurrency()
-  const headers = ['Catégorie', `Revenus (${symbol})`, `Dépenses (${symbol})`, `Solde (${symbol})`]
+  const headers = ['Catégorie', `Revenus (${symbol})`, `Dépenses (${symbol})`, `Mis de côté (${symbol})`, `Solde (${symbol})`]
 
   const lines = rows.map((row) =>
     [
       row.categoryName,
       amountForCsv(row.income),
       amountForCsv(row.expenses),
+      amountForCsv(row.setAside),
       amountForCsv(row.income - row.expenses),
     ]
       .map(escapeCsv)
@@ -343,12 +354,16 @@ export function monthlyReportToCsv(
     'Total',
     amountForCsv(totals.income),
     amountForCsv(totals.expenses),
+    amountForCsv(totals.setAside.total),
     amountForCsv(totals.net),
   ]
     .map(escapeCsv)
     .join(';')
 
-  return [...preamble, headers.join(';'), ...lines, totalLine].join('\r\n')
+  const rate = getSavingsRate(totals.income, totals.expenses)
+  const rateLine = rate === null ? [] : ['', ['Taux d’épargne', `${rate} %`].map(escapeCsv).join(';')]
+
+  return [...preamble, headers.join(';'), ...lines, totalLine, ...rateLine].join('\r\n')
 }
 
 export function exportMonthlyReportToCsv(
@@ -381,8 +396,7 @@ export function exportMonthlyReportToPdf(
     dateStyle: 'long',
   }).format(new Date())
 
-  const savingsRate =
-    totals.income > 0 ? Math.round((totals.net / totals.income) * 100) : null
+  const savingsRate = getSavingsRate(totals.income, totals.expenses)
 
   const bodyRows = rows
     .map((row) => {
@@ -402,6 +416,9 @@ export function exportMonthlyReportToPdf(
           }</td>
           <td class="amount" style="color:#c2381b">${
             row.expenses > 0 ? escapeHtml(formatCurrency(row.expenses)) : '—'
+          }</td>
+          <td class="amount" style="color:#6b3fa0">${
+            row.setAside !== 0 ? escapeHtml(formatCurrency(row.setAside)) : '—'
           }</td>
           <td class="amount">${escapeHtml(formatCurrency(net))}</td>
           <td class="muted" style="text-align:right">${
@@ -430,8 +447,8 @@ export function exportMonthlyReportToPdf(
   h1 { font-family: "Fredoka", "Nunito", sans-serif; font-weight: 600; font-size: 24px; margin: 0; color: #22183a; }
   .subtitle { color: #6e6482; font-size: 13px; margin-top: 4px; }
   .meta { text-align: right; color: #6e6482; font-size: 12px; }
-  .totals { display: flex; gap: 12px; margin-bottom: 22px; }
-  .total { flex: 1; border: 1.5px solid #22183a; border-radius: 14px; box-shadow: 3px 3px 0 #22183a; padding: 12px 14px; }
+  .totals { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+  .total { flex: 1 1 130px; border: 1.5px solid #22183a; border-radius: 14px; box-shadow: 3px 3px 0 #22183a; padding: 12px 14px; }
   .total .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6482; }
   .total .value { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -463,6 +480,7 @@ export function exportMonthlyReportToPdf(
     <div class="total"><div class="label">Solde net</div><div class="value">${escapeHtml(
       formatCurrency(totals.net),
     )}</div></div>
+    ${setAsideTile(totals.setAside)}
     ${
       savingsRate !== null
         ? `<div class="total"><div class="label">Taux d'épargne</div><div class="value">${savingsRate}&nbsp;%</div></div>`
@@ -472,11 +490,11 @@ export function exportMonthlyReportToPdf(
 
   <table>
     <thead>
-      <tr><th>Catégorie</th><th style="text-align:right">Revenus</th><th style="text-align:right">Dépenses</th><th style="text-align:right">Solde</th><th style="text-align:right">Part</th></tr>
+      <tr><th>Catégorie</th><th style="text-align:right">Revenus</th><th style="text-align:right">Dépenses</th><th style="text-align:right">Mis de côté</th><th style="text-align:right">Solde</th><th style="text-align:right">Part</th></tr>
     </thead>
     <tbody>${
       bodyRows ||
-      '<tr><td colspan="5" class="muted">Aucun mouvement ce mois-ci.</td></tr>'
+      '<tr><td colspan="6" class="muted">Aucun mouvement ce mois-ci.</td></tr>'
     }</tbody>
     <tfoot>
       <tr>
@@ -487,6 +505,7 @@ export function exportMonthlyReportToPdf(
         <td class="amount" style="color:#c2381b">${escapeHtml(
           formatCurrency(totals.expenses),
         )}</td>
+        <td class="amount" style="color:#6b3fa0">${escapeHtml(formatCurrency(totals.setAside.total))}</td>
         <td class="amount">${escapeHtml(formatCurrency(totals.net))}</td>
         <td></td>
       </tr>

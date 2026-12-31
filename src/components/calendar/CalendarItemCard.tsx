@@ -33,7 +33,9 @@ export function CalendarItemCard({
                   ? 'border-blue-100 bg-blue-50'
                   : item.isRecurring
                     ? 'border-amber-100 bg-amber-50'
-                    : 'border-rose-100 bg-rose-50'
+                    : item.isSetAside
+                      ? 'border-violet-100 bg-violet-50'
+                      : 'border-rose-100 bg-rose-50'
             } ${compact ? 'h-12 w-12' : 'h-16 w-16'}`}
           >
             <span className={compact ? 'text-xl' : 'text-2xl'}>
@@ -67,7 +69,7 @@ export function CalendarItemCard({
         </div>
 
         <div className="shrink-0 text-right">
-          <p className={`tabular font-black ${getAmountColorClass(item.type)}`}>
+          <p className={`tabular font-black ${getAmountColorClass(item)}`}>
             {getAmountLabel(item)}
           </p>
         </div>

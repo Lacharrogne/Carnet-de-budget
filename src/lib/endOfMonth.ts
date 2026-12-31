@@ -5,7 +5,7 @@ import {
 } from '../services/budgetStatsService'
 import type { Account, RecurringPayment, Transaction } from '../types/budget'
 import { getExpectedThisMonth, toDateKey } from './recurringDue'
-import { sumIncome, sumSpent } from './spending'
+import { isPaidFromSavings, isSetAsideCategory, sumIncome, sumSpent } from './spending'
 
 /**
  * « Votre fin de mois » : deux réponses séparées. Pur et testé.
@@ -37,6 +37,8 @@ export type EndOfMonthForecast = {
   dailyPace: number
   /** Charges fixes encore à venir d'ici la fin du mois. */
   upcomingRecurring: number
+  /** Versements fixes d'épargne encore à venir : ils quittent le compte sans être des dépenses. */
+  upcomingSetAside: number
   /** Revenus récurrents encore attendus d'ici la fin du mois (salaire…). */
   upcomingRecurringIncome: number
   /** Dépenses restantes estimées (rythme quotidien + charges fixes). */
@@ -116,7 +118,8 @@ function averageMonth(transactions: Transaction[], monthKey: string): number | n
 const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000
 
 /**
- * Le rythme quotidien est estimé sur les seules dépenses non récurrentes, puis
+ * Le rythme quotidien est estimé sur les seules dépenses non récurrentes (ni mises
+ * de côté, ni achats payés par un objectif, qui ne se répètent pas), puis
  * on ajoute les charges fixes et les revenus récurrents encore attendus. Seul
  * compte l'argent des comptes courants et des espèces ; sans aucun de ces
  * comptes, on prend l'épargne.
@@ -149,18 +152,20 @@ export function getEndOfMonthForecast({
   const month = getTransactionsForMonth(transactions, monthKey)
   const everydaySpent = Math.max(
     0,
-    sumSpent(month.filter((transaction) => !transaction.isRecurring && isCounted(transaction))),
+    sumSpent(month.filter((transaction) => !transaction.isRecurring && !isPaidFromSavings(transaction) && isCounted(transaction))),
   )
   const dailyPace = everydaySpent / daysElapsed
 
   const upcoming = getExpectedThisMonth(recurringPayments, transactions, todayKey).filter(isCounted)
   const sumOf = (payments: RecurringPayment[]) =>
     payments.reduce((total, payment) => total + payment.amount, 0)
-  const upcomingRecurring = sumOf(upcoming.filter(({ type }) => type !== 'income'))
+  const isCharge = ({ type, category }: RecurringPayment) => type !== 'income' && !isSetAsideCategory(category)
+  const upcomingRecurring = sumOf(upcoming.filter(isCharge))
+  const upcomingSetAside = sumOf(upcoming.filter((payment) => payment.type !== 'income' && !isCharge(payment)))
   const upcomingRecurringIncome = sumOf(upcoming.filter(({ type }) => type === 'income'))
 
   const projectedRemainingExpenses = dailyPace * daysRemaining + upcomingRecurring
-  const projectedEndBalance = balance - projectedRemainingExpenses + upcomingRecurringIncome
+  const projectedEndBalance = balance - projectedRemainingExpenses - upcomingSetAside + upcomingRecurringIncome
   const projectedExpenses = sumSpent(month) + projectedRemainingExpenses
   const income = sumIncome(month) + upcomingRecurringIncome
   const projectedMonthResult = income - projectedExpenses
@@ -168,7 +173,7 @@ export function getEndOfMonthForecast({
   // Jamais moins que les charges fixes : elles reviendront, même jamais notées.
   const usualMonth = Math.max(
     averageMonth(transactions, monthKey) ?? projectedExpenses,
-    sumOf(recurringPayments.filter(({ isActive, type }) => isActive && type !== 'income')),
+    sumOf(recurringPayments.filter((payment) => payment.isActive && isCharge(payment))),
   )
 
   const start = firstDay(transactions)
@@ -181,6 +186,7 @@ export function getEndOfMonthForecast({
     daysRemaining,
     dailyPace,
     upcomingRecurring,
+    upcomingSetAside,
     upcomingRecurringIncome,
     projectedRemainingExpenses,
     projectedEndBalance,

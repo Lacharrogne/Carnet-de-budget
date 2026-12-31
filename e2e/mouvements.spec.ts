@@ -708,3 +708,68 @@ test('un découvert se confirme, et l’argent d’un objectif atteint s’utili
   ])
   await expectNetWorth(page, /100,00/)
 })
+
+test('mettre de côté n’est pas dépenser, et tous les écrans donnent le même résultat', async ({ page, account }) => {
+  withGoal(account, 500)
+  const date = new Date().toLocaleDateString('sv')
+  account.rows('accounts')[1].balance = 1964.7
+  account.rows('transactions').push(
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Salaire', amount: 2000, type: 'income', category: 'salary', account_id: ACCOUNT_ID, date, is_recurring: false },
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Courses', amount: 35.3, type: 'expense', category: 'groceries', account_id: ACCOUNT_ID, date, is_recurring: false },
+  )
+  account.rows('monthly_budgets').push({ id: 'savings', user_id: USER_ID, month: date.slice(0, 7), category: 'savings', limit_amount: 400 })
+
+  await page.goto('/objectifs')
+  await page.getByRole('button', { name: 'Mettre de côté' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Compte courant/ }).click()
+  await dialog.getByRole('button', { name: 'Tout compléter' }).click()
+  await submit(page).click()
+  await expect(dialog).toHaveCount(0)
+
+  const main = page.locator('main')
+  const tile = (title: RegExp) => page.locator('.pop-stat').filter({ hasText: title })
+  await page.goto('/')
+  await expect(tile(/^Dépenses du mois/)).toContainText(/35,30\s€/)
+  await expect(main).toContainText(/Vous mettez de côté environ 98\s% de vos revenus/)
+  await expect(main).toContainText(/Mis de côté.*?500,00\s€/s)
+
+  await page.goto('/statistiques')
+  await expect(tile(/^Taux d’épargne/)).toContainText(/98\s%/)
+  await expect(tile(/^Solde du mois/)).toContainText(/1\s964,70\s€/)
+  await expect(main).toContainText(/100\s% des dépenses du mois/)
+  await expect(main).not.toContainText('535,30')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Relevé CSV' }).click()
+  const chunks: Buffer[] = []
+  for await (const chunk of await (await download).createReadStream()) chunks.push(chunk as Buffer)
+  const csv = Buffer.concat(chunks).toString()
+  expect(csv).toContain('Total;2000,00;35,30;500,00;1964,70')
+  expect(csv).toContain('Taux d’épargne;98 %')
+
+  await page.goto('/calendrier')
+  await expect(tile(/^Dépenses/)).toContainText(/35,30\s€/)
+  await expect(main).toContainText(/Mis de côté.*?500,00\s€/s)
+
+  await page.goto('/transactions')
+  await expect(tile(/^Dépenses/)).toContainText(/35,30\s€/)
+  await page.getByLabel('Filtrer par type').selectOption('Mis de côté')
+  await expect(main).toContainText(/1 résultat/)
+  await expect(main).toContainText(/500,00\s€ mis de côté/)
+
+  // Le budget Épargne suit le versement, sans être « dépassé ».
+  await page.goto('/budgets')
+  await expect(main).toContainText(/Vous avez mis de côté 100,00\s€ de plus que prévu/)
+  await expect(main).not.toContainText(/Budget dépassé/)
+})
+
+test('sans revenu noté, mettre de côté n’est pas « dépenser plus que ses revenus »', async ({ page, account }) => {
+  account.rows('transactions').push({
+    id: crypto.randomUUID(), user_id: USER_ID, title: 'Vers mon livret', amount: 500, type: 'expense', category: 'savings', account_id: ACCOUNT_ID,
+    date: new Date().toLocaleDateString('sv'), is_recurring: false,
+  })
+  await page.goto('/statistiques')
+  await expect(page.locator('main')).toContainText(/Mis de côté.*?500,00\s€/s)
+  await expect(page.locator('main')).toContainText('Aucun revenu noté ce mois-ci')
+  await expect(page.locator('main')).not.toContainText('dépensé plus que vos revenus')
+})

@@ -22,6 +22,15 @@ export function ForecastCard({ forecast }: { forecast: EndOfMonthForecast }) {
       value: formatOutflow(forecast.upcomingRecurring),
       hint: 'ou pas encore confirmées',
     },
+    ...(forecast.upcomingSetAside > 0
+      ? [
+          {
+            label: 'À mettre de côté',
+            value: formatOutflow(forecast.upcomingSetAside),
+            hint: 'versements fixes d’épargne à venir',
+          },
+        ]
+      : []),
     ...(forecast.upcomingRecurringIncome > 0
       ? [
           {

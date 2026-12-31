@@ -1,5 +1,14 @@
-import { getBudgetProgress } from '../lib/budgetProgress'
-import { incomeOf, isRefund, spentByCategory, spentOn, sumIncome, sumSpent } from '../lib/spending'
+import {
+  describeMonthResult,
+  getSavingsRate,
+  incomeOf,
+  setAsideOn,
+  spentByCategory,
+  spentOn,
+  sumIncome,
+  sumSetAside,
+  sumSpent,
+} from '../lib/spending'
 import { Link } from 'react-router'
 import {
   AlertTriangle,
@@ -24,7 +33,7 @@ import { getNetWorth, getSetAside } from '../lib/netWorth'
 import { useHolderFilter } from '../context/useHolderFilter'
 import { useSelectedMonth } from '../context/useSelectedMonth'
 import { ALL_HOLDERS, filterAccountsByHolder, filterByAccountHolder, filterTransactionsByHolder } from '../lib/holderFilter'
-import { getBudgetUsages, getCategoryById, getMonthLabel } from '../services/budgetStatsService'
+import { getBudgetTotals, getBudgetUsages, getCategoryById, getMonthLabel } from '../services/budgetStatsService'
 import {
   exportMonthlyReportToCsv,
   exportMonthlyReportToPdf,
@@ -45,6 +54,7 @@ import SpendingCalendarChart from '../components/charts/SpendingCalendarChart'
 import SpendingPaceChart from '../components/charts/SpendingPaceChart'
 import { buildCategoryMix, buildSpendingCalendar, buildSpendingPace } from '../lib/chartData'
 import StatCard from '../components/ui/StatCard'
+import { SetAsideLine } from '../components/ui/SetAsideLine'
 import { EmptyStatsGuide } from '../components/stats/EmptyStatsGuide'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { InsightCard } from '../components/stats/InsightCard'
@@ -109,36 +119,30 @@ export default function StatsPage() {
   const budgetUsages = getBudgetUsages(allTransactions, monthlyBudgets, monthKey)
 
   const incomeTransactions = monthlyTransactions.filter((transaction) => {
-    return transaction.type === 'income' && !isRefund(transaction)
+    return incomeOf(transaction) > 0
   })
 
   const expenseTransactions = monthlyTransactions.filter((transaction) => {
-    return transaction.type === 'expense'
+    return spentOn(transaction) > 0
   })
 
   const totalIncome = sumIncome(monthlyTransactions)
   const totalExpenses = sumSpent(monthlyTransactions)
+  const setAside = sumSetAside(monthlyTransactions)
   const previousIncome = sumIncome(previousMonthTransactions)
   const previousExpenses = sumSpent(previousMonthTransactions)
 
   const netCashFlow = totalIncome - totalExpenses
 
-  const savingsRate =
-    totalIncome > 0 ? Math.round((netCashFlow / totalIncome) * 100) : 0
+  const savingsRate = getSavingsRate(totalIncome, totalExpenses) ?? 0
 
-  const totalBudgetLimit = budgetUsages.reduce((total, budget) => {
-    return total + budget.limit
-  }, 0)
-
-  const totalBudgetSpent = budgetUsages.reduce((total, budget) => {
-    return total + budget.spent
-  }, 0)
-
-  const totalUsage = getBudgetProgress(totalBudgetSpent, totalBudgetLimit)
-
-  const budgetAlerts = budgetUsages.filter((budget) => {
-    return budget.status === 'warning' || budget.status === 'danger'
-  })
+  const {
+    limit: totalBudgetLimit,
+    spent: totalBudgetSpent,
+    progress: totalUsage,
+    alerts: budgetAlerts,
+    count: spendingBudgetCount,
+  } = getBudgetTotals(budgetUsages)
 
   const activeRecurringPayments = recurringPayments.filter((payment) => {
     return payment.isActive && payment.type !== 'income'
@@ -329,7 +333,7 @@ export default function StatsPage() {
   // honorant le filtre global « par personne » (document autonome). ---
   const statementCategoryMap = new Map<
     Transaction['category'],
-    { income: number; expenses: number }
+    { income: number; expenses: number; setAside: number }
   >()
 
   monthlyTransactions.forEach((transaction) => {
@@ -340,10 +344,12 @@ export default function StatsPage() {
     const entry = statementCategoryMap.get(transaction.category) ?? {
       income: 0,
       expenses: 0,
+      setAside: 0,
     }
 
     entry.income += incomeOf(transaction)
     entry.expenses += spentOn(transaction)
+    entry.setAside += setAsideOn(transaction)
 
     statementCategoryMap.set(transaction.category, entry)
   })
@@ -359,22 +365,15 @@ export default function StatsPage() {
         emoji: category.emoji,
         income: value.income,
         expenses: value.expenses,
+        setAside: value.setAside,
       }
     })
     .sort(
       (first, second) =>
-        second.expenses - first.expenses || second.income - first.income,
+        second.expenses - first.expenses ||
+        second.income - first.income ||
+        second.setAside - first.setAside,
     )
-
-  const statementIncome = statementRows.reduce(
-    (total, row) => total + row.income,
-    0,
-  )
-
-  const statementExpenses = statementRows.reduce(
-    (total, row) => total + row.expenses,
-    0,
-  )
 
   const statementMeta = {
     monthKey,
@@ -382,9 +381,10 @@ export default function StatsPage() {
     holderLabel:
       selectedHolder === ALL_HOLDERS ? 'Toutes les personnes' : selectedHolder,
     totals: {
-      income: statementIncome,
-      expenses: statementExpenses,
-      net: statementIncome - statementExpenses,
+      income: totalIncome,
+      expenses: totalExpenses,
+      net: netCashFlow,
+      setAside,
     },
   }
 
@@ -484,7 +484,7 @@ export default function StatsPage() {
         <StatCard
           title="Taux d’épargne"
           value={totalIncome > 0 ? `${savingsRate}\u00a0%` : '—'}
-          description="Part des revenus conservée"
+          description="Part des revenus non dépensée"
           icon={<Percent className="h-5 w-5" />}
           variant={
             totalIncome <= 0
@@ -513,6 +513,8 @@ export default function StatsPage() {
           variant={budgetAlerts.length > 0 ? 'amber' : 'emerald'}
         />
       </section>
+
+      <SetAsideLine setAside={setAside} />
 
       {hasTransactions && (
         <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
@@ -639,9 +641,7 @@ export default function StatsPage() {
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-slate-500">
-                  {netCashFlow >= 0
-                    ? 'Vous avez conservé plus d’argent que vous n’en avez dépensé.'
-                    : 'Vous avez dépensé plus que vos revenus enregistrés ce mois-ci.'}
+                  {describeMonthResult(totalIncome, totalExpenses)}
                 </p>
               </div>
             </div>
@@ -674,9 +674,11 @@ export default function StatsPage() {
             title={
               !hasBudgets
                 ? 'Aucun budget créé'
-                : totalUsage.status === 'danger' && totalBudgetLimit <= 0
-                  ? `Dépassé\u00a0: ${totalUsage.label}`
-                  : `Utilisation à ${totalUsage.label}`
+                : spendingBudgetCount === 0
+                  ? 'Aucun budget de dépense'
+                  : totalUsage.status === 'danger' && totalBudgetLimit <= 0
+                    ? `Dépassé\u00a0: ${totalUsage.label}`
+                    : `Utilisation à ${totalUsage.label}`
             }
             icon={<BarChart3 className="h-5 w-5" />}
             action={

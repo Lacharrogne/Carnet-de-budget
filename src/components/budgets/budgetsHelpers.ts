@@ -105,8 +105,14 @@ export function averageMarker(average: SpendingAverage | null) {
   return average ? { value: average.amount, label: 'Dépense moyenne' } : null
 }
 
-export function averageHint(average: SpendingAverage | null) {
+export function describeSavingBudget(remaining: number) {
+  if (remaining > 0) return `Il vous reste ${formatCurrency(remaining)} à mettre de côté pour atteindre ce montant.`
+  if (remaining === 0) return 'Vous avez mis de côté tout ce que vous aviez prévu.'
+  return `Vous avez mis de côté ${formatCurrency(-remaining)} de plus que prévu.`
+}
+
+export function averageHint(average: SpendingAverage | null, isSetAside = false) {
   if (!average) return undefined
   const period = average.months > 1 ? `les ${average.months} derniers mois suivis` : 'le dernier mois suivi'
-  return `Repère jaune : ${formatCurrency(average.amount)} dépensés en moyenne sur ${period}.`
+  return `Repère jaune : ${formatCurrency(average.amount)} ${isSetAside ? 'mis de côté' : 'dépensés'} en moyenne sur ${period}.`
 }

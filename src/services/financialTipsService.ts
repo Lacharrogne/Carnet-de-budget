@@ -25,6 +25,7 @@ export type FinancialTip = {
 export function getFinancialTips({
   monthlyIncome,
   monthlyBalance,
+  monthlySetAside,
   budgetUsages,
   recurringMonthlyTotal,
   savingGoals,
@@ -35,6 +36,8 @@ export function getFinancialTips({
 }: {
   monthlyIncome: number
   monthlyBalance: number
+  /** Déjà mis de côté ce mois-ci : ce n'est plus de la marge. */
+  monthlySetAside: number
   budgetUsages: BudgetUsage[]
   recurringMonthlyTotal: number
   savingGoals: SavingGoal[]
@@ -44,6 +47,7 @@ export function getFinancialTips({
   maxTips?: number
 }): FinancialTip[] {
   const tips: FinancialTip[] = []
+  const margin = Math.round((monthlyBalance - Math.max(0, monthlySetAside)) * 100) / 100
 
   // 1. Budget dépassé — le poste le plus en dépassement.
   const overBudget = budgetUsages
@@ -125,7 +129,7 @@ export function getFinancialTips({
 
   // 5. Épargne possible (vous dégagez de la marge ce mois-ci).
   if (
-    monthlyBalance > 0 &&
+    margin > 0 &&
     (!forecast || forecast.tone !== 'decouvert')
   ) {
     tips.push({
@@ -133,7 +137,7 @@ export function getFinancialTips({
       tone: 'positive',
       title: 'Vous avez de la marge',
       message: `Vous dégagez ${formatCurrency(
-        monthlyBalance,
+        margin,
       )} ce mois-ci. Et si vous en mettiez une partie de côté pour un projet ?`,
       actionLabel: 'Alimenter un objectif',
       href: '/objectifs',

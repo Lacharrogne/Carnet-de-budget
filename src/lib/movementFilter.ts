@@ -1,4 +1,4 @@
-import { sumIncome, sumSpent } from './spending'
+import { isSetAside, sumIncome, sumSetAside, sumSpent } from './spending'
 import type { BudgetCategoryId, Transaction, TransactionType } from '../types/budget'
 import { normalizeLabel } from '../services/categorizationService'
 import { amountOf, cents } from './amounts'
@@ -9,7 +9,8 @@ export type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest'
 
 export type MovementFilters = {
   search: string
-  type: 'all' | TransactionType
+  /** `saved` : l'argent mis de côté ou repris, que `expense` et `income` ne montrent pas. */
+  type: 'all' | TransactionType | 'saved'
   category: 'all' | BudgetCategoryId
   accountId: string
   from: string
@@ -26,7 +27,7 @@ export const NO_FILTERS: MovementFilters = {
 const PARAMS: Record<keyof MovementFilters, string> = {
   search: 'q', type: 'type', category: 'categorie', accountId: 'compte', from: 'du', to: 'au', min: 'min', max: 'max', sort: 'tri',
 }
-const TYPES = ['income', 'expense', 'transfer']
+const TYPES = ['income', 'expense', 'transfer', 'saved']
 const SORTS = ['oldest', 'highest', 'lowest']
 const KEYS = Object.keys(PARAMS) as (keyof MovementFilters)[]
 
@@ -96,7 +97,7 @@ export function filterMovements(
   return transactions
     .filter((transaction) => {
       const { type, category, accountId, toAccountId, date } = transaction
-      if (filters.type !== 'all' && type !== filters.type) return false
+      if (filters.type !== 'all' && (isSetAside(transaction) ? 'saved' : type) !== filters.type) return false
       if (filters.category !== 'all' && category !== filters.category) return false
       if (filters.accountId && accountId !== filters.accountId && toAccountId !== filters.accountId) return false
       if (filters.from && date < filters.from) return false
@@ -129,6 +130,7 @@ export function sumMovements(transactions: Transaction[]) {
     income,
     expenses,
     net: cents(income - expenses),
+    setAside: sumSetAside(transactions),
     transfers: transactions.filter(({ type }) => type === 'transfer').length,
   }
 }
