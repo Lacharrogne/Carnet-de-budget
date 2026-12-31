@@ -1,5 +1,4 @@
-import { getBudgetProgress } from '../lib/budgetProgress'
-import { sumIncome, sumSpent } from '../lib/spending'
+import { sumIncome, sumSetAside, sumSpent } from '../lib/spending'
 import { TransactionLine } from '../components/transactions/TransactionLine'
 import { Link } from 'react-router'
 import {
@@ -26,6 +25,7 @@ import {
   filterTransactionsByHolder,
 } from '../lib/holderFilter'
 import {
+  getBudgetTotals,
   getBudgetUsages,
   getCurrentMonthKey,
   getMonthLabel,
@@ -60,6 +60,7 @@ import {
   NewUserDashboard,
 } from '../components/dashboard/NewUserDashboard'
 import StatCard from '../components/ui/StatCard'
+import { SetAsideLine } from '../components/ui/SetAsideLine'
 
 function TipCard({ tip }: { tip: FinancialTip }) {
   const styles = tipToneStyles[tip.tone]
@@ -207,6 +208,8 @@ export default function DashboardPage() {
 
   const monthlyBalance = monthlyIncome - monthlyExpenses
 
+  const setAside = sumSetAside(monthlyTransactions)
+
   const liquidAccountsTotal = visibleAccounts
     .filter((account) => account.type !== 'investment')
     .reduce((total, account) => total + account.balance, 0)
@@ -221,19 +224,8 @@ export default function DashboardPage() {
   // Une limite vaut pour tout le foyer : on y compare les dépenses de tous.
   const budgetUsages = getBudgetUsages(allTransactions, monthlyBudgets, monthKey)
 
-  const totalBudgetLimit = budgetUsages.reduce((total, budget) => {
-    return total + budget.limit
-  }, 0)
-
-  const totalBudgetSpent = budgetUsages.reduce((total, budget) => {
-    return total + budget.spent
-  }, 0)
-
-  const { remaining: totalBudgetRemaining } = getBudgetProgress(totalBudgetSpent, totalBudgetLimit)
-
-  const alertBudgets = budgetUsages.filter((budget) => {
-    return budget.status === 'warning' || budget.status === 'danger'
-  })
+  const budgetTotals = getBudgetTotals(budgetUsages)
+  const totalBudgetRemaining = budgetTotals.progress.remaining
 
   const activeRecurringPayments = recurringPayments.filter((payment) => {
     return payment.isActive && payment.type !== 'income'
@@ -294,8 +286,8 @@ export default function DashboardPage() {
   const financialHealth = getFinancialHealth({
     monthlyIncome,
     monthlyBalance,
-    alertCount: alertBudgets.length,
-    budgetCount: budgetUsages.length,
+    alertCount: budgetTotals.alerts.length,
+    budgetCount: budgetTotals.count,
   })
 
   const endOfMonthForecast = getEndOfMonthForecast({
@@ -313,6 +305,7 @@ export default function DashboardPage() {
   const financialTips = getFinancialTips({
     monthlyIncome,
     monthlyBalance,
+    monthlySetAside: setAside.total,
     budgetUsages,
     recurringMonthlyTotal,
     savingGoals,
@@ -426,7 +419,11 @@ export default function DashboardPage() {
         <StatCard
           title="Reste du mois"
           value={formatCurrency(monthlyBalance)}
-          description="Revenus - dépenses du mois"
+          description={
+            setAside.total > 0
+              ? `Revenus moins dépenses, dont ${formatCurrency(setAside.total)} mis de côté`
+              : 'Revenus moins dépenses du mois'
+          }
           icon={<PiggyBank className="h-5 w-5" />}
           variant={monthlyBalance >= 0 ? 'amber' : 'rose'}
         />
@@ -434,7 +431,7 @@ export default function DashboardPage() {
         <StatCard
           title="Dépenses du mois"
           value={formatCurrency(monthlyExpenses)}
-          description="Sorties du mois en cours"
+          description="Sans l’argent mis de côté"
           icon={<ReceiptText className="h-5 w-5" />}
           variant="rose"
         />
@@ -447,6 +444,8 @@ export default function DashboardPage() {
           variant={netWorth >= 0 ? 'blue' : 'rose'}
         />
       </section>
+
+      <SetAsideLine setAside={setAside} />
 
       <ForecastCard forecast={endOfMonthForecast} />
 
@@ -593,9 +592,11 @@ export default function DashboardPage() {
             eyebrow="Budgets"
             title={
               hasBudgets
-                ? totalBudgetRemaining < 0
-                  ? `Dépassé de ${formatCurrency(-totalBudgetRemaining)}`
-                  : `Reste ${formatCurrency(totalBudgetRemaining)}`
+                ? budgetTotals.count === 0
+                  ? 'Votre épargne du mois'
+                  : totalBudgetRemaining < 0
+                    ? `Dépassé de ${formatCurrency(-totalBudgetRemaining)}`
+                    : `Reste ${formatCurrency(totalBudgetRemaining)}`
                 : 'Aucun budget'
             }
             icon={<BarChart3 className="h-5 w-5" />}

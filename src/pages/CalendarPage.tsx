@@ -1,4 +1,4 @@
-import { sumIncome, sumSpent } from '../lib/spending'
+import { sumIncome, sumSetAside, sumSpent } from '../lib/spending'
 import { isHandledIn } from '../lib/recurringDue'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -19,6 +19,7 @@ import { useHolderFilter } from '../context/useHolderFilter'
 import { filterByAccountHolder, filterTransactionsByHolder } from '../lib/holderFilter'
 import { formatCurrency } from '../utils/formatCurrency'
 import StatCard from '../components/ui/StatCard'
+import { SetAsideLine } from '../components/ui/SetAsideLine'
 import {
   getTodayKey,
   getMonthKey,
@@ -126,6 +127,7 @@ export default function CalendarPage() {
   const monthlyIncome = sumIncome(monthTransactions)
 
   const monthlyExpenses = sumSpent(monthTransactions)
+  const setAside = sumSetAside(monthTransactions)
 
   const recurringAmount = activeRecurringPayments
     .filter((payment) => payment.type !== 'income')
@@ -218,7 +220,7 @@ export default function CalendarPage() {
         <StatCard
           title="Dépenses"
           value={formatCurrency(monthlyExpenses)}
-          description="Sorties déjà enregistrées"
+          description="Sans l’argent mis de côté"
           icon={<TrendingDown className="h-5 w-5" />}
           variant="rose"
         />
@@ -231,6 +233,8 @@ export default function CalendarPage() {
           variant="amber"
         />
       </section>
+
+      <SetAsideLine setAside={setAside} />
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_0.8fr]">
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
@@ -297,6 +301,11 @@ export default function CalendarPage() {
             <span className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-full bg-rose-500" />
               Dépense
+            </span>
+
+            <span className="flex items-center gap-2">
+              <span className="h-3 w-3 rounded-full bg-violet-500" />
+              Mis de côté
             </span>
 
             <span className="flex items-center gap-2">

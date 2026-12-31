@@ -1,4 +1,4 @@
-import { spentByCategory, sumSpent } from './spending'
+import { spentByCategory, spentOn, sumSpent } from './spending'
 import { getCurrency } from './currencyPreference'
 import { getPreviousMonthKey as previousMonthKey } from './envelopes'
 import type { BudgetCategoryId, Transaction } from '../types/budget'
@@ -19,10 +19,10 @@ export function daysInMonth(monthKey: string): number {
 }
 
 function expensesOf(transactions: Transaction[], monthKey: string) {
-  return transactions.filter((transaction) => transaction.type === 'expense' && transaction.date.startsWith(monthKey))
+  return transactions.filter((transaction) => spentOn(transaction) > 0 && transaction.date.startsWith(monthKey))
 }
 
-/** Total sorti chaque jour du mois (index 0 = le 1er), sans déduire les remboursements. */
+/** Total dépensé chaque jour du mois (index 0 = le 1er), sans déduire les remboursements ni compter l'épargne. */
 export function dailyExpenses(transactions: Transaction[], monthKey: string): number[] {
   const totals = Array.from({ length: daysInMonth(monthKey) }, () => 0)
   for (const transaction of expensesOf(transactions, monthKey)) {

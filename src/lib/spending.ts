@@ -9,8 +9,10 @@ import type { BudgetCategoryId, Transaction } from '../types/budget'
  * de gonfler les revenus. Un revenu récurrent (loyer perçu, aide au logement)
  * reste un revenu.
  *
- * L'argent repris d'un objectif ou d'un fonds annule de même la mise de côté :
- * elle comptait comme une dépense, son retour n'est pas un revenu.
+ * Mettre de l'argent de côté n'est pas dépenser. Une sortie rangée en Épargne ou
+ * en Investissements, reliée à un objectif ou saisie à la main, compte à part
+ * (`sumSetAside`), jamais dans les dépenses. L'argent repris d'un objectif s'en
+ * déduit : ce n'est pas un revenu. Même règle dans le Hub.
  */
 const SPENDING_CATEGORIES: ReadonlySet<BudgetCategoryId> = new Set<BudgetCategoryId>([
   'groceries',
@@ -22,6 +24,10 @@ const SPENDING_CATEGORIES: ReadonlySet<BudgetCategoryId> = new Set<BudgetCategor
   'restaurant',
   'shopping',
 ])
+
+const SET_ASIDE_CATEGORIES: ReadonlySet<BudgetCategoryId> = new Set<BudgetCategoryId>(['savings', 'investment'])
+
+export const isSetAsideCategory = (category: BudgetCategoryId) => SET_ASIDE_CATEGORIES.has(category)
 
 type Movement = Pick<
   Transaction,
@@ -39,6 +45,16 @@ export const isSavingReturn = (movement: Omit<Movement, 'amount'>) =>
   movement.category === 'savings' &&
   Boolean(movement.linkedSavingGoalId || movement.linkedSinkingFundId || movement.savingRef)
 
+/** Argent mis de côté ou placé, ou repris d'une épargne. */
+export const isSetAside = (movement: Omit<Movement, 'amount'>) =>
+  (movement.type === 'expense' && isSetAsideCategory(movement.category)) || isSavingReturn(movement)
+
+/** Achat payé avec l'argent d'un objectif ou d'un fonds. */
+export const isPaidFromSavings = (movement: Omit<Movement, 'amount'>) =>
+  movement.type === 'expense' &&
+  !isSetAside(movement) &&
+  Boolean(movement.linkedSavingGoalId || movement.linkedSinkingFundId || movement.savingRef)
+
 export function isRefund(movement: Omit<Movement, 'amount'>) {
   if (movement.type !== 'income' || movement.isRecurring) return false
   if (isSavingReturn(movement)) return true
@@ -52,10 +68,17 @@ export const canBeRefunded = (movement: Pick<Transaction, 'type' | 'category'>) 
 export const incomeOf = (movement: Movement) =>
   movement.type === 'income' && !isRefund(movement) ? movement.amount : 0
 
-/** Négatif pour un remboursement. */
+/** Dépense réelle, sans l'argent mis de côté ; négatif pour un remboursement. */
 export function spentOn(movement: Movement) {
+  if (isSetAside(movement)) return 0
   if (movement.type === 'expense') return movement.amount
   return isRefund(movement) ? -movement.amount : 0
+}
+
+/** Mis de côté ou placé ; négatif pour l'argent repris. */
+export function setAsideOn(movement: Movement) {
+  if (!isSetAside(movement)) return 0
+  return movement.type === 'income' ? -movement.amount : movement.amount
 }
 
 const cents = (value: number) => Math.round(value * 100) / 100
@@ -63,6 +86,39 @@ export const sumIncome = (movements: Movement[]) =>
   cents(movements.reduce((total, movement) => total + incomeOf(movement), 0))
 export const sumSpent = (movements: Movement[]) =>
   cents(movements.reduce((total, movement) => total + spentOn(movement), 0))
+
+export type SetAside = {
+  /** Négatif quand on a repris plus qu'on n'a mis. */
+  total: number
+  /** Dont Investissements. */
+  invested: number
+}
+
+export function sumSetAside(movements: Movement[]): SetAside {
+  const sum = (list: Movement[]) => cents(list.reduce((total, movement) => total + setAsideOn(movement), 0))
+  return { total: sum(movements), invested: sum(movements.filter(({ category }) => category === 'investment')) }
+}
+
+/** Ce qui remplit le budget d'une catégorie : ses dépenses, ou ses versements pour l'épargne. */
+export const sumForBudget = (movements: Movement[]) => cents(sumSpent(movements) + sumSetAside(movements).total)
+
+/** Part des revenus qui n'a pas été dépensée, en % ; `null` sans revenu. L'argent mis de côté ne la baisse pas. */
+export const getSavingsRate = (income: number, spent: number): number | null =>
+  income > 0 ? Math.round(((income - spent) / income) * 100) : null
+
+/** Une phrase pour le résultat du mois. */
+export function describeMonthResult(income: number, spent: number): string {
+  if (income <= 0) return 'Aucun revenu noté ce mois-ci\u00a0: ajoutez-les pour les comparer à vos dépenses.'
+  if (cents(income - spent) < 0) return 'Vous avez dépensé plus que vos revenus enregistrés ce mois-ci.'
+  return 'Vos revenus couvrent vos dépenses du mois.'
+}
+
+export function movementLabel(movement: Omit<Movement, 'amount'>): string {
+  if (isSavingReturn(movement)) return 'Retour d’épargne'
+  if (isSetAside(movement)) return 'Mis de côté'
+  if (isRefund(movement)) return 'Remboursement'
+  return { income: 'Revenu', expense: 'Dépense', transfer: 'Virement' }[movement.type]
+}
 
 /** Dépense nette par catégorie ; une catégorie entièrement remboursée disparaît. */
 export function spentByCategory(movements: Movement[]): Map<BudgetCategoryId, number> {

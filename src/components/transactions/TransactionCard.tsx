@@ -1,10 +1,9 @@
-import { canBeRefunded, isRefund, isSavingReturn } from '../../lib/spending'
+import { canBeRefunded, isSetAside, movementLabel } from '../../lib/spending'
 import { Pencil, Trash2, Undo2 } from 'lucide-react'
 import type { Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 import {
   getTransactionCategory,
-  getTransactionTypeLabel,
   getTransactionDateLabel,
 } from './transactionsHelpers'
 
@@ -116,18 +115,20 @@ export function TransactionCard({
           <div className="text-left md:text-right">
             <p
               className={`text-lg font-black ${
-                isIncome
-                  ? 'text-emerald-700'
-                  : isExpense
-                    ? 'text-rose-700'
-                    : 'text-blue-700'
+                isSetAside(transaction)
+                  ? 'text-violet-700'
+                  : isIncome
+                    ? 'text-emerald-700'
+                    : isExpense
+                      ? 'text-rose-700'
+                      : 'text-blue-700'
               }`}
             >
               {amountLabel}
             </p>
 
             <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {isSavingReturn(transaction) ? 'Retour d’épargne' : isRefund(transaction) ? 'Remboursement' : getTransactionTypeLabel(transaction.type)}
+              {movementLabel(transaction)}
             </p>
           </div>
 

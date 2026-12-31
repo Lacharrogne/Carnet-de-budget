@@ -86,6 +86,7 @@ import { getFrequentTransactions } from '../lib/spendingHabits'
 import { localDateKey } from '../lib/dateKey'
 import { TransactionFormModal } from '../components/transactions/TransactionFormModal'
 import StatCard from '../components/ui/StatCard'
+import { SetAsideLine } from '../components/ui/SetAsideLine'
 import { getCurrency } from '../lib/currencyPreference'
 
 function NoAccountWarning() {
@@ -674,7 +675,7 @@ export default function TransactionsPage() {
             <StatCard
               title="Dépenses"
               value={formatCurrency(totals.expenses)}
-              description="Total des sorties d’argent"
+              description="Sans l’argent mis de côté"
               icon={<ArrowDownLeft className="h-5 w-5" />}
               variant="rose"
             />
@@ -687,6 +688,8 @@ export default function TransactionsPage() {
               variant="amber"
             />
           </section>
+
+          <SetAsideLine setAside={totals.setAside} />
 
           <section className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -739,6 +742,7 @@ export default function TransactionsPage() {
                   <option value="all">Tous les types</option>
                   <option value="income">Revenus</option>
                   <option value="expense">Dépenses</option>
+                  <option value="saved">Mis de côté</option>
                   <option value="transfer">Virements</option>
                 </select>
               </label>
@@ -880,6 +884,10 @@ export default function TransactionsPage() {
                   <p className="mt-1 text-sm font-bold text-slate-700">
                     {[
                       selection.expenses > 0 && `${formatCurrency(selection.expenses)} dépensés`,
+                      selection.setAside.total !== 0 &&
+                        `${formatCurrency(Math.abs(selection.setAside.total))} ${
+                          selection.setAside.total > 0 ? 'mis de côté' : 'repris de votre épargne'
+                        }`,
                       selection.income > 0 && `${formatCurrency(selection.income)} reçus`,
                       selection.transfers > 0 &&
                         `${selection.transfers} virement${selection.transfers > 1 ? 's' : ''}`,

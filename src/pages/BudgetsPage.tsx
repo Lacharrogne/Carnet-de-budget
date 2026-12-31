@@ -14,13 +14,12 @@ import {
 } from 'lucide-react'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import MonthSwitcher from '../components/layout/MonthSwitcher'
-import { getBudgetProgress } from '../lib/budgetProgress'
 import { getToAssign } from '../lib/envelopes'
 import { getAverageSpending } from '../lib/spendingHabits'
 import { useSaving } from '../hooks/useSaving'
 import { useBudgetData } from '../context/useBudgetData'
 import { useSelectedMonth } from '../context/useSelectedMonth'
-import { getBudgetUsages } from '../services/budgetStatsService'
+import { getBudgetTotals, getBudgetUsages } from '../services/budgetStatsService'
 import type { BudgetCategoryId } from '../types/budget'
 import { formatCurrency } from '../utils/formatCurrency'
 import StatCard from '../components/ui/StatCard'
@@ -97,17 +96,14 @@ export default function BudgetsPage() {
     return total + budget.limit
   }, 0)
 
-  const totalSpent = budgetUsages.reduce((total, budget) => {
-    return total + budget.spent
-  }, 0)
-
-  const total = getBudgetProgress(totalSpent, totalBudget)
+  // L'épargne a sa propre carte : ni « dépensé », ni alerte.
+  const spending = getBudgetTotals(budgetUsages)
+  const hasSavingBudget = spending.count < budgetUsages.length
+  const total = spending.progress
   const totalRemaining = total.remaining
   const isOverBudget = total.status === 'danger'
 
-  const alertsCount = budgetUsages.filter((budget) => {
-    return budget.status === 'warning' || budget.status === 'danger'
-  }).length
+  const alertsCount = spending.alerts.length
 
   const safeBudgets = budgetUsages.filter((budget) => budget.status === 'safe')
 
@@ -242,7 +238,7 @@ export default function BudgetsPage() {
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
                 {isNextMonth
                   ? 'Fixez vos limites à l’avance. Elles s’appliqueront dès le 1er, et le mois en cours ne change pas.'
-                  : 'Suivez vos limites par catégorie. Les budgets se mettent à jour automatiquement avec vos dépenses du mois. Les revenus et les virements internes ne comptent pas dans les budgets.'}
+                  : 'Suivez vos limites par catégorie. Les budgets se mettent à jour automatiquement avec vos dépenses du mois. Les revenus et les virements internes ne comptent pas dans les budgets. Le budget Épargne suit ce que vous mettez de côté.'}
               </p>
             </div>
 
@@ -309,20 +305,20 @@ export default function BudgetsPage() {
         </section>
       )}
 
-      {hasBudgets && !isNextMonth && (
+      {spending.count > 0 && !isNextMonth && (
         <>
           <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
             <StatCard
               title="Budget total"
-              value={formatCurrency(totalBudget)}
-              description="Limite prévue ce mois-ci"
+              value={formatCurrency(spending.limit)}
+              description={hasSavingBudget ? 'Limite prévue, sans l’épargne' : 'Limite prévue ce mois-ci'}
               icon={<PiggyBank className="h-5 w-5" />}
               variant="emerald"
             />
 
             <StatCard
               title="Dépensé"
-              value={formatCurrency(totalSpent)}
+              value={formatCurrency(spending.spent)}
               description="Dépenses suivies dans les budgets"
               icon={<ReceiptText className="h-5 w-5" />}
               variant="rose"
@@ -354,7 +350,7 @@ export default function BudgetsPage() {
                   </p>
 
                   <h2 className="mt-1 text-slate-950 text-2xl">
-                    {isOverBudget && totalBudget <= 0
+                    {isOverBudget && spending.limit <= 0
                       ? `Budget dépassé\u00a0: ${total.label}`
                       : `Budget utilisé à ${total.label}`}
                     </h2>
@@ -377,11 +373,11 @@ export default function BudgetsPage() {
                   <p className="mt-5 text-sm leading-6 text-slate-600">
                     Vous avez dépensé{' '}
                     <span className="tabular font-black text-slate-950">
-                      {formatCurrency(totalSpent)}
+                      {formatCurrency(spending.spent)}
                     </span>{' '}
                     sur un budget prévu de{' '}
                     <span className="tabular font-black text-slate-950">
-                      {formatCurrency(totalBudget)}
+                      {formatCurrency(spending.limit)}
                     </span>
                     . {isOverBudget ? 'Vous avez dépassé votre budget de' : 'Il vous reste donc'}{' '}
                     <span
@@ -476,6 +472,7 @@ export default function BudgetsPage() {
                   percentage={budget.percentage}
                   progressLabel={budget.label}
                   status={budget.status}
+                  isSetAside={budget.isSetAside}
                   average={getAverageSpending(transactions, budget.category.id, averageMonth)}
                   isNextMonth={isNextMonth}
                   monthKey={monthKey}

@@ -1,4 +1,4 @@
-import { sumSpent } from './spending'
+import { sumForBudget } from './spending'
 import type { BudgetCategoryId, Transaction } from '../types/budget'
 
 /** Ce que l'historique dit des habitudes : dépenses qui reviennent, moyenne par catégorie. */
@@ -65,7 +65,7 @@ export function getFrequentTransactions(
 export type SpendingAverage = { amount: number; months: number }
 
 /**
- * Dépense moyenne d'une catégorie sur les trois mois qui précèdent `monthKey`.
+ * Dépense moyenne (ou versement moyen, pour l'épargne) d'une catégorie sur les trois mois qui précèdent `monthKey`.
  * Un mois sans aucune transaction n'était pas suivi : il ne compte pas, sinon
  * il tirerait la moyenne vers le bas.
  */
@@ -83,7 +83,7 @@ export function getAverageSpending(
     const inMonth = transactions.filter((transaction) => transaction.date.startsWith(key))
     if (inMonth.length === 0) continue
     months += 1
-    total += sumSpent(inMonth.filter((transaction) => transaction.category === category))
+    total += sumForBudget(inMonth.filter((transaction) => transaction.category === category))
   }
 
   if (months === 0 || total <= 0) return null

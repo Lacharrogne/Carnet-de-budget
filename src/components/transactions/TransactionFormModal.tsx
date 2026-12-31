@@ -4,7 +4,7 @@ import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { FrequentTransaction } from '../../lib/spendingHabits'
 import { AccountPills, CategoryPills } from '../ui/ChoicePills'
 import { categoriesFor, fittingCategory } from '../../lib/movementCategories'
-import { isRefund, isSpendingCategory } from '../../lib/spending'
+import { isRefund, isSetAsideCategory, isSpendingCategory } from '../../lib/spending'
 import { SplitFields } from './SplitFields'
 import { FrequentTransactions } from './FrequentTransactions'
 import { budgetCategories } from '../../data/budgetCategories'
@@ -68,6 +68,12 @@ export function TransactionFormModal({
       ? budgetCategories.find((category) => category.id === suggestedCategory)
       : null
   const canTransfer = accounts.length >= 2
+  // Un livret ou un placement déjà noté ici : un virement y ferait monter le solde.
+  const canTransferTo = accounts.find(
+    ({ id, type }) =>
+      id !== formValues.accountId &&
+      type === (formValues.category === 'investment' ? 'investment' : 'savings'),
+  )
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose)
 
   function updateField<Field extends keyof TransactionFormValues>(
@@ -340,6 +346,19 @@ export function TransactionFormModal({
               Compté comme un remboursement&nbsp;: vos dépenses «&nbsp;
               {getTransactionCategory(formValues.category).name}&nbsp;» baissent, vos revenus ne
               changent pas.
+            </p>
+          )}
+
+          {formValues.type === 'expense' && isSetAsideCategory(formValues.category) && (
+            <p className="rounded-2xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm text-slate-800">
+              Compté dans «&nbsp;Mis de côté&nbsp;», pas dans vos dépenses.
+              {canSplit && canTransferTo && (
+                <>
+                  {' '}
+                  Si cet argent part vers «&nbsp;{canTransferTo.name}&nbsp;», choisissez plutôt
+                  «&nbsp;Virement&nbsp;»&nbsp;: le solde de ce compte montera aussi.
+                </>
+              )}
             </p>
           )}
 

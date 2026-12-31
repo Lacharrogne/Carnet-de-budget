@@ -112,18 +112,6 @@ export function getTransactionCategory(categoryId: BudgetCategoryId) {
   return getCategoryById(categoryId)
 }
 
-export function getTransactionTypeLabel(type: TransactionType) {
-  if (type === 'income') {
-    return 'Revenu'
-  }
-
-  if (type === 'expense') {
-    return 'Dépense'
-  }
-
-  return 'Virement'
-}
-
 export { parseAmount } from '../../lib/amounts'
 
 export function getTransactionDateLabel(date: string) {

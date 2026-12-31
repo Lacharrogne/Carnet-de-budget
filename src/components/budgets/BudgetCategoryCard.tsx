@@ -14,6 +14,7 @@ import {
   getBudgetStatusLabel,
   averageMarker,
   averageHint,
+  describeSavingBudget,
 } from './budgetsHelpers'
 
 export function BudgetCategoryCard({
@@ -27,6 +28,7 @@ export function BudgetCategoryCard({
   percentage,
   progressLabel,
   status,
+  isSetAside,
   average,
   monthKey,
   monthLabel,
@@ -44,6 +46,8 @@ export function BudgetCategoryCard({
   percentage: number
   progressLabel: string
   status: string
+  /** Épargne : un montant à atteindre, jamais un dépassement. */
+  isSetAside: boolean
   average: SpendingAverage | null
   monthKey: string
   monthLabel: string
@@ -127,7 +131,7 @@ export function BudgetCategoryCard({
           <span
             className={`shrink-0 rounded-full border px-3 py-1 text-sm font-black ${statusClasses.badge}`}
           >
-            {getBudgetStatusLabel(status)}
+            {isSetAside ? (remaining > 0 ? 'En cours' : 'Atteint') : getBudgetStatusLabel(status)}
           </span>
         )}
       </div>
@@ -136,7 +140,7 @@ export function BudgetCategoryCard({
         <div className="mt-6 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-stone-50 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Dépensé
+              {isSetAside ? 'Mis de côté' : 'Dépensé'}
             </p>
 
             <p className="tabular mt-2 text-2xl font-black text-slate-950">
@@ -146,14 +150,14 @@ export function BudgetCategoryCard({
 
           <div className="rounded-2xl bg-stone-50 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Restant
+              {isSetAside ? 'Reste à verser' : 'Restant'}
             </p>
 
             <p
               className={`tabular mt-2 text-2xl font-black ${statusClasses.remaining}`}
             >
-              {remaining >= 0
-                ? formatCurrency(remaining)
+              {remaining >= 0 || isSetAside
+                ? formatCurrency(Math.max(0, remaining))
                 : formatOutflow(remaining)}
             </p>
           </div>
@@ -167,7 +171,7 @@ export function BudgetCategoryCard({
           onChange={handleLimitInput}
           max={scale}
           marker={averageMarker(average)}
-          hint={averageHint(average)}
+          hint={averageHint(average, isSetAside)}
         />
       </div>
 
@@ -187,7 +191,9 @@ export function BudgetCategoryCard({
           </div>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            {status === 'danger'
+            {isSetAside
+              ? describeSavingBudget(remaining)
+              : status === 'danger'
               ? `Budget dépassé de ${formatCurrency(
                   Math.abs(remaining),
                 )}. Pensez à lever le pied sur cette catégorie le reste du mois.`
@@ -205,7 +211,7 @@ export function BudgetCategoryCard({
               to={categoryMonthLink(categoryId, monthKey)}
               className="mt-2 inline-block text-sm font-bold text-emerald-700 underline underline-offset-2"
             >
-              Voir ces dépenses
+              {isSetAside ? 'Voir ces versements' : 'Voir ces dépenses'}
             </Link>
           )}
         </div>
@@ -228,7 +234,7 @@ export function BudgetCategoryCard({
         <ConfirmActionModal
           eyebrow={`Budget de ${monthLabel}`}
           title={`Supprimer le budget ${name}\u00a0?`}
-          description={`Seule la limite de ${formatCurrency(limit)} est supprimée. Vos dépenses et vos autres budgets ne changent pas.`}
+          description={`Seule la limite de ${formatCurrency(limit)} est supprimée. ${isSetAside ? 'Vos versements' : 'Vos dépenses'} et vos autres budgets ne changent pas.`}
           confirmLabel="Supprimer"
           icon={<Trash2 className="h-5 w-5" />}
           onCancel={() => setIsConfirmingDelete(false)}

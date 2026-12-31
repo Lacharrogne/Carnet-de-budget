@@ -2,6 +2,7 @@ import { type ReactNode } from 'react'
 import { AlertTriangle, Lightbulb, PiggyBank } from 'lucide-react'
 import { type EndOfMonthForecast } from '../../lib/endOfMonth'
 import { type FinancialTip } from '../../services/financialTipsService'
+import { getSavingsRate } from '../../lib/spending'
 import type { Transaction } from '../../types/budget'
 
 export type StatVariant = 'emerald' | 'blue' | 'rose' | 'amber' | 'violet'
@@ -75,7 +76,7 @@ export function getFinancialHealth({
     tier = 'attention'
   }
 
-  const ratePercent = Math.round(savingsRate * 100)
+  const ratePercent = getSavingsRate(monthlyIncome, monthlyIncome - monthlyBalance) ?? 0
 
   const tierContent: Record<HealthTier, { label: string; message: string }> = {
     confortable: {

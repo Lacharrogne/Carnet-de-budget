@@ -48,7 +48,7 @@ describe('recherche et filtres des mouvements', () => {
   })
 
   it('additionne la sélection sans compter les virements', () => {
-    expect(sumMovements(list)).toEqual({ income: 2100, expenses: 854.5, net: 1245.5, transfers: 1 })
+    expect(sumMovements(list)).toEqual({ income: 2100, expenses: 854.5, net: 1245.5, setAside: { total: 0, invested: 0 }, transfers: 1 })
   })
 
   it('garde les filtres dans l’adresse, sans toucher au reste', () => {

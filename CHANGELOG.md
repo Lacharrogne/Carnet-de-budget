@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-31
 
+### Mettre de l’argent de côté n’est plus compté comme une dépense (#112)
+
+- **Ce qui change** : une sortie rangée en Épargne ou en Investissements, reliée à un objectif ou saisie à la main, compte dans une ligne « Mis de côté » (« dont X € investis »), jamais dans « Dépenses ». Même résultat sur l’accueil, l’analyse et ses graphiques, les transactions, le calendrier, la fin de mois, la note de santé financière, les conseils et les relevés CSV et PDF. Le taux d’épargne vaut (revenus - dépenses réelles) / revenus partout. Sans revenu noté, l’analyse invite à les ajouter au lieu d’écrire « Vous avez dépensé plus que vos revenus ».
+- **Pourquoi** : avec 2 000 € de revenus, 35,30 € de courses et 500 € mis de côté, le carnet affichait 535,30 € de dépenses et 73 % d’épargne au lieu de 98 %. Mettre de côté faisait baisser la note.
+- **À savoir** : le budget Épargne suit toujours les versements, mais il a sa propre lecture (« Mis de côté », « Reste à verser ») : il n’entre plus dans le « Dépensé » de la page Budgets et ne déclenche plus d’alerte. L’argent repris d’un objectif se déduit de « Mis de côté ». Rembourser une dette reste une dépense, les intérêts et dividendes restent un revenu, un virement vers un livret reste neutre et n’apparaît pas dans cette ligne. Une charge fixe d’épargne baisse le solde prévu en fin de mois sans être une dépense. Les totaux des mois passés changent à l’écran, aucune donnée n’est modifiée. Filtre « Mis de côté » ajouté à la page Transactions.
+
 ### L'argent d'un objectif ne disparaît plus, et un livret ne passe plus sous zéro (#111)
 
 - **Ce qui change** : supprimer un objectif ou un fonds qui contient de l'argent
