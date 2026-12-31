@@ -99,17 +99,6 @@ export async function editSavingGoal(goal: SavingGoal) {
   return mapSavingGoalFromRow(data as SavingGoalRow)
 }
 
-export async function removeSavingGoal(goalId: string) {
-  const { error } = await supabase
-    .from('saving_goals')
-    .delete()
-    .eq('id', goalId)
-
-  if (error) {
-    throw error
-  }
-}
-
 export async function fetchSinkingFunds(userId: string) {
   const { data, error } = await supabase
     .from('sinking_funds')
@@ -164,16 +153,5 @@ export async function editSinkingFund(fund: SinkingFund) {
   }
 
   return mapSinkingFundFromRow(data as SinkingFundRow)
-}
-
-export async function removeSinkingFund(fundId: string) {
-  const { error } = await supabase
-    .from('sinking_funds')
-    .delete()
-    .eq('id', fundId)
-
-  if (error) {
-    throw error
-  }
 }
 

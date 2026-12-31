@@ -55,6 +55,9 @@ export default function ModalAutoClose() {
         return
       }
 
+      // Une question posée par-dessus (`ConfirmActionModal`) se ferme seule, sans la fenêtre du dessous.
+      if (document.querySelector('.fixed.inset-0.z-\\[60\\]')) return
+
       const modals = Array.from(
         document.querySelectorAll<HTMLElement>('.fixed.inset-0.z-50'),
       )

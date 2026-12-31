@@ -1,4 +1,4 @@
-import { CalendarDays, Pencil, PiggyBank, Trash2 } from 'lucide-react'
+import { CalendarDays, HandCoins, Pencil, PiggyBank, Trash2 } from 'lucide-react'
 import type { SavingGoal } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 import {
@@ -11,12 +11,15 @@ export function GoalCard({
   goal,
   nowMs,
   onSaveRequest,
+  onUseRequest,
   onEditRequest,
   onDeleteRequest,
 }: {
   goal: SavingGoal
   nowMs: number
   onSaveRequest: (goal: SavingGoal) => void
+  /** Une fois atteint : reprendre ou dépenser l'argent. */
+  onUseRequest: (goal: SavingGoal) => void
   onEditRequest: (goal: SavingGoal) => void
   onDeleteRequest: (goal: SavingGoal) => void
 }) {
@@ -158,15 +161,25 @@ export function GoalCard({
       )}
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => onSaveRequest(goal)}
-          disabled={isCompleted}
-          className="pop-btn pop-btn-primary pop-btn-sm"
-        >
-          <PiggyBank className="h-4 w-4" />
-          Mettre de côté
-        </button>
+        {isCompleted ? (
+          <button
+            type="button"
+            onClick={() => onUseRequest(goal)}
+            className="pop-btn pop-btn-primary pop-btn-sm"
+          >
+            <HandCoins className="h-4 w-4" />
+            Utiliser cet argent
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onSaveRequest(goal)}
+            className="pop-btn pop-btn-primary pop-btn-sm"
+          >
+            <PiggyBank className="h-4 w-4" />
+            Mettre de côté
+          </button>
+        )}
 
         <button
           type="button"

@@ -8,6 +8,7 @@ import type {
   SinkingFund,
   Transaction,
 } from '../../types/budget'
+import type { SavedMovement } from '../../lib/movementSaver'
 import type { Debt } from '../../types/debt'
 import type { Investment } from '../../types/investment'
 
@@ -20,6 +21,7 @@ export type BudgetActionTools = {
   budgetOwnerId: string
 
   accounts: Account[]
+  transactions: Transaction[]
   recurringPayments: RecurringPayment[]
   savingGoals: SavingGoal[]
   sinkingFunds: SinkingFund[]
@@ -40,6 +42,10 @@ export type BudgetActionTools = {
 
   /** Note un mouvement, tout de suite ou dès que le réseau revient. */
   addMovement: (transaction: Transaction) => Promise<string>
+  /** Affiche les montants que la base vient d'enregistrer. */
+  showSavedAmounts: (saved: Pick<SavedMovement, 'accounts' | 'debts' | 'goals' | 'funds'>) => void
+  /** Relit le carnet, sans écran de chargement. */
+  reload: () => Promise<boolean>
   /** Mouvement lié à une dette ou une épargne ; `failure` ouvre le message d'échec. */
   createLinkedMovement: (transaction: Transaction, failure: string) => Promise<string>
 }

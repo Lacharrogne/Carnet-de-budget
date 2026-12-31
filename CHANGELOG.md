@@ -10,6 +10,33 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2026-12-31
+
+### L'argent d'un objectif ne disparaît plus, et un livret ne passe plus sous zéro (#111)
+
+- **Ce qui change** : supprimer un objectif ou un fonds qui contient de l'argent
+  venu d'un compte demande quoi en faire : le remettre sur le compte d'origine
+  (choix de départ), sur un autre compte, ou noter qu'il a été dépensé. Un
+  mouvement « Retour d'épargne » relié est noté, et le patrimoine ne change pas.
+  Un objectif atteint propose « Utiliser cet argent ». Un compte d'épargne ou
+  d'espèces ne peut plus devenir négatif : « Tout compléter » propose au plus ce
+  qu'il y a et dit pourquoi. Un compte courant peut passer à découvert, après une
+  question. « Mensualités prévues » compte aussi le montant conseillé des
+  objectifs datés. Échap, sur une question posée par-dessus une fenêtre, ne ferme
+  plus que la question.
+- **Pourquoi** : un livret de 300 € acceptait un versement de 500 € et passait à
+  -200 €. L'objectif supprimé, les 500 € sortaient du patrimoine alors que le
+  message disait que rien ne changeait.
+- **À savoir** : **la migration `0038` (vitrine-carnet) doit être exécutée avant
+  la mise en ligne**, sans elle la suppression échoue. « Il a été dépensé » note
+  un retour et un achat : le patrimoine baisse une seule fois, et la dépense
+  tombe dans une vraie catégorie. L'argent tapé à la main (« déjà mis de côté »)
+  dort encore sur un compte : il n'est jamais rendu. Après la suppression, la
+  mise de côté et son retour ne changent plus de montant et ne s'effacent plus,
+  sinon la somme réapparaîtrait ou disparaîtrait. Un retour se déduit des
+  dépenses du mois, comme un remboursement. Aucune donnée existante n'est
+  modifiée : les sommes perdues avant ce changement restent à traiter.
+
 ## 2026-12-29
 
 ### Ticket accueille les charges fixes vides (#110)

@@ -1,5 +1,6 @@
 import { readAllRows } from '../lib/readAllRows'
 import type { MovementAction, SavedMovement } from '../lib/movementSaver'
+import type { SavingKind } from '../lib/savings'
 import { supabase } from '../lib/supabaseClient'
 import type {
   BudgetCategoryId,
@@ -15,6 +16,7 @@ type TransactionRow = {
   linked_debt_id: string | null
   linked_saving_goal_id: string | null
   linked_sinking_fund_id: string | null
+  saving_ref?: string | null
   title: string
   amount: number | string
   type: TransactionType
@@ -36,6 +38,7 @@ function mapTransactionFromRow(row: TransactionRow): Transaction {
     linkedDebtId: row.linked_debt_id ?? undefined,
     linkedSavingGoalId: row.linked_saving_goal_id ?? undefined,
     linkedSinkingFundId: row.linked_sinking_fund_id ?? undefined,
+    savingRef: row.saving_ref ?? undefined,
     date: row.date,
     note: row.note ?? undefined,
     isRecurring: row.is_recurring,
@@ -162,5 +165,42 @@ export async function sendMovement(
     debts: debts ?? {},
     goals: goals ?? {},
     funds: funds ?? {},
+  }
+}
+
+export type ReleaseResult = {
+  /** `already` : rendu lors d'un envoi précédent. `changed` : la somme n'est plus celle annoncée. */
+  status: 'saved' | 'already' | 'changed' | 'missing'
+  transactions: Transaction[]
+  accounts: Record<string, number>
+  /** Ce qui reste dans l'objectif ou le fonds. */
+  current: number
+}
+
+/** Rend l'argent d'un objectif ou d'un fonds, puis le supprime si demandé : tout passe, ou rien (migration 0038). */
+export async function sendRelease(
+  ownerId: string,
+  request: { kind: SavingKind; id: string; amount: number; moves: Transaction[]; isDeleted: boolean },
+): Promise<ReleaseResult> {
+  const { data, error } = await supabase.rpc('release_savings', {
+    p_owner: ownerId,
+    p_kind: request.kind,
+    p_id: request.id,
+    p_amount: request.amount,
+    p_moves: request.moves.map((move) => ({ id: move.id, ...toColumns(move) })),
+    p_delete: request.isDeleted,
+  })
+
+  if (error) {
+    throw error
+  }
+
+  const result = data as Partial<Omit<ReleaseResult, 'transactions'>> & { transactions?: TransactionRow[] }
+
+  return {
+    status: result.status ?? 'saved',
+    transactions: (result.transactions ?? []).map(mapTransactionFromRow),
+    accounts: result.accounts ?? {},
+    current: Number(result.current ?? 0),
   }
 }

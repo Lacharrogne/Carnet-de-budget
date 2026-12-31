@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef } from 'react'
 const FOCUSABLE_SELECTOR =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
+/** Fenêtres ouvertes, la dernière au-dessus : elle seule répond au clavier. */
+const openPanels: HTMLElement[] = []
+
 /**
  * Accessibilité des fenêtres modales (boîtes de dialogue).
  *
@@ -36,6 +39,7 @@ export function useDialogA11y<T extends HTMLElement>(onClose: () => void) {
     const previousOverflow = document.body.style.overflow
 
     document.body.style.overflow = 'hidden'
+    openPanels.push(panel)
 
     const getFocusable = () =>
       Array.from(
@@ -51,6 +55,8 @@ export function useDialogA11y<T extends HTMLElement>(onClose: () => void) {
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (openPanels.at(-1) !== panel) return
+
       if (event.key === 'Escape') {
         event.stopPropagation()
         onCloseRef.current()
@@ -83,6 +89,7 @@ export function useDialogA11y<T extends HTMLElement>(onClose: () => void) {
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      openPanels.splice(openPanels.indexOf(panel), 1)
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }

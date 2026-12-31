@@ -1,3 +1,4 @@
+import { cents } from '../../lib/amounts'
 import { localDateKey } from '../../lib/dateKey'
 import { daysBetween } from '../../lib/reminders'
 import type { SavingGoal, SinkingFund } from '../../types/budget'
@@ -152,6 +153,17 @@ export function getDeadlinePlan(
   const monthlyNeeded = Math.ceil(remainingAmount / monthsLeft)
 
   return { isPast: false, daysLeft, monthsLeft, monthlyNeeded }
+}
+
+/** Mensualités des fonds, plus ce que chaque objectif daté demande pour être prêt à temps. */
+export function getMonthlyPlan(goals: SavingGoal[], funds: SinkingFund[], nowMs: number): number {
+  const forFunds = funds.reduce((total, fund) => total + fund.monthlyContribution, 0)
+  const forGoals = goals.reduce((total, goal) => {
+    const remaining = getRemainingAmount(goal.currentAmount, goal.targetAmount)
+    if (!goal.deadline || remaining <= 0) return total
+    return total + getDeadlinePlan(goal.deadline, remaining, nowMs).monthlyNeeded
+  }, 0)
+  return cents(forFunds + forGoals)
 }
 
 export function getSaveMoneyTargetTitle(target: SaveMoneyTarget) {

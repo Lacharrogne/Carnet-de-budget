@@ -18,6 +18,18 @@ const month = [
   move('transfer', 'transfer', 500),
 ]
 
+describe('argent repris d’une épargne', () => {
+  it('annule la mise de côté, sans gonfler les revenus', () => {
+    const saved = move('expense', 'savings', 300, { savingRef: 'g1' })
+    const back = move('income', 'savings', 300, { savingRef: 'g1' })
+    expect(isRefund(back)).toBe(true)
+    expect([sumSpent([...month, saved, back]), sumIncome([...month, back])]).toEqual([sumSpent(month), sumIncome(month)])
+    expect(isRefund({ ...back, savingRef: undefined, linkedSinkingFundId: 'f1' })).toBe(true)
+    // Les intérêts du livret restent un revenu.
+    expect(isRefund(move('income', 'savings', 12))).toBe(false)
+  })
+})
+
 describe('remboursements', () => {
   it('reconnaît un remboursement, pas un revenu', () => {
     expect(isRefund(month[2])).toBe(true)

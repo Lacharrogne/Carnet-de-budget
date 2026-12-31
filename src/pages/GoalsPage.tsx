@@ -10,7 +10,6 @@ import {
   PiggyBank,
   Plus,
   Target,
-  Trash2,
   TrendingUp,
   WalletCards,
 } from 'lucide-react'
@@ -19,6 +18,9 @@ import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
 import { useSaving } from '../hooks/useSaving'
+import { floorProblem, withinAccount } from '../lib/accountFloor'
+import { cents } from '../lib/amounts'
+import { getSavingSources, totalOf } from '../lib/savings'
 import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import type { SavingGoal, SinkingFund } from '../types/budget'
@@ -43,6 +45,7 @@ import {
   getGoalFormValues,
   getSinkingFundFormValues,
   parseAmount,
+  getMonthlyPlan,
   getProgress,
   getRemainingAmount,
   getSaveMoneyTargetTitle,
@@ -55,7 +58,10 @@ import { GoalFormModal } from '../components/goals/GoalFormModal'
 import { SinkingFundFormModal } from '../components/goals/SinkingFundFormModal'
 import { GoalCard } from '../components/goals/GoalCard'
 import { SinkingFundCard } from '../components/goals/SinkingFundCard'
+import { ReleaseSavingsModal } from '../components/goals/ReleaseSavingsModal'
 import StatCard from '../components/ui/StatCard'
+
+const itemOf = (target: SaveMoneyTarget) => (target.type === 'goal' ? target.goal : target.fund)
 
 export default function GoalsPage() {
   const { isSaving, save } = useSaving()
@@ -66,11 +72,11 @@ export default function GoalsPage() {
     addSavingGoal,
     updateSavingGoal,
     saveMoneyToGoalFromAccount,
-    deleteSavingGoal,
     addSinkingFund,
     updateSinkingFund,
     saveMoneyToSinkingFundFromAccount,
-    deleteSinkingFund,
+    transactions,
+    releaseSavings,
   } = useBudgetData()
   const accounts = openAccounts(allAccounts)
 
@@ -104,14 +110,15 @@ export default function GoalsPage() {
     setGoalFormValues(defaultGoalFormValues)
     setGoalFormError('')
   }
-  const [goalToDelete, setGoalToDelete] = useState<SavingGoal | null>(null)
+  /** Fenêtre « que devient cet argent » : pour supprimer, ou une fois l'objectif atteint. */
+  const [released, setReleased] = useState<{ target: SaveMoneyTarget; isDeleting: boolean } | null>(null)
+  const [isOverdraftAsked, setIsOverdraftAsked] = useState(false)
 
   const [isFundFormOpen, setIsFundFormOpen] = useState(false)
   const [fundFormValues, setFundFormValues] =
     useState<SinkingFundFormValues>(defaultSinkingFundFormValues)
   const [fundFormError, setFundFormError] = useState('')
   const [fundToEdit, setFundToEdit] = useState<SinkingFund | null>(null)
-  const [fundToDelete, setFundToDelete] = useState<SinkingFund | null>(null)
   const [showFundDraftNotice, setShowFundDraftNotice] = useState(false)
 
   const { clearDraft: clearFundDraft } = useFormDraft({
@@ -224,10 +231,7 @@ export default function GoalsPage() {
     0,
   )
 
-  const totalMonthlyContributions = sinkingFunds.reduce(
-    (total, fund) => total + fund.monthlyContribution,
-    0,
-  )
+  const monthlyPlan = getMonthlyPlan(savingGoals, sinkingFunds, nowMs)
 
   const globalSaved = totalSavedInGoals + totalSavedInFunds
   const globalTarget = totalGoalTargets + totalFundTargets
@@ -327,12 +331,16 @@ export default function GoalsPage() {
 
     setSaveMoneyFormValues({
       accountId: getDefaultAccountId(),
-      amount:
+      amount: withinAccount(
+        accounts.find((account) => account.id === getDefaultAccountId()),
         fund.monthlyContribution > 0 ? String(fund.monthlyContribution) : '',
+      ),
     })
 
     setSaveMoneyFormError('')
   }
+
+  const sourceAccount = accounts.find((account) => account.id === saveMoneyFormValues.accountId)
 
   function closeSaveMoneyModal() {
     clearFormDraft(SAVE_MONEY_DRAFT_KEY)
@@ -376,6 +384,26 @@ export default function GoalsPage() {
       return
     }
 
+    const problem = sourceAccount ? floorProblem([sourceAccount], [{ accountId: sourceAccount.id, amount: -amount }]) : ''
+    if (problem) {
+      setSaveMoneyFormError(problem)
+      return
+    }
+
+    setSaveMoneyFormError('')
+    if (sourceAccount && cents(sourceAccount.balance - amount) < 0) {
+      setIsOverdraftAsked(true)
+      return
+    }
+
+    await saveMoney()
+  }
+
+  async function saveMoney() {
+    if (!saveMoneyTarget) return
+    const amount = parseAmount(saveMoneyFormValues.amount)
+    const currentAmount = getSaveMoneyTargetCurrentAmount(saveMoneyTarget)
+    const targetAmount = getSaveMoneyTargetTargetAmount(saveMoneyTarget)
     const { accountId } = saveMoneyFormValues
     const isSaved = await save(
       () =>
@@ -423,7 +451,15 @@ export default function GoalsPage() {
       return
     }
 
-    if (currentAmount < 0 || currentAmount > targetAmount) {
+    const fromAccounts = goalToEdit ? totalOf(getSavingSources(goalToEdit, transactions)) : 0
+    if (currentAmount < fromAccounts) {
+      setGoalFormError(
+        `${formatCurrency(fromAccounts)} viennent de vos comptes : pour en reprendre, supprimez la mise de côté dans Transactions.`,
+      )
+      return
+    }
+
+    if (currentAmount < 0 || currentAmount > Math.max(targetAmount, fromAccounts)) {
       setGoalFormError(
         'Le montant déjà mis de côté doit être compris entre 0 et le montant cible.',
       )
@@ -472,7 +508,15 @@ export default function GoalsPage() {
       return
     }
 
-    if (currentAmount < 0 || currentAmount > targetAmount) {
+    const fromAccounts = fundToEdit ? totalOf(getSavingSources(fundToEdit, transactions)) : 0
+    if (currentAmount < fromAccounts) {
+      setFundFormError(
+        `${formatCurrency(fromAccounts)} viennent de vos comptes : pour en reprendre, supprimez la mise de côté dans Transactions.`,
+      )
+      return
+    }
+
+    if (currentAmount < 0 || currentAmount > Math.max(targetAmount, fromAccounts)) {
       setFundFormError(
         'Le montant déjà mis de côté doit être compris entre 0 et le montant cible.',
       )
@@ -500,24 +544,6 @@ export default function GoalsPage() {
     if (!isSaved) return
 
     closeFundForm()
-  }
-
-  function confirmDeleteGoal() {
-    if (!goalToDelete) {
-      return
-    }
-
-    deleteSavingGoal(goalToDelete.id)
-    setGoalToDelete(null)
-  }
-
-  function confirmDeleteFund() {
-    if (!fundToDelete) {
-      return
-    }
-
-    deleteSinkingFund(fundToDelete.id)
-    setFundToDelete(null)
   }
 
   return (
@@ -573,8 +599,8 @@ export default function GoalsPage() {
 
             <StatCard
               title="Mensualités prévues"
-              value={formatCurrency(totalMonthlyContributions)}
-              description="À mettre de côté chaque mois"
+              value={formatCurrency(monthlyPlan)}
+              description="Fonds et objectifs avec une date"
               icon={<Coins className="h-5 w-5" />}
               variant="amber"
             />
@@ -652,7 +678,8 @@ export default function GoalsPage() {
                 nowMs={nowMs}
                 onSaveRequest={openSaveMoneyForGoal}
                 onEditRequest={openEditGoalForm}
-                onDeleteRequest={setGoalToDelete}
+                onUseRequest={(item) => setReleased({ target: { type: 'goal', goal: item }, isDeleting: false })}
+                onDeleteRequest={(item) => setReleased({ target: { type: 'goal', goal: item }, isDeleting: true })}
               />
             ))
           ) : (
@@ -701,7 +728,8 @@ export default function GoalsPage() {
                 fund={fund}
                 onSaveRequest={openSaveMoneyForFund}
                 onEditRequest={openEditFundForm}
-                onDeleteRequest={setFundToDelete}
+                onUseRequest={(item) => setReleased({ target: { type: 'fund', fund: item }, isDeleting: false })}
+                onDeleteRequest={(item) => setReleased({ target: { type: 'fund', fund: item }, isDeleting: true })}
               />
             ))
           ) : (
@@ -763,31 +791,38 @@ export default function GoalsPage() {
         />
       )}
 
-      {goalToDelete && (
-        <ConfirmActionModal
-          eyebrow="Suppression"
-          title="Supprimer cet objectif ?"
-          description={`Vous êtes sur le point de supprimer «\u00a0${goalToDelete.title}\u00a0». Les mouvements déjà notés et vos soldes ne changent pas.`}
-          confirmLabel="Supprimer l’objectif"
-          cancelLabel="Annuler"
-          icon={<Trash2 className="h-5 w-5" />}
-          variant="danger"
-          onCancel={() => setGoalToDelete(null)}
-          onConfirm={confirmDeleteGoal}
+      {released && (
+        <ReleaseSavingsModal
+          target={released.target}
+          isDeleting={released.isDeleting}
+          sources={getSavingSources(itemOf(released.target), transactions)}
+          accounts={allAccounts}
+          onClose={() => setReleased(null)}
+          onConfirm={(amount, choice) =>
+            releaseSavings(released.target.type, itemOf(released.target).id, {
+              amount,
+              choice,
+              isDeleted: released.isDeleting,
+            })
+          }
         />
       )}
 
-      {fundToDelete && (
+      {isOverdraftAsked && sourceAccount && (
         <ConfirmActionModal
-          eyebrow="Suppression"
-          title="Supprimer ce fonds ?"
-          description={`Vous êtes sur le point de supprimer «\u00a0${fundToDelete.title}\u00a0». Les mouvements déjà notés et vos soldes ne changent pas.`}
-          confirmLabel="Supprimer le fonds"
-          cancelLabel="Annuler"
-          icon={<Trash2 className="h-5 w-5" />}
-          variant="danger"
-          onCancel={() => setFundToDelete(null)}
-          onConfirm={confirmDeleteFund}
+          eyebrow="Découvert"
+          title={`Passer ${sourceAccount.name} à découvert\u00a0?`}
+          description={`Après cette mise de côté, son solde sera de ${formatCurrency(
+            cents(sourceAccount.balance - parseAmount(saveMoneyFormValues.amount)),
+          )}.`}
+          confirmLabel="Mettre de côté quand même"
+          cancelLabel="Changer le montant"
+          variant="warning"
+          onCancel={() => setIsOverdraftAsked(false)}
+          onConfirm={() => {
+            setIsOverdraftAsked(false)
+            void saveMoney()
+          }}
         />
       )}
     </div>

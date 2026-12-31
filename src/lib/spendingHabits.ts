@@ -39,7 +39,7 @@ export function getFrequentTransactions(
   for (const transaction of transactions) {
     const { title, amount, type, category, accountId, date } = transaction
     if (type === 'transfer' || transaction.isRecurring) continue
-    if (transaction.linkedDebtId || transaction.linkedSavingGoalId || transaction.linkedSinkingFundId) continue
+    if (transaction.linkedDebtId || transaction.linkedSavingGoalId || transaction.linkedSinkingFundId || transaction.savingRef) continue
     if (date < since || date > today || !accountIds.includes(accountId)) continue
 
     const key = `${type}|${titleKey(title)}`

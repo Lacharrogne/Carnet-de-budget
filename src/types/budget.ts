@@ -50,6 +50,8 @@ export type Transaction = {
   linkedDebtId?: string
   linkedSavingGoalId?: string
   linkedSinkingFundId?: string
+  /** Objectif ou fonds supprimé dont l'argent a été rendu : son montant ne change plus. */
+  savingRef?: string
   date: string
   note?: string
   isRecurring?: boolean

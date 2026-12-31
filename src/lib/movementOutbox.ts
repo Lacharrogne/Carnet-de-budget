@@ -82,6 +82,16 @@ export function canWait(transaction: Transaction): boolean {
   )
 }
 
+/** Mouvements à afficher : ceux qui attendent d'être envoyés d'abord, les derniers notés en tête. */
+export function withWaitingMovements(transactions: Transaction[], waiting: OutboxEntry[]): Transaction[] {
+  if (waiting.length === 0) return transactions
+  const ids = new Set(waiting.map((entry) => entry.transaction.id))
+  return [
+    ...waiting.map((entry) => entry.transaction).reverse(),
+    ...transactions.filter((transaction) => !ids.has(transaction.id)),
+  ]
+}
+
 /** Soldes tels qu'ils seront une fois tout envoyé. */
 export function withWaitingBalances(accounts: Account[], entries: OutboxEntry[]): Account[] {
   const steps = entries.filter((entry) => !entry.isRefused).flatMap((entry) => entry.steps)

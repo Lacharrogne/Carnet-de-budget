@@ -2,6 +2,7 @@ import type { Account, SavingGoal, SinkingFund, Transaction } from '../types/bud
 import type { Debt } from '../types/debt'
 import type { Investment } from '../types/investment'
 import { cents } from './amounts'
+import { getSavingSources } from './savings'
 
 /** Patrimoine : le même calcul pour l'accueil, l'analyse et la page Patrimoine. */
 export type NetWorth = {
@@ -31,14 +32,9 @@ export function getSetAside(
   funds: SinkingFund[],
 ): number {
   const accountIds = new Set(accounts.map((account) => account.id))
-  const moved = new Map<string, number>()
-  for (const transaction of transactions) {
-    const target = transaction.linkedSavingGoalId ?? transaction.linkedSinkingFundId
-    if (!target || transaction.type !== 'expense' || !accountIds.has(transaction.accountId)) continue
-    moved.set(target, (moved.get(target) ?? 0) + transaction.amount)
-  }
+  const linked = transactions.filter(({ linkedSavingGoalId, linkedSinkingFundId }) => linkedSavingGoalId ?? linkedSinkingFundId)
   return sum([...goals, ...funds], (item) =>
-    Math.max(0, Math.min(item.currentAmount, moved.get(item.id) ?? 0)),
+    sum(getSavingSources(item, linked).filter(({ accountId }) => accountIds.has(accountId)), ({ amount }) => amount),
   )
 }
 
