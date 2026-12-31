@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { useAuth } from '../../context/useAuth'
 import { useDemoMode } from '../../context/DemoModeContext'
@@ -7,6 +7,9 @@ import AuthPage from '../../pages/AuthPage'
 export default function AuthGate({ children }: { children: ReactNode }) {
   const { user, isAuthLoading } = useAuth()
   const { isDemo } = useDemoMode()
+  // Se déconnecter n'est pas arriver en visiteur : pas d'invitation à créer un compte.
+  const [hadUser, setHadUser] = useState(false)
+  if (user && !hadUser) setHadUser(true)
 
   if (isAuthLoading) {
     return (
@@ -30,7 +33,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     if (isDemo) {
       return children
     }
-    return <AuthPage />
+    return <AuthPage isVisitor={!hadUser} />
   }
 
   return children

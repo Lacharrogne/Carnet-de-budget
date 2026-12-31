@@ -2,6 +2,7 @@ import { pausePush } from '../lib/push'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 
+import { acceptedTerms } from '../lib/terms'
 import { authErrorMessage } from '../lib/authErrors'
 import { forgetBudgetCopies } from '../lib/budgetCopy'
 import { readStoredSession, supabase } from '../lib/supabaseClient'
@@ -56,12 +57,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  /** À n'appeler qu'une fois les conditions acceptées dans le formulaire. */
   async function signUp(email: string, password: string) {
     setAuthError('')
 
     const { error } = await supabase.auth.signUp({
       email,
       password,
+      options: { data: acceptedTerms() },
     })
 
     if (error) {

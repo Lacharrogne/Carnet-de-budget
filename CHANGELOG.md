@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-31
 
+### Conditions à accepter à l'inscription, et une page réservée dit pourquoi (#114)
+
+- **Ce qui change** : créer un compte demande de cocher « J'accepte les conditions d'utilisation et la politique de confidentialité » ; la version acceptée part avec l'inscription. Un visiteur qui ouvre directement une page (objectifs, budgets, comptes…) voit à quoi elle sert et deux boutons identiques, « Créer mon carnet » et « J'ai déjà un compte ». La page demandée s'ouvre après connexion.
+- **Pourquoi** : le formulaire ne mentionnait pas les conditions, contrairement à celui de lescarnets.app, et un lien vers une page réservée menait à la connexion sans explication.
+- **À savoir** : la version vit dans `src/lib/terms.ts`, identique dans les 4 dépôts. La base note la date et refuse un compte sans acceptation une fois la migration `0039` (vitrine-carnet) passée. Les comptes créés avant n'ont pas d'acceptation enregistrée. Se déconnecter montre la connexion habituelle, pas cette explication.
+
 ### Le compte proposé est le bon : compte courant, jamais le livret créé en dernier (#113)
 
 - **Ce qui change** : dans tous les formulaires où l’on choisit un compte (mouvement, charge ou revenu fixe, remboursement de dette, mise de côté, import de relevé, argent d’un objectif rendu), le compte coché à l’ouverture est le dernier utilisé pour la même opération, sinon le premier compte courant, puis les espèces. Un livret ou un placement n’est jamais coché pour une sortie d’argent, sauf s’il est le seul compte. Un virement part du compte courant vers l’épargne. Les comptes courants sont en tête des listes.
