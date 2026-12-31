@@ -164,7 +164,11 @@ export function ReleaseSavingsModal({
               <p className="text-sm leading-6 text-slate-600">
                 {to === 'spent'
                   ? `Votre patrimoine baisse de ${formatCurrency(amount)}, le prix de l’achat.`
-                  : 'Votre patrimoine ne change pas. Un mouvement « Retour d’épargne » est noté dans vos transactions.'}
+                  : `Votre patrimoine ne change pas. ${
+                      to === 'origin' && sources.length > 1
+                        ? 'Un « Retour d’épargne » par compte est noté'
+                        : 'Un « Retour d’épargne » est noté'
+                    } dans vos transactions.`}
                 {!isDeleting && ` L’${kind === 'objectif' ? 'objectif' : 'épargne du fonds'} repart de ${formatCurrency(typed)}.`}
               </p>
             </>
