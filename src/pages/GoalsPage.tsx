@@ -21,6 +21,7 @@ import { useSaving } from '../hooks/useSaving'
 import { floorProblem, withinAccount } from '../lib/accountFloor'
 import { cents } from '../lib/amounts'
 import { getSavingSources, totalOf } from '../lib/savings'
+import { chooseAccounts } from '../lib/accountChoice'
 import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import type { SavingGoal, SinkingFund } from '../types/budget'
@@ -244,7 +245,7 @@ export default function GoalsPage() {
   }
 
   function getDefaultAccountId() {
-    return accounts[0]?.id ?? ''
+    return chooseAccounts('saving', accounts, { transactions }).accountId
   }
 
   function openGoalForm() {

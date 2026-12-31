@@ -1,4 +1,5 @@
-import type { Account } from '../../types/budget'
+import { chooseAccounts } from '../../lib/accountChoice'
+import type { Account, Transaction } from '../../types/budget'
 import type { Debt } from '../../types/debt'
 
 export type DebtFormValues = {
@@ -60,6 +61,7 @@ export function getDebtFormValues(debt: Debt): DebtFormValues {
 
 export function getDefaultRepaymentFormValues(
   accounts: Account[],
+  transactions: Transaction[],
   debt: Debt,
   presetAmount?: number,
 ): RepaymentFormValues {
@@ -71,7 +73,7 @@ export function getDefaultRepaymentFormValues(
     )
 
   return {
-    accountId: accounts[0]?.id ?? '',
+    accountId: chooseAccounts('debt', accounts, { transactions }).accountId,
     amount: String(defaultAmount),
   }
 }

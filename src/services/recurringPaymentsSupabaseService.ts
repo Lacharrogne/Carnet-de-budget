@@ -18,6 +18,7 @@ type RecurringPaymentRow = {
   type?: RecurringType | null
   // Migration 0030.
   settled_until?: string
+  created_at?: string
 }
 
 function mapRecurringPaymentFromRow(
@@ -33,6 +34,7 @@ function mapRecurringPaymentFromRow(
     isActive: row.is_active,
     type: row.type === 'income' ? 'income' : 'expense',
     settledUntil: row.settled_until,
+    createdAt: row.created_at,
   }
 }
 

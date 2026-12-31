@@ -32,7 +32,7 @@ import {
   recurringDraftHasContent,
   createRecurringPaymentId,
   getRecurringPaymentFormValues,
-  getDefaultFormValues,
+  defaultRecurringPaymentFormValues,
   normalizeFormValues,
   parseAmount,
   getDaysBeforePayment,
@@ -100,8 +100,8 @@ export default function RecurringPaymentsPage() {
 
   const [dismissedCandidateKeys, setDismissedCandidateKeys] = useState(readDismissedKeys)
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const [formValues, setFormValues] = useState<RecurringPaymentFormValues>(() =>
-    getDefaultFormValues(accounts),
+  const [formValues, setFormValues] = useState<RecurringPaymentFormValues>(
+    defaultRecurringPaymentFormValues,
   )
   const [formError, setFormError] = useState('')
   const [paymentToEdit, setPaymentToEdit] =
@@ -115,7 +115,7 @@ export default function RecurringPaymentsPage() {
   const hasAccounts = accounts.length > 0
   const shouldShowForm = hasAccounts && (isFormOpen || action === 'new')
   const formAccounts = openAccounts(allAccounts, [paymentToEdit?.accountId])
-  const displayedFormValues = normalizeFormValues(formValues, formAccounts)
+  const displayedFormValues = normalizeFormValues(formValues, formAccounts, allRecurringPayments)
 
   const { clearDraft } = useFormDraft({
     key: RECURRING_DRAFT_KEY,
@@ -125,7 +125,7 @@ export default function RecurringPaymentsPage() {
     hasContent: recurringDraftHasContent,
     ready: hasAccounts,
     onRestore: (draft) => {
-      setFormValues(normalizeFormValues(draft, accounts))
+      setFormValues(normalizeFormValues(draft, accounts, allRecurringPayments))
       setPaymentToEdit(null)
       setShowDraftNotice(true)
       setIsFormOpen(true)
@@ -135,7 +135,7 @@ export default function RecurringPaymentsPage() {
   const discardDraft = () => {
     clearDraft()
     setShowDraftNotice(false)
-    setFormValues(getDefaultFormValues(accounts))
+    setFormValues(defaultRecurringPaymentFormValues)
     setFormError('')
   }
 
@@ -224,7 +224,7 @@ export default function RecurringPaymentsPage() {
     }
 
     setPaymentToEdit(null)
-    setFormValues(getDefaultFormValues(accounts))
+    setFormValues(defaultRecurringPaymentFormValues)
     setFormError('')
     setIsFormOpen(true)
   }
@@ -250,7 +250,7 @@ export default function RecurringPaymentsPage() {
     setShowDraftNotice(false)
     setIsFormOpen(false)
     setPaymentToEdit(null)
-    setFormValues(getDefaultFormValues(accounts))
+    setFormValues(defaultRecurringPaymentFormValues)
     setFormError('')
 
     if (action === 'new') {
@@ -261,7 +261,7 @@ export default function RecurringPaymentsPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const currentFormValues = normalizeFormValues(formValues, accounts)
+    const currentFormValues = normalizeFormValues(formValues, formAccounts, allRecurringPayments)
     const title = currentFormValues.title.trim()
     const amount = parseAmount(currentFormValues.amount)
     const dayOfMonth = Number(currentFormValues.dayOfMonth)
@@ -588,6 +588,7 @@ export default function RecurringPaymentsPage() {
           formValues={displayedFormValues}
           formError={formError}
           accounts={formAccounts}
+          payments={allRecurringPayments}
           isEditing={Boolean(paymentToEdit)}
           showDraftNotice={showDraftNotice}
           onDiscardDraft={discardDraft}

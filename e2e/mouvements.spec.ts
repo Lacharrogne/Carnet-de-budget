@@ -657,6 +657,7 @@ test('un livret ne passe pas sous zéro, et l’objectif supprimé rend son arge
 
   await page.getByRole('button', { name: 'Mettre de côté' }).click()
   const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Livret A/ }).click()
   await expect(dialog).toContainText(/Il y a 300,00\s€ sur Livret A : c’est le maximum/)
   await dialog.getByRole('button', { name: /^Mettre les 300,00/ }).click()
   await submit(page).click()
@@ -772,4 +773,55 @@ test('sans revenu noté, mettre de côté n’est pas « dépenser plus que ses 
   await expect(page.locator('main')).toContainText(/Mis de côté.*?500,00\s€/s)
   await expect(page.locator('main')).toContainText('Aucun revenu noté ce mois-ci')
   await expect(page.locator('main')).not.toContainText('dépensé plus que vos revenus')
+})
+
+test('le compte proposé est un compte courant, jamais le livret créé en dernier', async ({ page, account }) => {
+  withGoal(account, 500)
+  const [livret, current] = account.tables.accounts
+  const JOINT_ID = '99999999-3333-4333-8333-333333333333'
+  account.tables.accounts = [livret, { ...current, id: JOINT_ID, name: 'Compte joint' }, current]
+  account.tables.debts = [{
+    id: '77777777-1111-4111-8111-111111111111', user_id: USER_ID, title: 'Prêt auto', emoji: '🚗', total_amount: 1000,
+    remaining_amount: 1000, monthly_payment: 100, interest_rate: 0, created_at: new Date().toISOString(),
+  }]
+  account.tables.transactions = [
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Achat sur livret', amount: 5, type: 'expense', category: 'other', account_id: LIVRET_ID, date: '2026-01-03', is_recurring: false },
+    { id: crypto.randomUUID(), user_id: USER_ID, title: 'Courses', amount: 45, type: 'expense', category: 'groceries', account_id: ACCOUNT_ID, date: '2026-01-02', is_recurring: false },
+  ]
+  const dialog = page.getByRole('dialog')
+  const group = (name: string) => dialog.getByRole('group', { name, exact: true })
+  const chosen = (name: string) => group(name).getByRole('button', { pressed: true })
+
+  // Dépense : le dernier compte courant utilisé. Liste : les comptes courants d'abord.
+  await page.goto('/transactions?action=new')
+  await expect(chosen('Compte')).toHaveText(/Compte courant/)
+  await expect(group('Compte').getByRole('button')).toHaveText([/Compte joint/, /Compte courant/, /Livret A/])
+
+  // Virement : du compte courant vers le livret, et l'inverse si on part du livret.
+  await dialog.getByRole('button', { name: 'Virement' }).click()
+  await expect(chosen('Compte source')).toHaveText(/Compte joint/)
+  await expect(chosen('Compte destination')).toHaveText(/Livret A/)
+  await group('Compte source').getByRole('button', { name: /Livret A/ }).click()
+  await expect(chosen('Compte destination')).toHaveText(/Compte joint/)
+
+  // Le compte choisi à la main sert la fois suivante, sans recharger la page.
+  await dialog.getByRole('button', { name: 'Dépense' }).click()
+  await group('Compte').getByRole('button', { name: /Compte joint/ }).click()
+  await dialog.getByLabel('Montant', { exact: true }).fill('12')
+  await dialog.getByLabel('Titre').fill('Pain')
+  await submit(page).click()
+  await expect(dialog).toHaveCount(0)
+  expect(account.rows('transactions').find((row) => row.title === 'Pain')).toMatchObject({ account_id: JOINT_ID })
+  await page.getByRole('button', { name: 'Ajouter : ouvrir le menu' }).click()
+  await page.getByRole('link', { name: /Nouvelle transaction/ }).click()
+  await expect(chosen('Compte')).toHaveText(/Compte joint/)
+
+  await page.goto('/recurrents?action=new')
+  await expect(chosen('Compte')).toHaveText(/Compte joint/)
+  await page.goto('/dettes')
+  await page.getByRole('button', { name: 'Rembourser' }).click()
+  await expect(chosen('Compte utilisé')).toHaveText(/Compte joint/)
+  await page.goto('/objectifs')
+  await page.getByRole('button', { name: 'Mettre de côté' }).click()
+  await expect(chosen('Compte source')).toHaveText(/Compte joint/)
 })
