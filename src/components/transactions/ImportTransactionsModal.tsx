@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FileUp, Upload, X } from 'lucide-react'
 
 import { budgetCategories } from '../../data/budgetCategories'
+import { chooseAccounts, sortAccounts } from '../../lib/accountChoice'
 import { hasFloor } from '../../lib/accountFloor'
 import {
   decodeCsv,
@@ -53,7 +54,7 @@ export default function ImportTransactionsModal({
   const [parsed, setParsed] = useState<ParsedCsv | null>(null)
   const [fileName, setFileName] = useState('')
   const [error, setError] = useState('')
-  const [accountId, setAccountId] = useState(accounts[0]?.id ?? '')
+  const [accountId, setAccountId] = useState(() => chooseAccounts('other', accounts).accountId)
 
   const [dateCol, setDateCol] = useState(-1)
   const [labelCol, setLabelCol] = useState(-1)
@@ -290,7 +291,7 @@ export default function ImportTransactionsModal({
                   onChange={(event) => setAccountId(event.target.value)}
                   className={SELECT_CLASS}
                 >
-                  {accounts.map((account) => (
+                  {sortAccounts(accounts).map((account) => (
                     <option key={account.id} value={account.id}>
                       {account.emoji} {account.name}
                     </option>

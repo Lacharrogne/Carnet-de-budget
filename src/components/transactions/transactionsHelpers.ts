@@ -6,6 +6,7 @@ import type {
   Transaction,
   TransactionType,
 } from '../../types/budget'
+import { chooseAccounts } from '../../lib/accountChoice'
 import type { SplitPart } from '../../lib/splitMovement'
 import { localDateKey } from '../../lib/dateKey'
 
@@ -42,23 +43,15 @@ export function createTransactionId() {
   return `transaction-${Date.now()}`
 }
 
-export function getFirstDestinationAccountId(
-  accounts: Account[],
-  sourceAccountId: string,
-) {
-  return accounts.find((account) => account.id !== sourceAccountId)?.id ?? ''
-}
-
-export function getDefaultFormValues(accounts: Account[]): TransactionFormValues {
-  const accountId = accounts[0]?.id ?? ''
-
+/** Formulaire vide. Le compte reste à remplir : `normalizeFormValues` le choisit à l'affichage. */
+export function getDefaultFormValues(): TransactionFormValues {
   return {
     title: '',
     amount: '',
     type: 'expense',
     category: 'groceries',
-    accountId,
-    toAccountId: getFirstDestinationAccountId(accounts, accountId),
+    accountId: '',
+    toAccountId: '',
     date: getTodayDate(),
     note: '',
     isRecurring: false,
@@ -74,20 +67,21 @@ export function transactionDraftHasContent(values: TransactionFormValues): boole
   )
 }
 
+/** Ajoute le compte proposé tant qu'aucun n'est choisi. */
 export function normalizeFormValues(
   values: TransactionFormValues,
   accounts: Account[],
-) {
+  transactions: Transaction[],
+): TransactionFormValues {
   if (values.accountId || accounts.length === 0) {
     return values
   }
 
-  return getDefaultFormValues(accounts)
+  return { ...values, ...chooseAccounts(values.type, accounts, { transactions }) }
 }
 
 export function getTransactionFormValues(
   transaction: Transaction,
-  accounts: Account[],
 ): TransactionFormValues {
   return {
     title: transaction.title,
@@ -95,9 +89,7 @@ export function getTransactionFormValues(
     type: transaction.type,
     category: transaction.category,
     accountId: transaction.accountId,
-    toAccountId:
-      transaction.toAccountId ??
-      getFirstDestinationAccountId(accounts, transaction.accountId),
+    toAccountId: transaction.toAccountId ?? '',
     date: transaction.date,
     note: transaction.note ?? '',
     isRecurring: transaction.isRecurring ?? false,

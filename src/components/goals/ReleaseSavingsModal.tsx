@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { Link } from 'react-router'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useSaving } from '../../hooks/useSaving'
+import { chooseAccounts } from '../../lib/accountChoice'
 import { isClosed, openAccounts } from '../../lib/closedAccounts'
 import { categoriesFor } from '../../lib/movementCategories'
 import { getMainAccountId, totalOf, type ReleaseChoice, type SavingSource } from '../../lib/savings'
@@ -43,7 +44,7 @@ export function ReleaseSavingsModal({
   // « Un autre compte » : celui d'origine n'y figure pas, sauf s'il y en a plusieurs.
   const others = canReturn && sources.length === 1 ? accounts.filter(({ id }) => id !== sources[0].accountId) : accounts
   const [to, setTo] = useState<ReleaseChoice['to']>(canReturn ? 'origin' : 'account')
-  const [accountId, setAccountId] = useState(others[0]?.id ?? mainAccountId)
+  const [accountId, setAccountId] = useState(() => chooseAccounts('other', others).accountId || mainAccountId)
   const [category, setCategory] = useState<BudgetCategoryId>('other')
   const [error, setError] = useState('')
 

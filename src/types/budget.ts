@@ -87,6 +87,8 @@ export type RecurringPayment = {
   type: RecurringType
   /** Réglée jusqu’à cette date (AAAA-MM-JJ). Absent tant que la migration 0030 n’est pas passée. */
   settledUntil?: string
+  /** Date de création, lue seulement : sert à retrouver la dernière charge ajoutée. */
+  createdAt?: string
 }
 
 export type SinkingFund = {

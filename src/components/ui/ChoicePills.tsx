@@ -1,4 +1,5 @@
 import { budgetCategories } from '../../data/budgetCategories'
+import { sortAccounts } from '../../lib/accountChoice'
 import type { Account, BudgetCategory, BudgetCategoryId } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 
@@ -83,7 +84,7 @@ export function AccountPills({
   return (
     <ChoicePills
       label={label}
-      choices={accounts.map((account) => ({
+      choices={sortAccounts(accounts).map((account) => ({
         id: account.id,
         emoji: account.emoji,
         name: account.name,

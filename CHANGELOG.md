@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2026-12-31
 
+### Le compte proposé est le bon : compte courant, jamais le livret créé en dernier (#113)
+
+- **Ce qui change** : dans tous les formulaires où l’on choisit un compte (mouvement, charge ou revenu fixe, remboursement de dette, mise de côté, import de relevé, argent d’un objectif rendu), le compte coché à l’ouverture est le dernier utilisé pour la même opération, sinon le premier compte courant, puis les espèces. Un livret ou un placement n’est jamais coché pour une sortie d’argent, sauf s’il est le seul compte. Un virement part du compte courant vers l’épargne. Les comptes courants sont en tête des listes.
+- **Pourquoi** : le carnet prenait le premier compte de la liste, donc le dernier créé. Après l’ajout d’un livret, chaque dépense partait du livret si on ne corrigeait pas.
+- **À savoir** : toute la règle est dans `chooseAccounts` (`src/lib/accountChoice.ts`). Si le dernier compte utilisé était un livret, c’est le dernier compte courant ou d’espèces utilisé qui est proposé. Avec un livret et un placement mais aucun compte courant, rien n’est coché pour une dépense : le formulaire demande de choisir. Les charges fixes confirmées ne changent pas le compte proposé pour les dépenses du quotidien. Un mouvement déjà enregistré garde son compte. Aucune donnée ni migration touchée.
+
 ### Mettre de l’argent de côté n’est plus compté comme une dépense (#112)
 
 - **Ce qui change** : une sortie rangée en Épargne ou en Investissements, reliée à un objectif ou saisie à la main, compte dans une ligne « Mis de côté » (« dont X € investis »), jamais dans « Dépenses ». Même résultat sur l’accueil, l’analyse et ses graphiques, les transactions, le calendrier, la fin de mois, la note de santé financière, les conseils et les relevés CSV et PDF. Le taux d’épargne vaut (revenus - dépenses réelles) / revenus partout. Sans revenu noté, l’analyse invite à les ajouter au lieu d’écrire « Vous avez dépensé plus que vos revenus ».

@@ -5,8 +5,10 @@ import { AccountPills, CategoryPills } from '../ui/ChoicePills'
 import { PopSlider } from '../ui/PopSlider'
 import { amountOf } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
-import type { Account } from '../../types/budget'
+import { followUse } from '../../lib/accountChoice'
+import type { Account, RecurringPayment, RecurringType } from '../../types/budget'
 import {
+  recurringUse,
   type RecurringPaymentFormValues,
 } from './recurringHelpers'
 
@@ -15,6 +17,7 @@ export function RecurringPaymentFormModal({
   formValues,
   formError,
   accounts,
+  payments,
   isEditing,
   showDraftNotice,
   onDiscardDraft,
@@ -26,6 +29,8 @@ export function RecurringPaymentFormModal({
   formValues: RecurringPaymentFormValues
   formError: string
   accounts: Account[]
+  /** Charges déjà notées, pour proposer le dernier compte utilisé. */
+  payments: RecurringPayment[]
   isEditing: boolean
   showDraftNotice: boolean
   onDiscardDraft: () => void
@@ -42,6 +47,16 @@ export function RecurringPaymentFormModal({
     onChange({
       ...formValues,
       [field]: value,
+    })
+  }
+
+  function updateType(type: RecurringType) {
+    onChange({
+      ...formValues,
+      type,
+      accountId: isEditing
+        ? formValues.accountId
+        : followUse(formValues.accountId, recurringUse(formValues.type), recurringUse(type), accounts, { payments }).accountId,
     })
   }
 
@@ -110,7 +125,7 @@ export function RecurringPaymentFormModal({
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => updateField('type', 'expense')}
+                onClick={() => updateType('expense')}
                 aria-pressed={!isIncome}
                 className={`rounded-2xl border px-4 py-3 text-sm font-bold transition ${
                   !isIncome
@@ -123,7 +138,7 @@ export function RecurringPaymentFormModal({
 
               <button
                 type="button"
-                onClick={() => updateField('type', 'income')}
+                onClick={() => updateType('income')}
                 aria-pressed={isIncome}
                 className={`rounded-2xl border px-4 py-3 text-sm font-bold transition ${
                   isIncome

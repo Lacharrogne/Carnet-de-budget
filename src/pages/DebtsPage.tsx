@@ -84,6 +84,7 @@ export default function DebtsPage() {
   const {
     accounts: allAccounts,
     debts,
+    transactions,
     clearBudgetError,
     addDebt,
     updateDebt,
@@ -254,7 +255,7 @@ export default function DebtsPage() {
 
     setDebtToRepay(debt)
     setRepaymentFormValues(
-      getDefaultRepaymentFormValues(accounts, debt, presetAmount),
+      getDefaultRepaymentFormValues(accounts, transactions, debt, presetAmount),
     )
     setRepaymentFormError('')
   }

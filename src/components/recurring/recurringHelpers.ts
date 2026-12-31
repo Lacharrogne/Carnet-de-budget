@@ -1,3 +1,4 @@
+import { chooseAccounts } from '../../lib/accountChoice'
 import { dueDateIn, isHandledIn, toDateKey } from '../../lib/recurringDue'
 import type {
   Account,
@@ -50,22 +51,19 @@ export function getRecurringPaymentFormValues(
   }
 }
 
-export function getDefaultFormValues(accounts: Account[]): RecurringPaymentFormValues {
-  return {
-    ...defaultRecurringPaymentFormValues,
-    accountId: accounts[0]?.id ?? '',
-  }
-}
+export const recurringUse = (type: RecurringType) => (type === 'income' ? 'recurringIncome' : 'recurringExpense')
 
+/** Ajoute le compte proposé tant qu'aucun n'est choisi. */
 export function normalizeFormValues(
   values: RecurringPaymentFormValues,
   accounts: Account[],
-) {
+  payments: RecurringPayment[],
+): RecurringPaymentFormValues {
   if (values.accountId || accounts.length === 0) {
     return values
   }
 
-  return getDefaultFormValues(accounts)
+  return { ...values, accountId: chooseAccounts(recurringUse(values.type), accounts, { payments }).accountId }
 }
 
 export { parseAmount } from '../../lib/amounts'

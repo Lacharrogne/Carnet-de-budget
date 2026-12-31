@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { FrequentTransaction } from '../../lib/spendingHabits'
 import { AccountPills, CategoryPills } from '../ui/ChoicePills'
+import { chooseAccounts, followUse } from '../../lib/accountChoice'
 import { categoriesFor, fittingCategory } from '../../lib/movementCategories'
 import { isRefund, isSetAsideCategory, isSpendingCategory } from '../../lib/spending'
 import { SplitFields } from './SplitFields'
@@ -11,12 +12,12 @@ import { budgetCategories } from '../../data/budgetCategories'
 import type {
   Account,
   BudgetCategoryId,
+  Transaction,
   TransactionType,
 } from '../../types/budget'
 import {
   getTransactionCategory,
   type TransactionFormValues,
-  getFirstDestinationAccountId,
 } from './transactionsHelpers'
 
 export function TransactionFormModal({
@@ -24,6 +25,7 @@ export function TransactionFormModal({
   formValues,
   formError,
   accounts,
+  transactions,
   isEditing,
   canSplit,
   showDraftNotice,
@@ -38,6 +40,8 @@ export function TransactionFormModal({
   formValues: TransactionFormValues
   formError: string
   accounts: Account[]
+  /** Historique, pour proposer le dernier compte utilisé. */
+  transactions: Transaction[]
   isEditing: boolean
   /** Faux pour un mouvement lié à une dette ou une épargne. */
   canSplit: boolean
@@ -93,16 +97,18 @@ export function TransactionFormModal({
       toAccountId:
         formValues.type === 'transfer' &&
         (!formValues.toAccountId || formValues.toAccountId === accountId)
-          ? getFirstDestinationAccountId(accounts, accountId)
+          ? chooseAccounts('transfer', accounts, { transactions }, accountId).toAccountId
           : formValues.toAccountId,
     })
   }
 
   function updateType(type: TransactionType) {
-    const accountId = formValues.accountId || accounts[0]?.id || ''
-
     onChange({
       ...formValues,
+      // Un mouvement déjà enregistré garde son compte.
+      ...(isEditing
+        ? chooseAccounts(type, accounts, { transactions }, formValues.accountId)
+        : followUse(formValues.accountId, formValues.type, type, accounts, { transactions })),
       type,
       category:
         type === 'income'
@@ -110,11 +116,6 @@ export function TransactionFormModal({
           : type === 'transfer'
             ? 'transfer'
             : 'groceries',
-      accountId,
-      toAccountId:
-        type === 'transfer'
-          ? getFirstDestinationAccountId(accounts, accountId)
-          : '',
       isRecurring: type === 'transfer' ? false : formValues.isRecurring,
       parts: [],
     })

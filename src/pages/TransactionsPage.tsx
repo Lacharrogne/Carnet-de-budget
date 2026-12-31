@@ -36,6 +36,7 @@ import Mipop from '../components/Mipop'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import ImportTransactionsModal from '../components/transactions/ImportTransactionsModal'
 import { useSaving } from '../hooks/useSaving'
+import { sortAccounts } from '../lib/accountChoice'
 import { openAccounts } from '../lib/closedAccounts'
 import { useBudgetData } from '../context/useBudgetData'
 import { useHolderFilter } from '../context/useHolderFilter'
@@ -155,7 +156,7 @@ export default function TransactionsPage() {
   const { key: locationKey, state: locationState } = useLocation()
   // « Ajouter un revenu », depuis la prévision de l'accueil.
   const [formValues, setFormValues] = useState<TransactionFormValues>(() => ({
-    ...getDefaultFormValues(accounts),
+    ...getDefaultFormValues(),
     ...(locationState?.isIncome ? { type: 'income', category: 'salary' } : {}),
   }))
   const [formError, setFormError] = useState('')
@@ -199,7 +200,7 @@ export default function TransactionsPage() {
     // recettes) passe avant un vieux brouillon : c'est l'intention du moment.
     const prefill = parseTransactionPrefill(searchParams)
     if (prefill) {
-      const defaults = getDefaultFormValues(accounts)
+      const defaults = getDefaultFormValues()
       // eslint-disable-next-line react-hooks/set-state-in-effect -- Pré-remplissage (lien) ou restauration d'un brouillon : dépend des comptes chargés de façon asynchrone, donc impossible en état initial. Protégé par une ref pour ne s'exécuter qu'une fois.
       setFormValues({
         ...defaults,
@@ -222,7 +223,7 @@ export default function TransactionsPage() {
 
     const draft = loadFormDraft<TransactionFormValues>(TRANSACTION_DRAFT_KEY)
     if (draft && transactionDraftHasContent(draft)) {
-      const values = normalizeFormValues(draft, accounts)
+      const values = normalizeFormValues(draft, accounts, allTransactions)
       setFormValues(
         values.type === 'transfer'
           ? values
@@ -232,7 +233,7 @@ export default function TransactionsPage() {
       setShowDraftNotice(true)
       setIsFormOpen(true)
     }
-  }, [accounts, searchParams, setSearchParams])
+  }, [accounts, allTransactions, searchParams, setSearchParams])
 
   // Sauvegarde continue du brouillon pendant la saisie d'un AJOUT (jamais en
   // édition d'une transaction existante).
@@ -248,7 +249,7 @@ export default function TransactionsPage() {
   const discardTransactionDraft = () => {
     clearFormDraft(TRANSACTION_DRAFT_KEY)
     setShowDraftNotice(false)
-    setFormValues(getDefaultFormValues(accounts))
+    setFormValues(getDefaultFormValues())
     setFormError('')
   }
 
@@ -285,7 +286,7 @@ export default function TransactionsPage() {
     transactionToEdit?.linkedSavingGoalId ||
     transactionToEdit?.linkedSinkingFundId
   )
-  const displayedFormValues = normalizeFormValues(formValues, formAccounts)
+  const displayedFormValues = normalizeFormValues(formValues, formAccounts, allTransactions)
 
   const totals = sumMovements(localTransactions)
 
@@ -381,14 +382,14 @@ export default function TransactionsPage() {
     }
 
     setTransactionToEdit(null)
-    setFormValues(getDefaultFormValues(accounts))
+    setFormValues(getDefaultFormValues())
     setFormError('')
     setIsFormOpen(true)
   }
 
   function openEditForm(transaction: Transaction) {
     setTransactionToEdit(transaction)
-    setFormValues(getTransactionFormValues(transaction, accounts))
+    setFormValues(getTransactionFormValues(transaction))
     setFormError('')
     setIsFormOpen(true)
 
@@ -401,12 +402,13 @@ export default function TransactionsPage() {
   function openRefundForm(transaction: Transaction) {
     setTransactionToEdit(null)
     setFormValues({
-      ...getDefaultFormValues(accounts),
+      ...getDefaultFormValues(),
       type: 'income',
       title: `Remboursement ${transaction.title}`,
       amount: transaction.amount.toFixed(2).replace('.', ','),
       category: transaction.category,
-      accountId: transaction.accountId,
+      // Compte clôturé depuis : celui des revenus est proposé à la place.
+      accountId: accounts.some(({ id }) => id === transaction.accountId) ? transaction.accountId : '',
     })
     setFormError('')
     setShowDraftNotice(false)
@@ -419,7 +421,7 @@ export default function TransactionsPage() {
     setShowDraftNotice(false)
     setIsFormOpen(false)
     setTransactionToEdit(null)
-    setFormValues(getDefaultFormValues(accounts))
+    setFormValues(getDefaultFormValues())
     setFormError('')
 
     if (action === 'new') {
@@ -430,7 +432,7 @@ export default function TransactionsPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const currentFormValues = normalizeFormValues(formValues, formAccounts)
+    const currentFormValues = normalizeFormValues(formValues, formAccounts, allTransactions)
     let title = currentFormValues.title.trim()
     const amount = parseAmount(currentFormValues.amount)
 
@@ -795,7 +797,7 @@ export default function TransactionsPage() {
                 className="pop-field mt-3 md:max-w-sm"
               >
                 <option value="">Tous les comptes</option>
-                {allAccounts.map((account) => (
+                {sortAccounts(allAccounts).map((account) => (
                   <option key={account.id} value={account.id}>
                     {account.emoji} {account.name}
                   </option>
@@ -988,6 +990,7 @@ export default function TransactionsPage() {
           formValues={displayedFormValues}
           formError={formError}
           accounts={formAccounts}
+          transactions={allTransactions}
           isEditing={Boolean(transactionToEdit)}
           canSplit={canSplit}
           showDraftNotice={showDraftNotice}
