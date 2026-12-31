@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router'
 import {
   Compass,
   Lock,
@@ -13,6 +14,9 @@ import {
 import { useAuth } from '../context/useAuth'
 import { useDemoMode } from '../context/DemoModeContext'
 import { VITRINE_URL } from '../config/subscription'
+import { accountReason } from '../lib/accountReasons'
+import { TERMS_NEEDED } from '../lib/terms'
+import { TermsCheckbox } from '../components/ui/TermsCheckbox'
 import BrandLogo from '../components/layout/BrandLogo'
 
 /** Posé par le mode démo quand on clique « Créer mon compte ». */
@@ -34,14 +38,19 @@ function readInitialMode(): AuthMode {
 
 type AuthMode = 'sign-in' | 'sign-up'
 
-export default function AuthPage() {
+export default function AuthPage({ isVisitor }: { isVisitor: boolean }) {
   const { signIn, signUp, authError, clearAuthError } = useAuth()
   const { enterDemo } = useDemoMode()
 
   const [mode, setMode] = useState<AuthMode>(readInitialMode)
   // Venu pour s'inscrire : sur téléphone, le formulaire passe avant la présentation.
   // Fixé à l'ouverture, pour que rien ne bouge en changeant d'onglet.
-  const [isFormFirst] = useState(mode === 'sign-up')
+  const { pathname } = useLocation()
+  const reason = isVisitor ? accountReason(pathname) : null
+  const [isFormFirst] = useState(mode === 'sign-up' || reason !== null)
+  // Page réservée ouverte sans compte : on dit pourquoi avant de montrer le formulaire.
+  const [isChoosing, setIsChoosing] = useState(mode === 'sign-in' && reason !== null)
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [formMessage, setFormMessage] = useState('')
@@ -51,6 +60,8 @@ export default function AuthPage() {
 
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode)
+    setIsChoosing(false)
+    setHasAcceptedTerms(false)
     setFormMessage('')
     clearAuthError()
   }
@@ -70,6 +81,11 @@ export default function AuthPage() {
 
     if (password.length < 6) {
       setFormMessage('Le mot de passe doit contenir au moins 6 caractères.')
+      return
+    }
+
+    if (!isSignIn && !hasAcceptedTerms) {
+      setFormMessage(TERMS_NEEDED)
       return
     }
 
@@ -156,6 +172,27 @@ export default function AuthPage() {
         </section>
 
         <section className={`animate-rise card-premium p-5 md:p-6 ${isFormFirst ? 'order-first lg:order-none' : ''}`}>
+          {isChoosing ? (
+            <div className="py-2 text-center">
+              <p className="text-4xl" aria-hidden="true">
+                📔
+              </p>
+              <h2 className="mt-3 text-2xl text-slate-950">{reason}</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Il faut un compte pour garder ce que vous notez ici. L’essai dure 14 jours, sans
+                carte bancaire. Après connexion, vous reviendrez ici.
+              </p>
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button type="button" onClick={() => switchMode('sign-up')} className="pop-btn pop-btn-primary pop-btn-lg">
+                  Créer mon carnet
+                </button>
+                <button type="button" onClick={() => switchMode('sign-in')} className="pop-btn pop-btn-primary pop-btn-lg">
+                  J’ai déjà un compte
+                </button>
+              </div>
+            </div>
+          ) : (
+          <>
           <div className="rounded-3xl bg-stone-50 p-2">
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -248,6 +285,10 @@ export default function AuthPage() {
               </a>
             )}
 
+            {!isSignIn && (
+              <TermsCheckbox checked={hasAcceptedTerms} onChange={setHasAcceptedTerms} />
+            )}
+
             {(formMessage || authError) && (
               <div
                 className={`rounded-2xl px-4 py-3 text-sm font-bold ${
@@ -262,7 +303,7 @@ export default function AuthPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (!isSignIn && !hasAcceptedTerms)}
               className="pop-btn pop-btn-primary w-full"
             >
               {isSignIn ? (
@@ -278,6 +319,8 @@ export default function AuthPage() {
                   : 'Créer mon compte'}
             </button>
           </form>
+          </>
+          )}
         </section>
       </div>
     </main>
