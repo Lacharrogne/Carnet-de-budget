@@ -1,5 +1,6 @@
 import { sumIncome, sumSetAside, sumSpent } from '../lib/spending'
-import { isHandledIn } from '../lib/recurringDue'
+import { dueDateIn, isHandledIn } from '../lib/recurringDue'
+import { getUpcoming, UPCOMING_DAYS } from '../lib/upcoming'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -35,6 +36,8 @@ import { EmptyCalendarGuide } from '../components/calendar/EmptyCalendarGuide'
 import { CalendarDayButton } from '../components/calendar/CalendarDayButton'
 import { CalendarItemCard } from '../components/calendar/CalendarItemCard'
 
+const UPCOMING_SHOWN = 6
+
 export default function CalendarPage() {
   const { accounts, transactions, recurringPayments } = useBudgetData()
   const { selectedHolder } = useHolderFilter()
@@ -59,6 +62,8 @@ export default function CalendarPage() {
   )
   const [selectedDateKey, setSelectedDateKey] = useState(getTodayKey())
 
+  const [showsAllUpcoming, setShowsAllUpcoming] = useState(false)
+
   const hasAccounts = accounts.length > 0
 
   const activeRecurringPayments = holderRecurringPayments.filter((payment) => {
@@ -81,7 +86,7 @@ export default function CalendarPage() {
   )
 
   const monthRecurringItems = plannedPayments.map((payment) => {
-    return createRecurringPaymentCalendarItem(payment, monthDate)
+    return createRecurringPaymentCalendarItem(payment, dueDateIn(payment, monthKey))
   })
 
   const selectedDayItems = [
@@ -93,25 +98,13 @@ export default function CalendarPage() {
     return secondItem.amount - firstItem.amount
   })
 
-  // En fin de mois, ce qui vient est surtout le mois suivant.
-  const nextMonthDate = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1)
-  const nextMonthKey = getMonthKey(nextMonthDate)
-
+  // Toujours à partir d'aujourd'hui, même quand un autre mois est affiché.
+  const upcoming = getUpcoming(activeRecurringPayments, holderTransactions, getTodayKey(), transactions)
   const upcomingItems = [
-    ...monthTransactions.map(createTransactionCalendarItem),
-    ...monthRecurringItems,
-    ...holderTransactions
-      .filter((transaction) => transaction.date.startsWith(nextMonthKey))
-      .map(createTransactionCalendarItem),
-    ...activeRecurringPayments
-      .filter((payment) => !isHandledIn(payment, nextMonthKey, transactions))
-      .map((payment) => createRecurringPaymentCalendarItem(payment, nextMonthDate)),
-  ]
-    .filter((item) => item.dateKey >= selectedDateKey)
-    .sort((firstItem, secondItem) => {
-      return firstItem.dateKey.localeCompare(secondItem.dateKey)
-    })
-    .slice(0, 6)
+    ...upcoming.movements.map(createTransactionCalendarItem),
+    ...upcoming.dues.map(({ payment, dueDate }) => createRecurringPaymentCalendarItem(payment, dueDate)),
+  ].sort((firstItem, secondItem) => firstItem.dateKey.localeCompare(secondItem.dateKey))
+  const shownUpcoming = showsAllUpcoming ? upcomingItems : upcomingItems.slice(0, UPCOMING_SHOWN)
 
   const calendarDays = getCalendarDays(
     monthDate,
@@ -299,6 +292,11 @@ export default function CalendarPage() {
             </span>
 
             <span className="flex items-center gap-2">
+              <span className="h-3 w-3 rounded-full border-[3px] border-emerald-500 bg-white" />
+              Remboursement
+            </span>
+
+            <span className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-full bg-rose-500" />
               Dépense
             </span>
@@ -378,6 +376,10 @@ export default function CalendarPage() {
                 <h2 className="mt-1 text-slate-950 text-2xl">
                   Prochains mouvements
                 </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Sur les {UPCOMING_DAYS} prochains jours
+                </p>
               </div>
 
               <div className="rounded-2xl bg-amber-50 p-3 text-amber-700">
@@ -387,7 +389,7 @@ export default function CalendarPage() {
 
             <div className="mt-6 space-y-3">
               {upcomingItems.length > 0 ? (
-                upcomingItems.map((item) => (
+                shownUpcoming.map((item) => (
                   <CalendarItemCard key={item.id} item={item} compact />
                 ))
               ) : (
@@ -423,6 +425,16 @@ export default function CalendarPage() {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {upcomingItems.length > UPCOMING_SHOWN && (
+                <button
+                  type="button"
+                  onClick={() => setShowsAllUpcoming(!showsAllUpcoming)}
+                  className="pop-btn pop-btn-secondary pop-btn-sm w-full"
+                >
+                  {showsAllUpcoming ? 'Montrer moins' : `Voir les ${upcomingItems.length} mouvements`}
+                </button>
               )}
             </div>
           </section>

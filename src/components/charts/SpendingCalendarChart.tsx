@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { SpendingCalendar } from '../../lib/chartData'
+import type { SpendingCalendar, SpendingDay } from '../../lib/chartData'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { EXPENSE_RAMP } from './chartColors'
 import ChartTooltip from './ChartTooltip'
@@ -12,6 +12,11 @@ import ChartTooltip from './ChartTooltip'
  */
 
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+
+function amountLabel({ amount, count }: SpendingDay) {
+  if (amount < 0) return `${formatCurrency(-amount)} remboursés`
+  return amount > 0 || count > 0 ? formatCurrency(amount) : 'Aucune dépense'
+}
 
 export default function SpendingCalendarChart({
   calendar,
@@ -59,7 +64,7 @@ export default function SpendingCalendarChart({
                   aria-label={
                     day.isFuture
                       ? undefined
-                      : `${dateLabel(day.day)} : ${day.amount > 0 ? formatCurrency(day.amount) : 'aucune dépense'}`
+                      : `${dateLabel(day.day)} : ${amountLabel(day)}`
                   }
                   className={`flex aspect-square items-center justify-center rounded-[6px] text-xs font-bold tabular-nums transition-transform ${
                     day.isFuture ? 'border border-dashed border-stone-300 text-stone-500' : 'text-slate-900 hover:scale-105'
@@ -78,7 +83,7 @@ export default function SpendingCalendarChart({
         {hovered && active && (
           <ChartTooltip x={((active.day + 0.5) / 7) * 100} y={((active.week + 0.6) / (rows + 0.6)) * 100}>
             <p className="tabular text-sm font-black text-slate-950">
-              {hovered.amount > 0 ? formatCurrency(hovered.amount) : 'Aucune dépense'}
+              {amountLabel(hovered)}
             </p>
             <p className="first-letter:uppercase">{dateLabel(hovered.day)}</p>
             {hovered.count > 1 && <p>{hovered.count} dépenses</p>}

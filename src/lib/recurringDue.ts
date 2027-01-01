@@ -47,6 +47,11 @@ export function dueDateIn(payment: Pick<RecurringPayment, 'dayOfMonth'>, monthKe
   return `${monthKey.slice(0, 7)}-${pad(Math.min(Math.max(payment.dayOfMonth, 1), lastDay))}`
 }
 
+/** Une charge créée le 31 n'existait pas le 1er : cette échéance n'est ni montrée, ni demandée. */
+function isBeforeCreation(payment: RecurringPayment, dueDate: string): boolean {
+  return payment.createdAt !== undefined && dueDate < toDateKey(new Date(payment.createdAt))
+}
+
 /** Identifiant du mouvement d'une échéance : toujours le même pour une charge et un mois. */
 export function movementIdFor(paymentId: string, dueDate: string): string {
   const month = Number(dueDate.slice(0, 7).replace('-', ''))
@@ -95,11 +100,10 @@ export function isHandledIn(
   monthKey: string,
   transactions: Transaction[],
 ): boolean {
+  const dueDate = dueDateIn(payment, monthKey)
+  if (isBeforeCreation(payment, dueDate)) return true
   if (payment.settledUntil === undefined) return false
-  return (
-    payment.settledUntil >= monthEnd(monthKey) ||
-    isNoted(payment, dueDateIn(payment, monthKey), transactions)
-  )
+  return payment.settledUntil >= dueDate || isNoted(payment, dueDate, transactions)
 }
 
 /** Ce qui doit encore passer ce mois-ci : à venir, ou en retard de confirmation. */
@@ -112,7 +116,7 @@ export function getExpectedThisMonth(
     if (!payment.isActive) return false
     const dueDate = dueDateIn(payment, today)
     if (payment.settledUntil === undefined) return dueDate > today
-    return dueDate > payment.settledUntil && !isHandledIn(payment, today, transactions)
+    return !isHandledIn(payment, today, transactions)
   })
 }
 
@@ -134,7 +138,7 @@ export function getDuePayments(
 
     const dates = months
       .map((monthKey) => dueDateIn(payment, monthKey))
-      .filter((date) => date > settledUntil && date <= today && !isNoted(payment, date, transactions))
+      .filter((date) => date > settledUntil && date <= today && !isBeforeCreation(payment, date) && !isNoted(payment, date, transactions))
     if (dates.length === 0) return []
     return [{ payment, dueDate: dates[0], laterCount: dates.length - 1 }]
   })

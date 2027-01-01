@@ -61,6 +61,9 @@ export function isRefund(movement: Omit<Movement, 'amount'>) {
   return isSpendingCategory(movement.category) || (movement.category === 'other' && saysRefund(movement.title))
 }
 
+/** Argent rendu sur une dépense : ce que l'écran appelle « Remboursement », sans les retours d'épargne. */
+export const isExpenseRefund = (movement: Omit<Movement, 'amount'>) => isRefund(movement) && !isSavingReturn(movement)
+
 /** Une dépense dont on peut noter le remboursement. */
 export const canBeRefunded = (movement: Pick<Transaction, 'type' | 'category'>) =>
   movement.type === 'expense' && (isSpendingCategory(movement.category) || movement.category === 'other')
@@ -116,7 +119,7 @@ export function describeMonthResult(income: number, spent: number): string {
 export function movementLabel(movement: Omit<Movement, 'amount'>): string {
   if (isSavingReturn(movement)) return 'Retour d’épargne'
   if (isSetAside(movement)) return 'Mis de côté'
-  if (isRefund(movement)) return 'Remboursement'
+  if (isExpenseRefund(movement)) return 'Remboursement'
   return { income: 'Revenu', expense: 'Dépense', transfer: 'Virement' }[movement.type]
 }
 

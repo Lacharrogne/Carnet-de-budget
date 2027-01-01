@@ -1,3 +1,4 @@
+import { isExpenseRefund } from '../../lib/spending'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CreditCard, Search, X } from 'lucide-react'
@@ -159,6 +160,7 @@ export default function GlobalSearch({ onClose }: Props) {
                       </span>
                       <span className="block text-xs text-slate-500">
                         {getTransactionDateLabel(transaction.date)} · {accountName(transaction.accountId)}
+                        {isExpenseRefund(transaction) && ' · Remboursement'}
                       </span>
                     </span>
                     <span

@@ -1,5 +1,5 @@
 import { getCategoryById } from '../../services/budgetStatsService'
-import { isSetAside } from '../../lib/spending'
+import { isExpenseRefund, isSetAside } from '../../lib/spending'
 import type { Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { getTransactionDateLabel } from '../stats/statsHelpers'
@@ -46,6 +46,7 @@ export function TransactionLine({ transaction }: { transaction: Transaction }) {
 
             <p className="mt-1 text-sm text-slate-500">
               {isTransfer ? 'Virement' : category.name} ·{' '}
+              {isExpenseRefund(transaction) && 'Remboursement · '}
               {getTransactionDateLabel(transaction.date)}
             </p>
           </div>
