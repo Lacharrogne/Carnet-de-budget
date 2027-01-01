@@ -180,7 +180,7 @@ export function DebtFormModal({
                 onChange={(event) =>
                   updateField('interestRate', event.target.value)
                 }
-                placeholder="Ex : 3.2"
+                placeholder="Ex : 3,2"
                 inputMode="decimal"
                 className="pop-field mt-2"
               />

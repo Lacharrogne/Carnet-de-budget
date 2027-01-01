@@ -1,3 +1,4 @@
+import { amountText } from '../../lib/amounts'
 import { getCategoryById } from '../../services/budgetStatsService'
 import type {
   Account,
@@ -85,7 +86,7 @@ export function getTransactionFormValues(
 ): TransactionFormValues {
   return {
     title: transaction.title,
-    amount: String(transaction.amount),
+    amount: amountText(transaction.amount),
     type: transaction.type,
     category: transaction.category,
     accountId: transaction.accountId,

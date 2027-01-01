@@ -1,3 +1,4 @@
+import { amountText } from '../../lib/amounts'
 import { chooseAccounts } from '../../lib/accountChoice'
 import type { Account, Transaction } from '../../types/budget'
 import type { Debt } from '../../types/debt'
@@ -52,10 +53,10 @@ export function getDebtFormValues(debt: Debt): DebtFormValues {
   return {
     title: debt.title,
     emoji: debt.emoji,
-    totalAmount: String(debt.totalAmount),
-    remainingAmount: String(debt.remainingAmount),
-    monthlyPayment: String(debt.monthlyPayment),
-    interestRate: String(debt.interestRate),
+    totalAmount: amountText(debt.totalAmount),
+    remainingAmount: amountText(debt.remainingAmount),
+    monthlyPayment: amountText(debt.monthlyPayment),
+    interestRate: String(debt.interestRate).replace('.', ','),
   }
 }
 
@@ -74,7 +75,7 @@ export function getDefaultRepaymentFormValues(
 
   return {
     accountId: chooseAccounts('debt', accounts, { transactions }).accountId,
-    amount: String(defaultAmount),
+    amount: amountText(defaultAmount),
   }
 }
 

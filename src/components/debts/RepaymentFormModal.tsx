@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
 import { AccountPills } from '../ui/ChoicePills'
 import { AmountSlider } from '../ui/AmountSlider'
-import { amountOf, formatMonths, monthsToCover } from '../../lib/amounts'
+import { amountOf, amountText, formatMonths, monthsToCover } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { Account } from '../../types/budget'
 import type { Debt } from '../../types/debt'
@@ -176,7 +176,7 @@ export function RepaymentFormModal({
               onClick={() =>
                 updateField(
                   'amount',
-                  String(Math.min(debt.monthlyPayment, debt.remainingAmount)),
+                  amountText(Math.min(debt.monthlyPayment, debt.remainingAmount)),
                 )
               }
               className="pop-btn pop-btn-secondary pop-btn-sm"
@@ -187,7 +187,7 @@ export function RepaymentFormModal({
             <button
               type="button"
               onClick={() =>
-                updateField('amount', String(debt.remainingAmount))
+                updateField('amount', amountText(debt.remainingAmount))
               }
               className="pop-btn pop-btn-danger pop-btn-sm"
             >

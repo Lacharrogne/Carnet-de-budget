@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Les centimes s'écrivent « 45,30 » dans les champs (#121)
+
+- **Ce qui change** : en modifiant une dépense, un placement, un compte, une dette, un objectif, une charge fixe ou un budget, le montant s'affiche « 45,30 » et « 270,50 ». Un montant rond reste « 300 ».
+- **Pourquoi** : le champ montrait « 45.3 », avec un point et un seul chiffre, alors que tout le reste de l'appli écrit 45,30 €.
+- **À savoir** : un montant placé dans un champ passe par `amountText` (`src/lib/amounts.ts`, testé), jamais par `String(montant)`. Le taux d'une dette prend aussi la virgule.
+
 ### Chaque page a son titre d'onglet (#120)
 
 - **Ce qui change** : l'onglet dit « Nom de la page · Carnet de budget », et le nom d'une dette quand on l'ouvre pour la modifier, la rembourser ou la supprimer.

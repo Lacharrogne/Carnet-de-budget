@@ -1,3 +1,4 @@
+import { amountText } from '../../lib/amounts'
 import type { Investment,InvestmentType } from '../../types/investment'
 
 export type InvestmentFormValues = {
@@ -42,8 +43,8 @@ export function getInvestmentFormValues(investment: Investment): InvestmentFormV
     emoji: investment.emoji,
     type: investment.type,
     platform: investment.platform,
-    investedAmount: String(investment.investedAmount),
-    currentValue: String(investment.currentValue),
+    investedAmount: amountText(investment.investedAmount),
+    currentValue: amountText(investment.currentValue),
     note: investment.note ?? '',
   }
 }

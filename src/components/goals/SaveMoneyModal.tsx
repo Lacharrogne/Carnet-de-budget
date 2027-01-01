@@ -4,7 +4,7 @@ import DraftNotice from '../ui/DraftNotice'
 import { AccountPills } from '../ui/ChoicePills'
 import { AmountSlider } from '../ui/AmountSlider'
 import { availableOn, withinAccount } from '../../lib/accountFloor'
-import { amountOf } from '../../lib/amounts'
+import { amountOf, amountText } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { Account } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
@@ -198,7 +198,7 @@ export function SaveMoneyModal({
 
               <button
                 type="button"
-                onClick={() => updateField('amount', String(maximum))}
+                onClick={() => updateField('amount', amountText(maximum))}
                 className="pop-btn pop-btn-secondary pop-btn-sm"
               >
                 {isShort ? `Mettre les ${formatCurrency(maximum)} disponibles` : 'Tout compléter'}
