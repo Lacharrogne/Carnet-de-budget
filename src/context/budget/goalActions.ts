@@ -255,7 +255,7 @@ export function createGoalActions({
     } catch (error) {
       console.error('Erreur lors de la création du fonds Supabase :', error)
       return fail(
-        `Impossible de créer ce fonds. ${saveAdvice(error)}`,
+        `Impossible de créer cette dépense à prévoir. ${saveAdvice(error)}`,
       )
     }
   }
@@ -280,7 +280,7 @@ export function createGoalActions({
     } catch (error) {
       console.error('Erreur lors de la modification du fonds Supabase :', error)
       return fail(
-        `Impossible de modifier ce fonds. ${saveAdvice(error)}`,
+        `Impossible de modifier cette dépense à prévoir. ${saveAdvice(error)}`,
       )
     }
   }
@@ -317,7 +317,7 @@ export function createGoalActions({
     } catch (error) {
       console.error('Erreur lors de la mise à jour du fonds Supabase :', error)
       setBudgetError(
-        `Impossible de mettre à jour ce fonds. ${saveAdvice(error)}`,
+        `Impossible de mettre à jour cette dépense à prévoir. ${saveAdvice(error)}`,
       )
     }
   }
@@ -334,7 +334,7 @@ export function createGoalActions({
     const fundToUpdate = sinkingFunds.find((fund) => fund.id === fundId)
 
     if (!fundToUpdate) {
-      return fail('Impossible de trouver ce fonds.')
+      return fail('Impossible de trouver cette dépense à prévoir.')
     }
 
     const accountToUpdate = accounts.find((account) => account.id === accountId)
@@ -348,7 +348,7 @@ export function createGoalActions({
     }
 
     if (fundToUpdate.currentAmount >= fundToUpdate.targetAmount) {
-      return fail('Ce fonds est déjà complet.')
+      return fail('La somme est déjà réunie.')
     }
 
     const amountToSave = Math.min(
@@ -364,7 +364,7 @@ export function createGoalActions({
       category: 'savings',
       accountId,
       date: getTodayDate(),
-      note: `Mise de côté liée au fonds "${fundToUpdate.title}".`,
+      note: `Mise de côté liée à la dépense à prévoir "${fundToUpdate.title}".`,
       isRecurring: false,
       linkedSinkingFundId: fundToUpdate.id,
     }

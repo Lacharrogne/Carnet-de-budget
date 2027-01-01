@@ -66,7 +66,7 @@ export function SinkingFundFormModal({
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="pop-eyebrow">
-                {isEditing ? 'Modification' : 'Nouveau fonds'}
+                {isEditing ? 'Modification' : 'Dépense à prévoir'}
               </p>
 
               <h2
@@ -74,13 +74,13 @@ export function SinkingFundFormModal({
                 className="mt-1 text-slate-950 text-2xl"
               >
                 {isEditing
-                  ? 'Modifier ce fonds d’amortissement'
-                  : 'Créer un fonds d’amortissement'}
+                  ? 'Modifier cette dépense à prévoir'
+                  : 'Prévoir une grosse dépense'}
               </h2>
 
               <p className="mt-1 text-sm text-slate-500">
-                Prévoyez une grosse dépense future avec une mise de côté
-                régulière.
+                Mettez un peu de côté chaque mois pour avoir la somme le moment
+                venu.
               </p>
             </div>
 
@@ -161,8 +161,8 @@ export function SinkingFundFormModal({
             restingValue={remaining > 0 ? remaining / 12 : 50}
             hint={
               remaining > 0 && months !== null
-                ? `Fonds complet dans ${formatMonths(months)} à ce rythme.`
-                : 'Indiquez le montant cible pour voir en combien de temps le fonds sera complet.'
+                ? `Somme réunie dans ${formatMonths(months)} à ce rythme.`
+                : 'Indiquez le montant cible pour voir en combien de temps la somme sera réunie.'
             }
           />
 
@@ -186,7 +186,7 @@ export function SinkingFundFormModal({
               disabled={isSaving}
               className="pop-btn pop-btn-primary"
             >
-              {isSaving ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Ajouter le fonds'}
+              {isSaving ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Ajouter cette dépense'}
             </button>
           </div>
         </form>

@@ -92,7 +92,7 @@ export function SinkingFundCard({
       <div className="mt-5">
         <div className="mb-2 flex items-center justify-between">
           <p className="text-sm font-bold text-slate-700">
-            Progression du fonds
+            Progression
           </p>
 
           <p className="text-sm font-black text-slate-500">{progress}&nbsp;%</p>

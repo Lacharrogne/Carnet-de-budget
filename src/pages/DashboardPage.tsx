@@ -261,7 +261,7 @@ export default function DashboardPage() {
       title: fund.title,
       currentAmount: fund.currentAmount,
       targetAmount: fund.targetAmount,
-      label: 'Fonds',
+      label: 'Dépense à prévoir',
     })),
   ]
     .filter((goal) => goal.currentAmount < goal.targetAmount)

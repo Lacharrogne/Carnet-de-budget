@@ -78,7 +78,7 @@ export function buildRelease({
 }): Transaction[] {
   const total = totalOf(sources)
   if (total <= 0) return []
-  const name = `${kind === 'goal' ? 'de l’objectif' : 'du fonds'} "${item.title}"`
+  const name = `${kind === 'goal' ? 'de l’objectif' : 'de la dépense à prévoir'} "${item.title}"`
   const common = {
     date,
     isRecurring: false,

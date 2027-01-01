@@ -11,10 +11,10 @@ export function saveAdvice(error: unknown): string {
   // Refus de la migration 0038.
   if (text.includes('compte_sous_zero')) return 'Un compte d’épargne ou d’espèces ne peut pas passer sous zéro.'
   if (text.includes('epargne_rendue')) {
-    return 'Cet argent a déjà été repris de l’objectif ou du fonds : supprimez d’abord le mouvement « Retour d’épargne ».'
+    return 'Cet argent a déjà été repris de l’objectif ou de la dépense à prévoir : supprimez d’abord le mouvement « Retour d’épargne ».'
   }
   if (text.includes('epargne_close')) {
-    return 'L’objectif ou le fonds a été supprimé et son argent rendu : changer ce mouvement fausserait vos comptes.'
+    return 'L’objectif ou la dépense à prévoir a été supprimé et l’argent rendu : changer ce mouvement fausserait vos comptes.'
   }
   if (/^(PGRST30\d|42501|401)$/.test(String(code)) || /jwt/i.test(text)) {
     return 'Votre session a expiré : rechargez la page, reconnectez-vous puis réessayez.'

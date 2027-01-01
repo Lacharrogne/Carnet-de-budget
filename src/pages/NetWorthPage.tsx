@@ -225,7 +225,7 @@ export default function NetWorthPage() {
 
               {worth.setAside > 0 && (
                 <CompositionBar
-                  label="Mis de côté (objectifs et fonds)"
+                  label="Mis de côté (objectifs et dépenses à prévoir)"
                   value={worth.setAside}
                   total={totalAssets}
                   colorClass="bg-emerald-500"
@@ -459,7 +459,7 @@ export default function NetWorthPage() {
         <div className="bg-white rounded-3xl shadow-sm p-5 md:p-6">
           <SectionHeader
             eyebrow="Argent réservé"
-            title="Objectifs et fonds"
+            title="Objectifs et grosses dépenses"
             icon={<Target className="h-5 w-5" />}
           />
 
@@ -480,7 +480,7 @@ export default function NetWorthPage() {
 
             <div className="rounded-2xl bg-emerald-50 p-5">
               <p className="text-sm font-semibold text-emerald-700">
-                Fonds d’amortissement
+                Grosses dépenses à prévoir
               </p>
 
               <p className="tabular mt-2 text-2xl font-black text-emerald-950">
@@ -488,7 +488,7 @@ export default function NetWorthPage() {
               </p>
 
               <p className="mt-2 text-sm text-emerald-800">
-                Argent prévu pour les dépenses futures.
+                Argent mis de côté pour les payer.
               </p>
             </div>
           </div>
