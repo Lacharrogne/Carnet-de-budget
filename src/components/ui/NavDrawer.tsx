@@ -1,5 +1,7 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+
+import DialogShell from './DialogShell'
 
 type NavDrawerProps = {
   onClose: () => void
@@ -10,38 +12,28 @@ type NavDrawerProps = {
 
 /** Tiroir du menu sur mobile, identique dans les trois carnets. */
 export default function NavDrawer({ onClose, brand, children }: NavDrawerProps) {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [onClose])
-
   return createPortal(
-    <div className="fixed inset-0 z-[90] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-      <button
-        type="button"
-        aria-label="Fermer le menu"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default bg-[#22183a]/50"
-      />
-
-      <div className="pop-drawer">
-        <div className="flex items-center justify-between gap-3">
-          {brand}
-          <button type="button" onClick={onClose} aria-label="Fermer le menu" className="pop-icon-button">
-            <MenuIcon isOpen />
-          </button>
-        </div>
-        {children}
+    <DialogShell
+      onClose={onClose}
+      label="Menu"
+      className="fixed inset-0 z-[90] lg:hidden"
+      backdropClassName="bg-[#22183a]/50"
+      panelClassName="pop-drawer"
+    >
+      <div className="flex items-center justify-between gap-3">
+        {brand}
+        <button
+          type="button"
+          data-dialog-focus
+          onClick={onClose}
+          aria-label="Fermer le menu"
+          className="pop-icon-button"
+        >
+          <MenuIcon isOpen />
+        </button>
       </div>
-    </div>,
+      {children}
+    </DialogShell>,
     document.body,
   )
 }
