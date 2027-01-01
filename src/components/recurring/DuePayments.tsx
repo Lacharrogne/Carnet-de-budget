@@ -5,6 +5,7 @@ import { useBudgetData } from '../../context/useBudgetData'
 import { useDemoMode } from '../../context/DemoModeContext'
 import { useSaving } from '../../hooks/useSaving'
 import { getDuePayments, toDateKey, type DuePayment } from '../../lib/recurringDue'
+import { isMonthly } from '../../lib/recurringFrequency'
 import { getCategoryById } from '../../services/budgetStatsService'
 import type { RecurringPayment } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
@@ -89,7 +90,7 @@ export function DuePayments({ payments }: { payments: RecurringPayment[] }) {
                     <p className="break-words font-black text-slate-950">{payment.title}</p>
                     <p className="text-sm text-slate-600">
                       {dayLabel(item.dueDate)} · {accountName(payment.accountId)}
-                      {item.laterCount > 0 && ` · puis ${item.laterCount} autre${item.laterCount > 1 ? 's' : ''} mois`}
+                      {item.laterCount > 0 && ` · puis ${item.laterCount} autre${item.laterCount > 1 ? 's' : ''} ${isMonthly(payment) ? 'mois' : `échéance${item.laterCount > 1 ? 's' : ''}`}`}
                     </p>
                     {lookalike && (
                       <p className="mt-1 text-sm font-bold text-slate-700">
@@ -158,12 +159,12 @@ export function DuePayments({ payments }: { payments: RecurringPayment[] }) {
                         onClick={() =>
                           run(
                             () => skipRecurringPayment(payment.id, item.dueDate),
-                            `${payment.title} : passé pour ce mois, rien n’a été ajouté.`,
+                            `${payment.title} : passé pour ${isMonthly(payment) ? 'ce mois' : 'cette fois'}, rien n’a été ajouté.`,
                           )
                         }
                         className="pop-btn pop-btn-secondary pop-btn-sm"
                       >
-                        Pas ce mois-ci
+                        {isMonthly(payment) ? 'Pas ce mois-ci' : 'Pas cette fois'}
                       </button>
                     </>
                   )}

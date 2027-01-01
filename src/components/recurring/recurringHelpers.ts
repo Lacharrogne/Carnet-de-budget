@@ -1,8 +1,10 @@
 import { chooseAccounts } from '../../lib/accountChoice'
-import { dueDateIn, isHandledIn, toDateKey } from '../../lib/recurringDue'
+import { getDuePayments, getNextDueDate, toDateKey } from '../../lib/recurringDue'
+import { isMonthly } from '../../lib/recurringFrequency'
 import type {
   Account,
   BudgetCategoryId,
+  RecurringFrequency,
   RecurringPayment,
   RecurringType,
   Transaction,
@@ -11,7 +13,10 @@ import type {
 export type RecurringPaymentFormValues = {
   title: string
   amount: string
+  frequency: RecurringFrequency
   dayOfMonth: string
+  /** Au-delà du mensuel : prochaine échéance, AAAA-MM-JJ. */
+  nextDueDate: string
   category: BudgetCategoryId
   accountId: string
   type: RecurringType
@@ -28,7 +33,9 @@ export function recurringDraftHasContent(
 export const defaultRecurringPaymentFormValues: RecurringPaymentFormValues = {
   title: '',
   amount: '',
+  frequency: 'monthly',
   dayOfMonth: '1',
+  nextDueDate: '',
   category: 'subscriptions',
   accountId: '',
   type: 'expense',
@@ -38,13 +45,21 @@ export function createRecurringPaymentId() {
   return `recurring-payment-${Date.now()}`
 }
 
+/** Échéance à montrer dans le formulaire : celle qui attend d'être confirmée, sinon la prochaine. */
+export function getOpenDueDate(payment: RecurringPayment, transactions: Transaction[], today = toDateKey(new Date())) {
+  return getDuePayments([payment], transactions, today)[0]?.dueDate ?? getNextDueDate(payment, transactions, today) ?? ''
+}
+
 export function getRecurringPaymentFormValues(
   payment: RecurringPayment,
+  transactions: Transaction[],
 ): RecurringPaymentFormValues {
   return {
     title: payment.title,
     amount: String(payment.amount),
+    frequency: payment.frequency ?? 'monthly',
     dayOfMonth: String(payment.dayOfMonth),
+    nextDueDate: isMonthly(payment) ? '' : getOpenDueDate(payment, transactions),
     category: payment.category,
     accountId: payment.accountId,
     type: payment.type,
@@ -68,14 +83,6 @@ export function normalizeFormValues(
 
 export { parseAmount } from '../../lib/amounts'
 
-export function getLastDayOfMonth(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
-}
-
-export function getSafeDayOfMonth(dayOfMonth: number, date: Date) {
-  return Math.min(dayOfMonth, getLastDayOfMonth(date))
-}
-
 /**
  * Jours avant le prochain passage ; un « 31 » tombe le dernier jour des mois courts.
  * Une échéance déjà notée ou passée (« C'est passé ») laisse la place à la suivante.
@@ -86,12 +93,7 @@ export function getDaysBeforePayment(
   now = new Date(),
 ) {
   const today = toDateKey(now)
-  const dueDates = Array.from({ length: 13 }, (_, index) =>
-    toDateKey(new Date(now.getFullYear(), now.getMonth() + index, 1)),
-  )
-    .filter((month) => !isHandledIn(payment, month, transactions))
-    .map((month) => dueDateIn(payment, month))
-  const next = dueDates.find((date) => date >= today) ?? today
+  const next = getNextDueDate(payment, transactions, today) ?? today
   return Math.round((Date.parse(next) - Date.parse(today)) / 86_400_000)
 }
 
@@ -106,5 +108,22 @@ export function getNextPaymentLabel(payment: RecurringPayment, transactions: Tra
     return 'Demain'
   }
 
+  // « Dans 213 jours » ne dit rien : une échéance lointaine s'écrit en date.
+  if (daysBeforePayment > 31 && !isMonthly(payment)) {
+    const date = new Date()
+    date.setDate(date.getDate() + daysBeforePayment)
+    return `Le ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(date).replace(/^1 /, '1er ')}`
+  }
+
   return `Dans ${daysBeforePayment} jours`
+}
+
+/** « Le 5 du mois », « Tous les ans, le 14 mars ». */
+export function getRhythmLabel(payment: RecurringPayment) {
+  const day = payment.dayOfMonth === 1 ? '1er' : payment.dayOfMonth
+  if (isMonthly(payment)) return `Le ${day} du mois`
+  if (payment.frequency === 'quarterly') return `Tous les 3 mois, le ${day}`
+  if (payment.frequency === 'semiannual') return `Tous les 6 mois, le ${day}`
+  const month = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(`${payment.firstDueDate}T12:00:00`))
+  return `Tous les ans, le ${day} ${month}`
 }

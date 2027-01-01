@@ -4,6 +4,10 @@ import DraftNotice from '../ui/DraftNotice'
 import { AccountPills, CategoryPills } from '../ui/ChoicePills'
 import { PopSlider } from '../ui/PopSlider'
 import { amountOf } from '../../lib/amounts'
+import { describeAmount, FREQUENCIES, getFrequency } from '../../lib/recurringFrequency'
+import { lastDueDate } from '../../lib/recurringForm'
+import { toDateKey } from '../../lib/recurringDue'
+import { formatCurrency } from '../../utils/formatCurrency'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { followUse } from '../../lib/accountChoice'
 import type { Account, RecurringPayment, RecurringType } from '../../types/budget'
@@ -39,6 +43,9 @@ export function RecurringPaymentFormModal({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
   const isIncome = formValues.type === 'income'
+  const isEveryMonth = formValues.frequency === 'monthly'
+  const amount = amountOf(formValues.amount)
+  const amountLabel = isEveryMonth ? 'Montant mensuel' : `Montant ${getFrequency(formValues.frequency).per}`
 
   function updateField<Field extends keyof RecurringPaymentFormValues>(
     field: Field,
@@ -98,8 +105,8 @@ export function RecurringPaymentFormModal({
 
               <p className="mt-1 text-sm text-slate-500">
                 {isIncome
-                  ? 'Salaire, aide ou tout revenu qui revient chaque mois.'
-                  : 'Abonnement, loyer, assurance ou prélèvement mensuel.'}
+                  ? 'Salaire, aide, prime : un revenu qui revient à date fixe.'
+                  : 'Abonnement, loyer, assurance, impôt : ce qui revient à date fixe.'}
               </p>
             </div>
 
@@ -166,37 +173,82 @@ export function RecurringPaymentFormModal({
             />
           </label>
 
+          <div role="group" aria-label="Fréquence">
+            <p className="text-sm font-bold text-slate-700">Fréquence</p>
+
+            <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+              {FREQUENCIES.map(({ id, name }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={formValues.frequency === id}
+                  onClick={() => updateField('frequency', id)}
+                  className={`rounded-2xl border px-3 py-3 text-sm font-bold transition ${
+                    formValues.frequency === id
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-stone-200 bg-stone-50 text-slate-500 hover:bg-stone-100'
+                  }`}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label>
-              <span className="text-sm font-bold text-slate-700">
-                Montant mensuel
-              </span>
+            <div>
+              <label className="block">
+                <span className="text-sm font-bold text-slate-700">{amountLabel}</span>
 
-              <input
-                value={formValues.amount}
-                onChange={(event) => updateField('amount', event.target.value)}
-                placeholder="Ex : 14"
-                inputMode="decimal"
-                aria-label="Montant mensuel en euros"
-                className="pop-field mt-2"
+                <input
+                  value={formValues.amount}
+                  onChange={(event) => updateField('amount', event.target.value)}
+                  placeholder={isEveryMonth ? 'Ex : 14' : 'Ex : 480'}
+                  inputMode="decimal"
+                  aria-label={`${amountLabel} en euros`}
+                  aria-describedby={isEveryMonth ? undefined : 'recurring-share'}
+                  className="pop-field mt-2"
+                />
+              </label>
+
+              {!isEveryMonth && (
+                <p id="recurring-share" className="tabular mt-2 text-sm text-slate-600">
+                  {amount !== null && amount > 0
+                    ? describeAmount({ amount, frequency: formValues.frequency }, formatCurrency)
+                    : 'Le montant d’un prélèvement, tel qu’il sort du compte.'}
+                </p>
+              )}
+            </div>
+
+            {isEveryMonth ? (
+              <PopSlider
+                label="Jour du mois"
+                value={amountOf(formValues.dayOfMonth)}
+                min={1}
+                max={31}
+                step={1}
+                format={(day) => (day === 1 ? 'le 1er' : `le ${day}`)}
+                onChange={(day) => updateField('dayOfMonth', String(day))}
+                text={{
+                  value: formValues.dayOfMonth,
+                  onChange: (day) => updateField('dayOfMonth', day),
+                  inputMode: 'numeric',
+                  placeholder: '1 à 31',
+                }}
               />
-            </label>
+            ) : (
+              <label className="block">
+                <span className="text-sm font-bold text-slate-700">Prochaine échéance</span>
 
-            <PopSlider
-              label="Jour du mois"
-              value={amountOf(formValues.dayOfMonth)}
-              min={1}
-              max={31}
-              step={1}
-              format={(day) => (day === 1 ? 'le 1er' : `le ${day}`)}
-              onChange={(day) => updateField('dayOfMonth', String(day))}
-              text={{
-                value: formValues.dayOfMonth,
-                onChange: (day) => updateField('dayOfMonth', day),
-                inputMode: 'numeric',
-                placeholder: '1 à 31',
-              }}
-            />
+                <input
+                  type="date"
+                  value={formValues.nextDueDate}
+                  max={lastDueDate(toDateKey(new Date()))}
+                  onChange={(event) => updateField('nextDueDate', event.target.value)}
+                  className="pop-field mt-2"
+                />
+              </label>
+            )}
           </div>
 
           <CategoryPills

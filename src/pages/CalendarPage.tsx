@@ -1,5 +1,6 @@
 import { sumIncome, sumSetAside, sumSpent } from '../lib/spending'
 import { dueDateIn, isHandledIn } from '../lib/recurringDue'
+import { fallsInMonth } from '../lib/recurringFrequency'
 import { getUpcoming, UPCOMING_DAYS } from '../lib/upcoming'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -85,8 +86,9 @@ export default function CalendarPage() {
     (payment) => !isHandledIn(payment, monthKey, transactions),
   )
 
-  const monthRecurringItems = plannedPayments.map((payment) => {
-    return createRecurringPaymentCalendarItem(payment, dueDateIn(payment, monthKey))
+  const monthRecurringItems = plannedPayments.flatMap((payment) => {
+    const dueDate = dueDateIn(payment, monthKey)
+    return dueDate === null ? [] : [createRecurringPaymentCalendarItem(payment, dueDate)]
   })
 
   const selectedDayItems = [
@@ -122,8 +124,9 @@ export default function CalendarPage() {
   const monthlyExpenses = sumSpent(monthTransactions)
   const setAside = sumSetAside(monthTransactions)
 
+  // Une charge annuelle ne compte que le mois où elle est prélevée, pour son vrai montant.
   const recurringAmount = activeRecurringPayments
-    .filter((payment) => payment.type !== 'income')
+    .filter((payment) => payment.type !== 'income' && fallsInMonth(payment, monthKey))
     .reduce((total, payment) => total + payment.amount, 0)
 
   function goToPreviousMonth() {
@@ -221,7 +224,7 @@ export default function CalendarPage() {
         <StatCard
           title="Charges fixes"
           value={formatCurrency(recurringAmount)}
-          description="Paiements récurrents actifs"
+          description="Prélevées ce mois-là"
           icon={<Repeat2 className="h-5 w-5" />}
           variant="amber"
         />

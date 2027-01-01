@@ -11,6 +11,7 @@ import {
   getCostPerSession,
   getMonthToDateRange,
 } from '../../lib/sessionCost'
+import { monthlyShare } from '../../lib/recurringFrequency'
 import type { RecurringPayment } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 
@@ -84,13 +85,13 @@ export default function SessionCostCard({ recurringPayments }: SessionCostCardPr
       <ul className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
         {memberships.map(({ payment, kind }) => {
           const sessions = countMatchingSessions(sports, kind)
-          const cost = getCostPerSession(payment.amount, sessions)
-          const nextCost = getCostPerSession(payment.amount, sessions + 1)
+          const cost = getCostPerSession(monthlyShare(payment), sessions)
+          const nextCost = getCostPerSession(monthlyShare(payment), sessions + 1)
 
           return (
             <li key={payment.id} className="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
               <p className="truncate text-sm font-bold text-stone-600">
-                {payment.title} · {formatCurrency(payment.amount)} / mois
+                {payment.title} · {formatCurrency(monthlyShare(payment))} / mois
               </p>
 
               {cost !== null ? (

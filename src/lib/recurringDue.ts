@@ -1,5 +1,6 @@
 import type { RecurringPayment, Transaction } from '../types/budget'
 import { cents } from './amounts'
+import { fallsInMonth } from './recurringFrequency'
 
 /**
  * Charges et revenus fixes dont le jour est passé et qu'il reste à noter.
@@ -41,8 +42,18 @@ export function monthEnd(key: string): string {
   return toDateKey(new Date(year, month, 0))
 }
 
-/** Jour de l'échéance dans un mois : un « 31 » tombe le dernier jour des mois courts. */
-export function dueDateIn(payment: Pick<RecurringPayment, 'dayOfMonth'>, monthKey: string): string {
+/** Une échéance peut être demandée jusqu'à deux ans à l'avance. */
+export const MAX_MONTHS_AHEAD = 24
+
+/**
+ * Jour de l'échéance dans un mois : un « 31 » (ou un 29 février) tombe le dernier
+ * jour des mois plus courts. `null` si la charge n'est pas prélevée ce mois-là.
+ */
+export function dueDateIn(
+  payment: Pick<RecurringPayment, 'dayOfMonth' | 'frequency' | 'firstDueDate'>,
+  monthKey: string,
+): string | null {
+  if (!fallsInMonth(payment, monthKey)) return null
   const lastDay = Number(monthEnd(monthKey).slice(8))
   return `${monthKey.slice(0, 7)}-${pad(Math.min(Math.max(payment.dayOfMonth, 1), lastDay))}`
 }
@@ -94,14 +105,14 @@ function isNoted(payment: RecurringPayment, dueDate: string, transactions: Trans
   )
 }
 
-/** Vrai si l'échéance de ce mois est traitée : ne plus la compter ni la montrer comme prévue. */
+/** Vrai si rien n'est à attendre ce mois-ci : échéance traitée, ou pas de prélèvement ce mois-là. */
 export function isHandledIn(
   payment: RecurringPayment,
   monthKey: string,
   transactions: Transaction[],
 ): boolean {
   const dueDate = dueDateIn(payment, monthKey)
-  if (isBeforeCreation(payment, dueDate)) return true
+  if (dueDate === null || isBeforeCreation(payment, dueDate)) return true
   if (payment.settledUntil === undefined) return false
   return payment.settledUntil >= dueDate || isNoted(payment, dueDate, transactions)
 }
@@ -115,9 +126,25 @@ export function getExpectedThisMonth(
   return payments.filter((payment) => {
     if (!payment.isActive) return false
     const dueDate = dueDateIn(payment, today)
+    if (dueDate === null) return false
     if (payment.settledUntil === undefined) return dueDate > today
     return !isHandledIn(payment, today, transactions)
   })
+}
+
+/** Prochain prélèvement à partir d'aujourd'hui, une fois écartés ceux déjà notés ou passés. */
+export function getNextDueDate(
+  payment: RecurringPayment,
+  transactions: Transaction[],
+  today: string,
+): string | null {
+  const [year, month] = today.split('-').map(Number)
+  for (let ahead = 0; ahead <= MAX_MONTHS_AHEAD + 12; ahead += 1) {
+    const monthKey = toDateKey(new Date(year, month - 1 + ahead, 1))
+    const dueDate = dueDateIn(payment, monthKey)
+    if (dueDate !== null && dueDate >= today && !isHandledIn(payment, monthKey, transactions)) return dueDate
+  }
+  return null
 }
 
 /** Une ligne par charge : sa plus ancienne échéance à noter, les plus anciennes d'abord. */
@@ -137,7 +164,7 @@ export function getDuePayments(
     if (!payment.isActive || settledUntil === undefined) return []
 
     const dates = months
-      .map((monthKey) => dueDateIn(payment, monthKey))
+      .flatMap((monthKey) => dueDateIn(payment, monthKey) ?? [])
       .filter((date) => date > settledUntil && date <= today && !isBeforeCreation(payment, date) && !isNoted(payment, date, transactions))
     if (dates.length === 0) return []
     return [{ payment, dueDate: dates[0], laterCount: dates.length - 1 }]

@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabaseClient'
 import type {
   BudgetCategoryId,
+  RecurringFrequency,
   RecurringPayment,
   RecurringType,
 } from '../types/budget'
@@ -19,6 +20,9 @@ type RecurringPaymentRow = {
   // Migration 0030.
   settled_until?: string
   created_at?: string
+  // Migration 0041.
+  frequency?: RecurringFrequency
+  first_due_date?: string | null
 }
 
 function mapRecurringPaymentFromRow(
@@ -35,8 +39,20 @@ function mapRecurringPaymentFromRow(
     type: row.type === 'income' ? 'income' : 'expense',
     settledUntil: row.settled_until,
     createdAt: row.created_at,
+    frequency: row.frequency,
+    firstDueDate: row.first_due_date ?? undefined,
   }
 }
+
+/**
+ * Sans la migration 0041, `frequency` reste inconnue et une charge mensuelle
+ * s'enregistre comme avant. Une charge annuelle est alors refusée par la base,
+ * jamais notée comme mensuelle.
+ */
+const timingOf = ({ frequency, firstDueDate }: RecurringPayment): Pick<RecurringPaymentRow, 'frequency' | 'first_due_date'> =>
+  frequency === undefined
+    ? {}
+    : { frequency, first_due_date: frequency === 'monthly' ? null : (firstDueDate ?? null) }
 
 /**
  * Vrai si l'erreur Supabase signale l'absence de la colonne `type`
@@ -92,6 +108,7 @@ export async function createRecurringPayment(
     category: payment.category,
     day_of_month: payment.dayOfMonth,
     is_active: payment.isActive,
+    ...timingOf(payment),
   }
 
   const { data, error } = await supabase
@@ -135,6 +152,7 @@ export async function editRecurringPayment(payment: RecurringPayment) {
     category: payment.category,
     day_of_month: payment.dayOfMonth,
     is_active: payment.isActive,
+    ...timingOf(payment),
   }
 
   const { data, error } = await supabase

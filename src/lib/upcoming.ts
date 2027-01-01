@@ -34,7 +34,10 @@ export function getUpcoming(
       .flatMap((payment) =>
         months
           .filter((monthKey) => !isHandledIn(payment, monthKey, allTransactions))
-          .map((monthKey) => ({ payment, dueDate: dueDateIn(payment, monthKey) })),
+          .flatMap((monthKey) => {
+            const dueDate = dueDateIn(payment, monthKey)
+            return dueDate === null ? [] : [{ payment, dueDate }]
+          }),
       )
       .filter(({ dueDate }) => isUpcoming(dueDate)),
   }

@@ -75,6 +75,8 @@ export type SavingGoal = {
 
 export type RecurringType = 'income' | 'expense'
 
+export type RecurringFrequency = 'monthly' | 'quarterly' | 'semiannual' | 'yearly'
+
 export type RecurringPayment = {
   id: string
   title: string
@@ -89,6 +91,10 @@ export type RecurringPayment = {
   settledUntil?: string
   /** Date de création, lue seulement : sert à retrouver la dernière charge ajoutée. */
   createdAt?: string
+  /** Migration 0041 ; absente, la charge est mensuelle. `amount` est le montant d'un prélèvement. */
+  frequency?: RecurringFrequency
+  /** Au-delà du mensuel : une échéance de départ, AAAA-MM-JJ. Les suivantes en découlent. */
+  firstDueDate?: string
 }
 
 export type SinkingFund = {

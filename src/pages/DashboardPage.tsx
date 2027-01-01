@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { sumIncome, sumSetAside, sumSpent } from '../lib/spending'
 import { TransactionLine } from '../components/transactions/TransactionLine'
 import { Link } from 'react-router'
@@ -40,7 +41,7 @@ import ChloeBust from '../components/playful/ChloeBust'
 import DailyReminder from '../components/playful/DailyReminder'
 import { getEndOfMonthForecast } from '../lib/endOfMonth'
 import { buildBudgetReminders } from '../lib/budgetReminders'
-import { buildTrialReminder } from '../lib/reminders'
+import { buildTrialReminder, readLastShownDay } from '../lib/reminders'
 import { useEntitlement } from '../hooks/useEntitlement'
 import { SUBSCRIPTION_HUB_URL } from '../config/subscription'
 import {
@@ -52,6 +53,7 @@ import {
 import { getProgress } from '../components/goals/goalsHelpers'
 import { HealthScoreCard } from '../components/dashboard/HealthScoreCard'
 import { dueDateIn, toDateKey } from '../lib/recurringDue'
+import { sumMonthlyShares } from '../lib/recurringFrequency'
 import { DuePayments } from '../components/recurring/DuePayments'
 import { SectionHeader } from '../components/ui/SectionHeader'
 import { ForecastCard } from '../components/dashboard/ForecastCard'
@@ -97,6 +99,8 @@ function TipCard({ tip }: { tip: FinancialTip }) {
 }
 
 export default function DashboardPage() {
+  // Lu à l'ouverture : afficher le rappel change ce jour, et le ferait disparaître aussitôt.
+  const [lastShownDay] = useState(readLastShownDay)
   const {
     accounts,
     transactions: allTransactions,
@@ -231,12 +235,7 @@ export default function DashboardPage() {
     return payment.isActive && payment.type !== 'income'
   })
 
-  const recurringMonthlyTotal = activeRecurringPayments.reduce(
-    (total, payment) => {
-      return total + payment.amount
-    },
-    0,
-  )
+  const recurringMonthlyTotal = sumMonthlyShares(activeRecurringPayments)
 
   const nextRecurringPayments = [...activeRecurringPayments]
     .sort((firstPayment, secondPayment) => {
@@ -329,6 +328,7 @@ export default function DashboardPage() {
       ),
       new Date(),
       formatCurrency,
+      { lastShownDay, transactions: allTransactions },
     ),
   ]
 

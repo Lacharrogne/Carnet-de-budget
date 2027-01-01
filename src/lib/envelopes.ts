@@ -1,4 +1,5 @@
 import { sumIncome } from './spending'
+import { fallsInMonth } from './recurringFrequency'
 import type { MonthlyBudget, RecurringPayment, Transaction } from '../types/budget'
 
 /**
@@ -29,7 +30,7 @@ export function getToAssign(
   const received = sumIncome(transactions.filter((transaction) => transaction.date.startsWith(monthKey)))
 
   const expected = recurringPayments
-    .filter((payment) => payment.isActive && payment.type === 'income')
+    .filter((payment) => payment.isActive && payment.type === 'income' && fallsInMonth(payment, monthKey))
     .reduce((total, payment) => total + Math.abs(payment.amount), 0)
 
   const assigned = monthlyBudgets
