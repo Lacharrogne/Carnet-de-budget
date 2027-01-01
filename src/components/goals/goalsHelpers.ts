@@ -1,4 +1,4 @@
-import { cents } from '../../lib/amounts'
+import { amountText, cents } from '../../lib/amounts'
 import { localDateKey } from '../../lib/dateKey'
 import { daysBetween } from '../../lib/reminders'
 import type { SavingGoal, SinkingFund } from '../../types/budget'
@@ -97,8 +97,8 @@ export function getGoalFormValues(goal: SavingGoal): GoalFormValues {
   return {
     title: goal.title,
     emoji: goal.emoji,
-    targetAmount: String(goal.targetAmount),
-    currentAmount: String(goal.currentAmount),
+    targetAmount: amountText(goal.targetAmount),
+    currentAmount: amountText(goal.currentAmount),
     deadline: goal.deadline ?? '',
   }
 }
@@ -107,9 +107,9 @@ export function getSinkingFundFormValues(fund: SinkingFund): SinkingFundFormValu
   return {
     title: fund.title,
     emoji: fund.emoji,
-    targetAmount: String(fund.targetAmount),
-    currentAmount: String(fund.currentAmount),
-    monthlyContribution: String(fund.monthlyContribution),
+    targetAmount: amountText(fund.targetAmount),
+    currentAmount: amountText(fund.currentAmount),
+    monthlyContribution: amountText(fund.monthlyContribution),
   }
 }
 

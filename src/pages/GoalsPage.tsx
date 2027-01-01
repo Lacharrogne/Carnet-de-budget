@@ -19,7 +19,7 @@ import { useFormDraft } from '../lib/useFormDraft'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
 import { useSaving } from '../hooks/useSaving'
 import { floorProblem, withinAccount } from '../lib/accountFloor'
-import { cents } from '../lib/amounts'
+import { amountText, cents } from '../lib/amounts'
 import { getSavingSources, totalOf } from '../lib/savings'
 import { chooseAccounts } from '../lib/accountChoice'
 import { openAccounts } from '../lib/closedAccounts'
@@ -334,7 +334,7 @@ export default function GoalsPage() {
       accountId: getDefaultAccountId(),
       amount: withinAccount(
         accounts.find((account) => account.id === getDefaultAccountId()),
-        fund.monthlyContribution > 0 ? String(fund.monthlyContribution) : '',
+        fund.monthlyContribution > 0 ? amountText(fund.monthlyContribution) : '',
       ),
     })
 

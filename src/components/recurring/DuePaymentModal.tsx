@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useSaving } from '../../hooks/useSaving'
-import { amountOf, roundCeiling } from '../../lib/amounts'
+import { amountOf, amountText, roundCeiling } from '../../lib/amounts'
 import { toDateKey, type DuePayment } from '../../lib/recurringDue'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { AmountSlider } from '../ui/AmountSlider'
@@ -23,7 +23,7 @@ export function DuePaymentModal({
   const { payment } = due
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose)
   const { isSaving, save } = useSaving()
-  const [amount, setAmount] = useState(String(payment.amount))
+  const [amount, setAmount] = useState(amountText(payment.amount))
   const [date, setDate] = useState(due.dueDate)
   const [error, setError] = useState('')
 

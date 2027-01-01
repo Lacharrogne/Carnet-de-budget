@@ -1,3 +1,4 @@
+import { amountText } from '../../lib/amounts'
 import { chooseAccounts } from '../../lib/accountChoice'
 import { getDuePayments, getNextDueDate, toDateKey } from '../../lib/recurringDue'
 import { isMonthly } from '../../lib/recurringFrequency'
@@ -56,7 +57,7 @@ export function getRecurringPaymentFormValues(
 ): RecurringPaymentFormValues {
   return {
     title: payment.title,
-    amount: String(payment.amount),
+    amount: amountText(payment.amount),
     frequency: payment.frequency ?? 'monthly',
     dayOfMonth: String(payment.dayOfMonth),
     nextDueDate: isMonthly(payment) ? '' : getOpenDueDate(payment, transactions),

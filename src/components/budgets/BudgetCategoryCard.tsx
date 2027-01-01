@@ -5,7 +5,7 @@ import { Trash2 } from 'lucide-react'
 import { categoryMonthLink } from '../../lib/movementFilter'
 import ConfirmActionModal from '../ui/ConfirmActionModal'
 import { AmountSlider } from '../ui/AmountSlider'
-import { amountOf, roundCeiling } from '../../lib/amounts'
+import { amountOf, amountText, roundCeiling } from '../../lib/amounts'
 import { type SpendingAverage } from '../../lib/spendingHabits'
 import type { BudgetCategoryId } from '../../types/budget'
 import { formatCurrency, formatOutflow } from '../../utils/formatCurrency'
@@ -57,7 +57,7 @@ export function BudgetCategoryCard({
   onDelete: (categoryId: BudgetCategoryId) => Promise<string>
 }) {
   const statusClasses = getBudgetStatusClasses(status)
-  const [limitInput, setLimitInput] = useState(String(limit))
+  const [limitInput, setLimitInput] = useState(amountText(limit))
   // Échelle fixée à l'ouverture : elle ne doit pas bouger sous le doigt.
   const [scale] = useState(() =>
     roundCeiling(Math.max(limit, spent, average?.amount ?? 0, 100) * 1.5),
@@ -89,7 +89,7 @@ export function BudgetCategoryCard({
       pendingSave.current = null
       lastSave.current = onLimitChange(categoryId, nextLimit).then((problem) => {
         // Refusé : on remontre le budget réellement enregistré.
-        if (problem) setLimitInput(String(limit))
+        if (problem) setLimitInput(amountText(limit))
       })
     }
     saveTimer.current = window.setTimeout(() => pendingSave.current?.(), 700)
@@ -104,7 +104,7 @@ export function BudgetCategoryCard({
     await lastSave.current
     const problem = await onDelete(categoryId)
     if (!problem) return
-    setLimitInput(String(limit))
+    setLimitInput(amountText(limit))
     setIsDeleting(false)
   }
 

@@ -1,3 +1,4 @@
+import { amountText } from '../../lib/amounts'
 import { Banknote, CreditCard, Landmark, TrendingUp } from 'lucide-react'
 import type {
   Account,
@@ -46,7 +47,7 @@ export function getAccountFormValues(account: Account): AccountFormValues {
   return {
     name: account.name,
     type: account.type,
-    balance: String(account.balance),
+    balance: amountText(account.balance),
     emoji: account.emoji,
     holder: account.holder ?? '',
   }

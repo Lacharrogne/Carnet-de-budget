@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { amountOf, amountStep, roundCeiling } from '../../lib/amounts'
+import { amountOf, amountStep, amountText, roundCeiling } from '../../lib/amounts'
 import { LONG_RANGE_CURVE, type SliderZone } from '../../lib/sliderValues'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { PopSlider } from './PopSlider'
@@ -40,7 +40,7 @@ export function AmountSlider({
       curve={LONG_RANGE_CURVE}
       restingValue={restingValue}
       format={formatCurrency}
-      onChange={(next) => onChange(String(next))}
+      onChange={(next) => onChange(amountText(next))}
       marker={marker}
       zone={zone}
       hint={hint}

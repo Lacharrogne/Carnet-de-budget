@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { parseAmount } from '../../lib/amounts'
+import { amountText, parseAmount } from '../../lib/amounts'
 import { Pencil, Trash2 } from 'lucide-react'
 import type { Investment } from '../../types/investment'
 import { formatCurrency } from '../../utils/formatCurrency'
@@ -23,7 +23,7 @@ export function InvestmentCard({
   onDeleteRequest: (investment: Investment) => void
 }) {
   const [currentValueInput, setCurrentValueInput] = useState(
-    String(investment.currentValue),
+    amountText(investment.currentValue),
   )
 
   const gain = getInvestmentGain(investment)
@@ -35,7 +35,7 @@ export function InvestmentCard({
     const nextValue = parseAmount(currentValueInput)
 
     if (!Number.isFinite(nextValue) || nextValue < 0) {
-      setCurrentValueInput(String(investment.currentValue))
+      setCurrentValueInput(amountText(investment.currentValue))
       return
     }
 
@@ -44,13 +44,13 @@ export function InvestmentCard({
 
   function increaseValue() {
     const nextValue = investment.currentValue + 50
-    setCurrentValueInput(String(nextValue))
+    setCurrentValueInput(amountText(nextValue))
     onCurrentValueChange(investment.id, nextValue)
   }
 
   function decreaseValue() {
     const nextValue = Math.max(investment.currentValue - 50, 0)
-    setCurrentValueInput(String(nextValue))
+    setCurrentValueInput(amountText(nextValue))
     onCurrentValueChange(investment.id, nextValue)
   }
 

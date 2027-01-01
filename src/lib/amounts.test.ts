@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { amountOf, amountStep, cents, formatMonths, monthsToCover, parseAmount, parseDecimal, roundCeiling } from './amounts'
+import { amountOf, amountStep, amountText, cents, formatMonths, monthsToCover, parseAmount, parseDecimal, roundCeiling } from './amounts'
 
 describe('montants au curseur', () => {
   it('lit un montant tapé', () => {
@@ -51,5 +51,14 @@ describe('montants au curseur', () => {
     expect(formatMonths(8)).toBe('8 mois')
     expect(formatMonths(12)).toBe('1 an')
     expect(formatMonths(27)).toBe('2 ans et 3 mois')
+  })
+})
+
+describe('montant dans un champ de saisie', () => {
+  it('écrit les centimes à la française, et se relit sans changer', () => {
+    expect([45.3, 270.5, 300, 0, -12.05, 1234.5, 0.1 + 0.2].map(amountText)).toEqual([
+      '45,30', '270,50', '300', '0', '-12,05', '1234,50', '0,30',
+    ])
+    for (const value of [45.3, 270.5, 0.07, 999999.99, -12.05]) expect(parseAmount(amountText(value))).toBe(value)
   })
 })

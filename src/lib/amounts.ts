@@ -30,6 +30,12 @@ export function parseAmount(text: string): number {
   return Math.abs(value) > MAX_AMOUNT ? NaN : value
 }
 
+/** Montant placé dans un champ de saisie : 45.3 → « 45,30 », 300 → « 300 ». */
+export function amountText(value: number): string {
+  const rounded = cents(value)
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace('.', ',')
+}
+
 /** Cran du curseur selon la plage : 1 € sur 200 €, 5 € sur 1 000 €, 50 € sur 10 000 €. */
 export function amountStep(max: number): number {
   if (max <= 200) return 1
