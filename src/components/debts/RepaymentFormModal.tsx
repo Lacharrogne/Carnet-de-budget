@@ -3,7 +3,8 @@ import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
 import { AccountPills } from '../ui/ChoicePills'
 import { AmountSlider } from '../ui/AmountSlider'
-import { amountOf, amountText, formatMonths, monthsToCover } from '../../lib/amounts'
+import { getDebtSchedule } from '../../lib/debtSchedule'
+import { amountOf, amountText, formatMonths } from '../../lib/amounts'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import type { Account } from '../../types/budget'
 import type { Debt } from '../../types/debt'
@@ -35,10 +36,8 @@ export function RepaymentFormModal({
 }) {
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose)
   const amount = amountOf(formValues.amount) ?? 0
-  const monthsLeft = monthsToCover(
-    Math.max(debt.remainingAmount - amount, 0),
-    debt.monthlyPayment,
-  )
+  const monthsLeft =
+    getDebtSchedule(debt.remainingAmount - amount, debt.monthlyPayment, debt.interestRate)?.months ?? null
   const selectedAccount = accounts.find((account) => {
     return account.id === formValues.accountId
   })
@@ -161,7 +160,7 @@ export function RepaymentFormModal({
                     Il restera {formatCurrency(selectedAccount.balance - amount)} sur {selectedAccount.name}.{' '}
                   </span>
                 )}
-                {monthsLeft !== null && monthsLeft > 0 && (
+                {monthsLeft !== null && (
                   <span className="inline-block">
                     Encore {formatMonths(monthsLeft)} de mensualités ensuite.
                   </span>

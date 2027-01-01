@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### La durée d'une dette compte les intérêts (#121)
+
+- **Ce qui change** : une dette de 400 € à 3,2 %, remboursée 100 € par mois, affiche « 5 mois, dont 2,69 € d'intérêts ». Le formulaire et la fenêtre de remboursement comptent pareil. Si la mensualité ne couvre pas les intérêts, la carte le dit.
+- **Pourquoi** : le taux était affiché mais ne servait à rien : la durée était le reste divisé par la mensualité.
+- **À savoir** : les intérêts sont comptés chaque mois (taux annuel / 12) sur ce qui reste. C'est une estimation : le montant restant noté ne change pas, et un remboursement se déduit toujours en entier. Sans taux, rien ne change.
+
 ### La performance d'un placement garde une décimale (#121)
 
 - **Ce qui change** : un placement passé de 300 € à 270,50 € affiche -9,8 %, sur sa carte comme dans le rendement global et le meilleur placement.
