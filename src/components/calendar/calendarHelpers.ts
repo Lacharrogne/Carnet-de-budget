@@ -1,4 +1,5 @@
 import { isSetAside, isSetAsideCategory, movementLabel } from '../../lib/spending'
+import { dueDateIn } from '../../lib/recurringDue'
 import { budgetCategories } from '../../data/budgetCategories'
 import type {
   BudgetCategoryId,
@@ -65,33 +66,14 @@ export function getDateLabel(dateKey: string) {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(new Date(`${dateKey}T12:00:00`))
+  }).format(new Date(`${dateKey}T12:00:00`)).replace(/(^| )1 /, '$11er ')
 }
 
 export function getShortDateLabel(dateKey: string) {
   return new Intl.DateTimeFormat('fr-FR', {
     day: 'numeric',
     month: 'long',
-  }).format(new Date(`${dateKey}T12:00:00`))
-}
-
-export function getDaysInMonth(monthDate: Date) {
-  return new Date(
-    monthDate.getFullYear(),
-    monthDate.getMonth() + 1,
-    0,
-  ).getDate()
-}
-
-export function getRecurringPaymentDateKey(
-  monthDate: Date,
-  payment: RecurringPayment,
-) {
-  const year = monthDate.getFullYear()
-  const month = monthDate.getMonth()
-  const day = Math.min(payment.dayOfMonth, getDaysInMonth(monthDate))
-
-  return getDateKey(new Date(year, month, day))
+  }).format(new Date(`${dateKey}T12:00:00`)).replace(/(^| )1 /, '$11er ')
 }
 
 export function getCalendarDays(
@@ -123,7 +105,7 @@ export function getCalendarDays(
 
     const dayRecurringPayments = isCurrentMonth
       ? recurringPayments.filter((payment) => {
-          return getRecurringPaymentDateKey(monthDate, payment) === dateKey
+          return dueDateIn(payment, dateKey) === dateKey
         })
       : []
 
@@ -195,9 +177,8 @@ export function createTransactionCalendarItem(transaction: Transaction): Calenda
 
 export function createRecurringPaymentCalendarItem(
   payment: RecurringPayment,
-  monthDate: Date,
+  dateKey: string,
 ): CalendarItem {
-  const dateKey = getRecurringPaymentDateKey(monthDate, payment)
   const isIncome = payment.type === 'income'
   const isSaved = !isIncome && isSetAsideCategory(payment.category)
 

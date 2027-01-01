@@ -134,7 +134,36 @@ describe('ce qui doit encore passer ce mois-ci', () => {
     expect(isHandledIn(payment(), '2026-12', [])).toBe(false)
     expect(isHandledIn(payment(), '2026-12', [movement()])).toBe(true)
     expect(isHandledIn(payment({ settledUntil: '2026-12-31' }), '2026-12', [])).toBe(true)
-    expect(isHandledIn(payment({ settledUntil: '2026-12-22' }), '2026-12', [])).toBe(false)
+    expect(isHandledIn(payment({ settledUntil: '2026-12-22' }), '2026-12', [])).toBe(true)
+  })
+})
+
+describe('charge créée le 31 décembre pour le 1er du mois', () => {
+  const created = payment({ dayOfMonth: 1, settledUntil: '2026-12-30', createdAt: '2026-12-31T11:00:00Z' })
+
+  it('n’apparaît pas avant sa création, puis chaque mois', () => {
+    for (const month of ['2026-11', '2026-12']) expect(isHandledIn(created, month, [])).toBe(true)
+    for (const month of ['2027-01', '2027-02']) expect(isHandledIn(created, month, [])).toBe(false)
+    // Sans la colonne, ou si la base a réglé un jour trop tôt (heure de minuit).
+    expect(isHandledIn({ ...created, settledUntil: undefined }, '2026-12', [])).toBe(true)
+    expect(dates([{ ...created, settledUntil: '2026-11-30' }], [], '2026-12-31')).toEqual([])
+  })
+
+  it('n’est demandée qu’au 1er janvier, et ne pèse pas sur décembre', () => {
+    expect(dates([created], [], '2026-12-31')).toEqual([])
+    expect(getExpectedThisMonth([created], [], '2026-12-31')).toEqual([])
+    expect(dates([created], [], '2027-01-01')).toEqual(['2027-01-01'])
+  })
+
+  it('confirmée pour un mois passé, elle a son mouvement ce mois-là', () => {
+    const noted = buildDueMovement(created, '2026-12-01')
+    expect(noted).toMatchObject({ date: '2026-12-01', title: 'Loyer' })
+    expect(isHandledIn(created, '2026-12', [noted])).toBe(true)
+    expect(isHandledIn(created, '2027-01', [noted])).toBe(false)
+  })
+
+  it('créée le jour même de l’échéance, elle est demandée', () => {
+    expect(dates([payment({ dayOfMonth: 31, settledUntil: '2026-12-30', createdAt: '2026-12-31T11:00:00Z' })], [], '2026-12-31')).toEqual(['2026-12-31'])
   })
 })
 

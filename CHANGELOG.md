@@ -10,6 +10,14 @@ Ordre antéchronologique (le plus récent en haut).
 
 ---
 
+## 2027-01-01
+
+### Calendrier et journées du mois : à venir, charges créées en cours de mois, remboursements (#116)
+
+- **Ce qui change** : « Prochains mouvements » montre ce qui vient après aujourd'hui, sur 30 jours, quel que soit le mois affiché. Une charge fixe n'apparaît plus avant sa création. Un remboursement a sa propre pastille dans le calendrier et son nom dans les listes. « Plus grosse journée » et les cases de « Vos journées du mois » le déduisent.
+- **Pourquoi** : le 31 décembre, la liste « À venir » se remplissait des mouvements du jour et cachait une charge du 1er janvier. Une charge créée ce jour-là s'affichait au 1er décembre. « Plus grosse journée » dépassait le total du mois de 10 €, le montant d'un remboursement.
+- **À savoir** : un remboursement se déduit le jour où il arrive, pas le jour de l'achat. Une charge confirmée pour un mois passé reste visible, par son mouvement. `isHandledIn` compare maintenant avec le jour de l'échéance, plus avec la fin du mois.
+
 ## 2026-12-31
 
 ### Nouvelle version des conditions envoyée à l'inscription (#115)

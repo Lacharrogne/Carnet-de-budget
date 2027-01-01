@@ -83,6 +83,19 @@ describe('buildSpendingCalendar', () => {
     const day20 = calendar.weeks.flat().find((day) => day?.day === 20)
     expect(day20?.isFuture).toBe(true)
   })
+
+  it('déduit un remboursement le jour où il arrive', () => {
+    const lastDay = new Date(2026, 11, 31, 12)
+    const sameDay = [tx('2026-12-31', 500, 'housing'), tx('2026-12-31', 45.3), tx('2026-12-31', 10, 'shopping', 'income')]
+    const month = buildSpendingCalendar(sameDay, '2026-12', lastDay)
+    expect(month.biggestDay).toMatchObject({ day: 31, amount: 535.3, count: 2 })
+    expect(month.biggestDay?.amount).toBe(buildSpendingPace(sameDay, '2026-12', lastDay).currentTotal)
+
+    // Arrivé un autre jour : ce jour passe sous zéro et reste un jour sans dépense.
+    const later = [tx('2026-12-05', 80), tx('2026-12-20', 30, 'shopping', 'income')]
+    expect(dailyExpenses(later, '2026-12')[19]).toBe(-30)
+    expect(buildSpendingCalendar(later, '2026-12', lastDay)).toMatchObject({ noSpendDays: 30, biggestDay: { day: 5, amount: 80 } })
+  })
 })
 
 describe('répartition par catégorie', () => {

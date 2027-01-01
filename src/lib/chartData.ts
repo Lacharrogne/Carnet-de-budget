@@ -18,16 +18,12 @@ export function daysInMonth(monthKey: string): number {
   return new Date(year, month, 0).getDate()
 }
 
-function expensesOf(transactions: Transaction[], monthKey: string) {
-  return transactions.filter((transaction) => spentOn(transaction) > 0 && transaction.date.startsWith(monthKey))
-}
-
-/** Total dépensé chaque jour du mois (index 0 = le 1er), sans déduire les remboursements ni compter l'épargne. */
+/** Dépense nette de chaque jour du mois (index 0 = le 1er). Un remboursement se déduit le jour où il arrive : ce jour peut être négatif. */
 export function dailyExpenses(transactions: Transaction[], monthKey: string): number[] {
   const totals = Array.from({ length: daysInMonth(monthKey) }, () => 0)
-  for (const transaction of expensesOf(transactions, monthKey)) {
+  for (const transaction of transactions) {
     const day = Number(transaction.date.slice(8, 10))
-    if (day >= 1 && day <= totals.length) totals[day - 1] += Math.max(0, transaction.amount)
+    if (transaction.date.startsWith(monthKey) && day >= 1 && day <= totals.length) totals[day - 1] += spentOn(transaction)
   }
   return totals.map(round)
 }
@@ -86,7 +82,9 @@ export function buildSpendingPace(transactions: Transaction[], monthKey: string,
 
 export type SpendingDay = {
   day: number
+  /** Remboursements déduits ; négatif s'ils dépassent les dépenses du jour. */
   amount: number
+  /** Nombre de dépenses. */
   count: number
   /** 0 (rien) à 4 (grosse journée), relatif au mois. */
   level: 0 | 1 | 2 | 3 | 4
@@ -105,9 +103,9 @@ export function buildSpendingCalendar(transactions: Transaction[], monthKey: str
   const [year, month] = monthKey.split('-').map(Number)
   const totals = dailyExpenses(transactions, monthKey)
   const counts = totals.map(() => 0)
-  for (const transaction of expensesOf(transactions, monthKey)) {
+  for (const transaction of transactions) {
     const day = Number(transaction.date.slice(8, 10))
-    if (day >= 1 && day <= counts.length) counts[day - 1] += 1
+    if (transaction.date.startsWith(monthKey) && spentOn(transaction) > 0 && day >= 1 && day <= counts.length) counts[day - 1] += 1
   }
 
   const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
@@ -138,7 +136,7 @@ export function buildSpendingCalendar(transactions: Transaction[], monthKey: str
     null,
   )
 
-  return { weeks, noSpendDays: elapsed.filter((day) => day.amount <= 0).length, biggestDay }
+  return { weeks, noSpendDays: elapsed.filter((day) => day.count === 0).length, biggestDay }
 }
 
 /* -------------------------------------------------------------------------- */

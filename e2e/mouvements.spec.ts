@@ -899,3 +899,27 @@ for (const width of [375, 1440]) {
     await expect(page.locator('main h1:visible').first()).toBeVisible()
   })
 }
+
+test('le 31 décembre, le calendrier annonce janvier et nomme le remboursement', async ({ page, account }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12))
+  const move = (title: string, amount: number, type: string, category: string) => ({
+    id: crypto.randomUUID(), user_id: USER_ID, title, amount, type, category, account_id: ACCOUNT_ID, date: '2026-12-31', is_recurring: false,
+  })
+  account.tables.transactions = [move('Meuble', 500, 'expense', 'housing'), move('Courses', 45.3, 'expense', 'groceries'), move('Retour Zara', 10, 'income', 'shopping')]
+  account.tables.recurring_payments = [{
+    id: '55555555-1111-4111-8111-111111111111', user_id: USER_ID, account_id: ACCOUNT_ID, title: 'Loyer', amount: 650, category: 'housing',
+    day_of_month: 1, is_active: true, type: 'expense', settled_until: '2026-12-30', created_at: new Date(2026, 11, 31, 10).toISOString(),
+  }]
+  await page.goto('/calendrier')
+  const section = (title: string) => page.locator('section').filter({ has: page.getByRole('heading', { name: title }) }).last()
+  await expect(section('Prochains mouvements').getByRole('article')).toHaveCount(1)
+  await expect(section('Prochains mouvements')).toContainText('1er janvier · Charge fixe')
+  await expect(page.getByRole('article').filter({ hasText: 'Retour Zara' })).toContainText('Remboursement')
+
+  // Rien au 1er décembre : la charge n'existait pas.
+  await page.getByRole('button', { name: /^1(\D|$)/ }).first().click()
+  await expect(page.getByText('Rien de prévu')).toBeVisible()
+
+  await page.goto('/statistiques')
+  await expect(page.getByText('Plus grosse journée').locator('..')).toContainText('535,30')
+})

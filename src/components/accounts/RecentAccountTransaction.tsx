@@ -1,4 +1,4 @@
-import { isSetAside } from '../../lib/spending'
+import { isExpenseRefund, isSetAside } from '../../lib/spending'
 import type { Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
 import { getTransactionAccountLabel } from './accountsHelpers'
@@ -55,6 +55,7 @@ export function RecentAccountTransaction({
 
             <p className="mt-1 text-sm text-slate-500">
               {accountLabel} · {category.name}
+                {isExpenseRefund(transaction) && ' · Remboursement'}
             </p>
           </div>
         </div>

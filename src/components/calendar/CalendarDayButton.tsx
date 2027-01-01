@@ -1,4 +1,4 @@
-import { isSetAside } from '../../lib/spending'
+import { isExpenseRefund, isSetAside } from '../../lib/spending'
 import { type CalendarDay } from './calendarHelpers'
 
 export function CalendarDayButton({
@@ -11,8 +11,10 @@ export function CalendarDayButton({
   onSelect: () => void
 }) {
   const incomeCount = day.transactions.filter((transaction) => {
-    return transaction.type === 'income' && !isSetAside(transaction)
+    return transaction.type === 'income' && !isSetAside(transaction) && !isExpenseRefund(transaction)
   }).length
+
+  const refundCount = day.transactions.filter(isExpenseRefund).length
 
   const expenseCount = day.transactions.filter((transaction) => {
     return transaction.type === 'expense' && !isSetAside(transaction)
@@ -70,6 +72,10 @@ export function CalendarDayButton({
           <div className="flex flex-wrap gap-1">
             {incomeCount > 0 && (
               <span className="h-2 w-2 rounded-full bg-emerald-500 md:h-3 md:w-3" />
+            )}
+
+            {refundCount > 0 && (
+              <span className="h-2 w-2 rounded-full border-2 border-emerald-500 bg-white md:h-3 md:w-3 md:border-[3px]" />
             )}
 
             {expenseCount > 0 && (
