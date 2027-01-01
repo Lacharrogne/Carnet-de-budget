@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Chaque page a son titre d'onglet (#120)
+
+- **Ce qui change** : l'onglet dit « Nom de la page · Carnet de budget », et le nom d'une dette quand on l'ouvre pour la modifier, la rembourser ou la supprimer.
+- **Pourquoi** : toutes les pages avaient le même titre : impossible de s'y retrouver dans les onglets ou l'historique.
+- **À savoir** : Les titres sont dans `src/lib/pageTitles.ts`, écrits par `src/lib/pageTitle.ts` (identique dans les 3 carnets). Un nom qui contient un montant, une adresse e-mail ou un téléphone est remplacé par le titre général. `e2e/titres.spec.ts` parcourt toutes les pages, retour arrière compris, et échoue si une page de `App.tsx` y manque. Le nom d'une dette qui contient un chiffre n'est pas affiché : il pourrait dire le montant. Sans compte, l'onglet dit « Connexion » ou « Créer un compte ».
+
 ### Nouvelle version des conditions envoyée à l'inscription (#119)
 
 - **Ce qui change** : un nouveau compte accepte la version du 1er janvier 2027 (`TERMS_VERSION`).

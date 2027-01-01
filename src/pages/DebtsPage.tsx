@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import ConfirmActionModal from '../components/ui/ConfirmActionModal'
 import { useFormDraft } from '../lib/useFormDraft'
+import { useTitleName } from '../lib/pageTitle'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../lib/formDraft'
 import { parseDecimal } from '../lib/amounts'
 import { useSaving } from '../hooks/useSaving'
@@ -133,6 +134,9 @@ export default function DebtsPage() {
   const [showRepaymentDraftNotice, setShowRepaymentDraftNotice] =
     useState(false)
   const repaymentRestored = useRef(false)
+  // Un nom avec un chiffre (« Prêt 1500 ») pourrait dire le montant : le titre reste « Dettes ».
+  const openDebt = debtToRepay ?? debtToEdit ?? debtToDelete
+  useTitleName(openDebt && !/\d/.test(openDebt.title) ? openDebt.title : null)
 
   // Sauvegarde du brouillon de remboursement (contextuel : lié à la dette).
   useEffect(() => {

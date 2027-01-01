@@ -15,6 +15,7 @@ import { useAuth } from '../context/useAuth'
 import { useDemoMode } from '../context/DemoModeContext'
 import { VITRINE_URL } from '../config/subscription'
 import { accountReason } from '../lib/accountReasons'
+import { useTitleName } from '../lib/pageTitle'
 import { TERMS_NEEDED } from '../lib/terms'
 import { TermsCheckbox } from '../components/ui/TermsCheckbox'
 import BrandLogo from '../components/layout/BrandLogo'
@@ -57,6 +58,7 @@ export default function AuthPage({ isVisitor }: { isVisitor: boolean }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const isSignIn = mode === 'sign-in'
+  useTitleName(isSignIn ? null : 'Créer un compte')
 
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode)

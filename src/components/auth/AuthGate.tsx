@@ -1,12 +1,17 @@
 import { useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 
 import { useAuth } from '../../context/useAuth'
 import { useDemoMode } from '../../context/DemoModeContext'
+import { usePageTitle } from '../../lib/pageTitle'
 import AuthPage from '../../pages/AuthPage'
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const { user, isAuthLoading } = useAuth()
   const { isDemo } = useDemoMode()
+  const { pathname } = useLocation()
+  // Sans compte, chaque adresse montre l'inscription ou la connexion.
+  usePageTitle(!user && !isAuthLoading && !isDemo ? '/auth' : pathname)
   // Se déconnecter n'est pas arriver en visiteur : pas d'invitation à créer un compte.
   const [hadUser, setHadUser] = useState(false)
   if (user && !hadUser) setHadUser(true)
