@@ -91,11 +91,3 @@ export function getDebtProgress(debt: Debt) {
   if (debt.remainingAmount <= 0) return 100
   return Math.max(0, Math.min(Math.round((paidAmount / debt.totalAmount) * 100), 99))
 }
-
-export function getRemainingMonths(debt: Debt) {
-  if (debt.monthlyPayment <= 0 || debt.remainingAmount <= 0) {
-    return 0
-  }
-
-  return Math.ceil(debt.remainingAmount / debt.monthlyPayment)
-}

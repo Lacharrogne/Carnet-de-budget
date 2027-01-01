@@ -1,9 +1,9 @@
-import { parseAmount } from '../../lib/amounts'
 import { type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import DraftNotice from '../ui/DraftNotice'
 import { AmountSlider } from '../ui/AmountSlider'
-import { amountOf, formatMonths, monthsToCover, roundCeiling } from '../../lib/amounts'
+import { amountOf, parseAmount, parseDecimal, roundCeiling } from '../../lib/amounts'
+import { describeSchedule, getDebtSchedule } from '../../lib/debtSchedule'
 import { EmojiPicker } from '../ui/EmojiPicker'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { type DebtFormValues } from './debtsHelpers'
@@ -31,7 +31,11 @@ export function DebtFormModal({
 }) {
   const dialogRef = useDialogA11y<HTMLDivElement>(onClose)
   const remaining = amountOf(formValues.remainingAmount) ?? 0
-  const months = monthsToCover(remaining, amountOf(formValues.monthlyPayment))
+  const schedule = getDebtSchedule(
+    remaining,
+    amountOf(formValues.monthlyPayment),
+    parseDecimal(formValues.interestRate),
+  )
 
   function updateField<Field extends keyof DebtFormValues>(
     field: Field,
@@ -163,8 +167,10 @@ export function DebtFormModal({
             hint={
               remaining > 0 && !(parseAmount(formValues.monthlyPayment) > 0)
                 ? 'À zéro, la dette est suivie sans échéancier : vous remboursez quand vous voulez.'
-                : remaining > 0 && months !== null
-                ? `Remboursée en ${formatMonths(months)} à ce rythme (hors intérêts à venir).`
+                : schedule && schedule.months === null
+                ? 'Cette mensualité ne couvre pas les intérêts : la dette ne baisserait pas.'
+                : schedule && schedule.months !== null
+                ? `Remboursée en ${describeSchedule({ months: schedule.months, interest: schedule.interest })}, à ce rythme.`
                 : 'Indiquez le montant restant pour voir en combien de temps la dette sera remboursée.'
             }
           />

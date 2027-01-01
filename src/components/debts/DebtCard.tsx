@@ -1,7 +1,9 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import type { Debt } from '../../types/debt'
 import { formatCurrency } from '../../utils/formatCurrency'
-import { getDebtProgress, getRemainingMonths } from './debtsHelpers'
+import { getDebtSchedule } from '../../lib/debtSchedule'
+import { formatMonths } from '../../lib/amounts'
+import { getDebtProgress } from './debtsHelpers'
 
 export function DebtCard({
   debt,
@@ -18,7 +20,7 @@ export function DebtCard({
 }) {
   const progress = getDebtProgress(debt)
   const paidAmount = debt.totalAmount - debt.remainingAmount
-  const remainingMonths = getRemainingMonths(debt)
+  const schedule = getDebtSchedule(debt.remainingAmount, debt.monthlyPayment, debt.interestRate)
   const isPaid = debt.remainingAmount <= 0
   const monthlyRepaymentAmount = Math.min(
     debt.monthlyPayment,
@@ -122,8 +124,16 @@ export function DebtCard({
           </p>
 
           <p className="mt-2 font-black text-amber-700">
-            {isPaid ? 'Terminée' : remainingMonths === 0 ? '—' : `${remainingMonths} mois`}
+            {isPaid ? 'Terminée' : !schedule ? '—' : schedule.months === null ? 'Aucune à ce rythme' : formatMonths(schedule.months)}
           </p>
+
+          {schedule && (schedule.months === null || schedule.interest > 0) && (
+            <p className="mt-1 text-xs font-bold text-slate-500">
+              {schedule.months === null
+                ? 'La mensualité ne couvre pas les intérêts.'
+                : `dont ${formatCurrency(schedule.interest)} d’intérêts`}
+            </p>
+          )}
         </div>
       </div>
 
