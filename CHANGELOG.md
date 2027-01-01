@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Menu du téléphone au clavier, et focus rendu au titre (#117)
+
+- **Ce qui change** : le menu du téléphone garde le focus à l'intérieur et le rend à son bouton. Pour toutes les fenêtres, si le bouton d'origine a disparu (ligne supprimée), le focus va sur le titre de la page au lieu de se perdre.
+- **Pourquoi** : les fenêtres du budget ont servi de modèle aux recettes et au sport ; les trois carnets partagent maintenant le même code (`hooks/useDialogA11y.ts`, `components/ui/DialogShell.tsx`, `components/ui/NavDrawer.tsx`).
+
 ### Calendrier et journées du mois : à venir, charges créées en cours de mois, remboursements (#116)
 
 - **Ce qui change** : « Prochains mouvements » montre ce qui vient après aujourd'hui, sur 30 jours, quel que soit le mois affiché. Une charge fixe n'apparaît plus avant sa création. Un remboursement a sa propre pastille dans le calendrier et son nom dans les listes. « Plus grosse journée » et les cases de « Vos journées du mois » le déduisent.

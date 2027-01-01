@@ -174,6 +174,19 @@ export async function expectPageOk(page: Page, path: string) {
   expect(width, `largeur de ${path}`).toBeLessThanOrEqual(390)
 }
 
+/** Parcourt une fenêtre au clavier : nom lu, focus sur le bouton prudent, Tab enfermé. */
+export async function expectKeyboardDialog(page: Page, name: string | RegExp, firstFocus: string) {
+  const dialog = page.getByRole('dialog', { name })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('button', { name: firstFocus, exact: true }).first()).toBeFocused()
+  for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key)
+    const isInside = await dialog.evaluate((node) => node !== document.activeElement && node.contains(document.activeElement))
+    expect(isInside, `focus dans la fenêtre après ${key}`).toBe(true)
+  }
+  return dialog
+}
+
 export const test = base.extend<{ account: FakeAccount }>({
   account: [
     async ({ context, page }, provide) => {
