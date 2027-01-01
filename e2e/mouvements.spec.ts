@@ -990,3 +990,19 @@ test('sans la colonne en base, une charge annuelle est refusée, jamais notée m
   await expect(form).toHaveCount(0)
   expect(account.rows('recurring_payments')).toMatchObject([{ title: 'Assurance', amount: 40 }])
 })
+
+test('le nom du carnet n’est jamais coupé, même avec le filtre « Titulaire »', async ({ page, account }) => {
+  const [first] = account.rows('accounts')
+  first.holder = 'Camille'
+  account.rows('accounts').push({ ...first, id: '99999999-2222-4111-8111-111111111111', name: 'Livret', holder: 'Alexandre' })
+  await page.goto('/comptes')
+  const filter = page.getByLabel('Filtrer par titulaire').first()
+  await expect(filter).toBeVisible()
+  const name = page.locator('.pop-brand-name').first()
+  for (const width of [375, 430, 470, 768, 1024, 1040, 1100, 1180, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(filter).toBeVisible()
+    expect(await name.evaluate((node) => node.scrollWidth - node.clientWidth), `à ${width} px`).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `à ${width} px`).toBeLessThanOrEqual(0)
+  }
+})

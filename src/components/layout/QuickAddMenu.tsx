@@ -124,7 +124,7 @@ export default function QuickAddMenu({ variant = 'header' }: QuickAddMenuProps) 
         data-burst="🪙,💚"
         data-burst-count="8"
         onClick={() => setIsOpen((currentValue) => !currentValue)}
-        className={isBottomVariant ? 'pop-tab' : 'pop-btn pop-btn-primary'}
+        className={isBottomVariant ? 'pop-tab' : 'pop-btn pop-btn-primary lg:max-xl:px-3'}
         aria-label="Ajouter : ouvrir le menu"
         aria-expanded={isOpen}
       >

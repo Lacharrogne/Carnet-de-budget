@@ -19,14 +19,14 @@ export default function HolderSwitcher() {
   }
 
   return (
-    <label className="pop-icon-button px-3">
-      <Users className="hidden h-4 w-4 shrink-0 text-emerald-700 sm:block" />
+    <label className="pop-icon-button px-3 lg:max-xl:px-2">
+      <Users className="hidden h-4 w-4 shrink-0 text-emerald-700 sm:block lg:max-xl:hidden" />
       <span className="sr-only">Filtrer par titulaire</span>
       <select
         value={selectedHolder}
         onChange={(event) => setSelectedHolder(event.target.value)}
         aria-label="Filtrer par titulaire"
-        className="max-w-[4.5rem] sm:pl-0 bg-transparent bg-[position:right_center] text-sm font-bold outline-none sm:max-w-[7.5rem]"
+        className="max-w-[4.5rem] sm:pl-0 bg-transparent bg-[position:right_center] text-sm font-bold outline-none sm:max-w-[7.5rem] lg:max-xl:max-w-[4.5rem]"
       >
         <option value={ALL_HOLDERS}>Tous</option>
         {holders.map((holder) => (
