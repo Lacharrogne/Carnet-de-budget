@@ -52,6 +52,7 @@ import CategoryMixBar from '../components/charts/CategoryMixBar'
 import MonthlyFlowChart from '../components/charts/MonthlyFlowChart'
 import SpendingCalendarChart from '../components/charts/SpendingCalendarChart'
 import SpendingPaceChart from '../components/charts/SpendingPaceChart'
+import { sumMonthlyShares } from '../lib/recurringFrequency'
 import { buildCategoryMix, buildSpendingCalendar, buildSpendingPace } from '../lib/chartData'
 import StatCard from '../components/ui/StatCard'
 import { SetAsideLine } from '../components/ui/SetAsideLine'
@@ -148,12 +149,7 @@ export default function StatsPage() {
     return payment.isActive && payment.type !== 'income'
   })
 
-  const recurringMonthlyTotal = activeRecurringPayments.reduce(
-    (total, payment) => {
-      return total + payment.amount
-    },
-    0,
-  )
+  const recurringMonthlyTotal = sumMonthlyShares(activeRecurringPayments)
 
   const recurringWeightOnIncome = getPercentage(
     recurringMonthlyTotal,

@@ -5,6 +5,7 @@ import {
 } from '../services/budgetStatsService'
 import type { Account, RecurringPayment, Transaction } from '../types/budget'
 import { getExpectedThisMonth, toDateKey } from './recurringDue'
+import { sumMonthlyShares } from './recurringFrequency'
 import { isPaidFromSavings, isSetAsideCategory, sumIncome, sumSpent } from './spending'
 
 /**
@@ -171,9 +172,10 @@ export function getEndOfMonthForecast({
   const projectedMonthResult = income - projectedExpenses
 
   // Jamais moins que les charges fixes : elles reviendront, même jamais notées.
+  // Un mois habituel compte un douzième d'une charge annuelle, pas son montant entier.
   const usualMonth = Math.max(
     averageMonth(transactions, monthKey) ?? projectedExpenses,
-    sumOf(recurringPayments.filter((payment) => payment.isActive && isCharge(payment))),
+    sumMonthlyShares(recurringPayments.filter((payment) => payment.isActive && isCharge(payment))),
   )
 
   const start = firstDay(transactions)

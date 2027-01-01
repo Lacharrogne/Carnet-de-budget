@@ -5,6 +5,9 @@ export function saveAdvice(error: unknown): string {
   if (/failed to fetch|networkerror|load failed|network request|fetch failed/i.test(text)) {
     return 'Vérifiez votre connexion et réessayez dans un instant.'
   }
+  if (/^(42703|PGRST204)$/.test(String(code)) && /frequency|first_due_date/.test(text)) {
+    return 'Seules les charges mensuelles peuvent être enregistrées pour le moment.'
+  }
   // Refus de la migration 0038.
   if (text.includes('compte_sous_zero')) return 'Un compte d’épargne ou d’espèces ne peut pas passer sous zéro.'
   if (text.includes('epargne_rendue')) {

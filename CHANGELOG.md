@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Charges fixes trimestrielles, semestrielles et annuelles (#118)
+
+- **Ce qui change** : le formulaire propose une fréquence (mensuelle par défaut) et, au-delà du mensuel, demande la prochaine échéance. Le montant réel s'affiche avec son équivalent : « 480,00 € par an, soit 40,00 € par mois ». « Charges /mois » additionne les équivalents, « Coût annuel » les montants réels sur 12 mois. La fin de mois, le calendrier et l'argent à répartir ne prennent le montant que le mois du prélèvement. Une charge non mensuelle est rappelée 30 jours puis 7 jours avant.
+- **Pourquoi** : une assurance payée une fois par an devait être notée comme 40 € par mois. La fin de mois était fausse onze mois sur douze, et la douzième échéance surprenait.
+- **À savoir** : demande la migration `0041` (vitrine-carnet #81). Sans elle, une charge non mensuelle est refusée avec un message, jamais notée comme mensuelle. Les charges existantes restent mensuelles, au même montant. Un rappel manqué parce que le carnet est resté fermé s'affiche à l'ouverture suivante. Un 29 février tombe le 28 les autres années, puis revient au 29. Dans la fin de mois, le « mois habituel » qui sert de repère compte un douzième d'une charge annuelle. Les abonnements repérés dans les mouvements restent proposés en mensuel.
+
 ### Menu du téléphone au clavier, et focus rendu au titre (#117)
 
 - **Ce qui change** : le menu du téléphone garde le focus à l'intérieur et le rend à son bouton. Pour toutes les fenêtres, si le bouton d'origine a disparu (ligne supprimée), le focus va sur le titre de la page au lieu de se perdre.

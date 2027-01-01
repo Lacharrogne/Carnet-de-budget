@@ -7,6 +7,7 @@ import {
 } from '../../services/recurringPaymentsSupabaseService'
 import { saveAdvice } from '../../lib/saveAdvice'
 import { isClosed } from '../../lib/closedAccounts'
+import { isMonthly } from '../../lib/recurringFrequency'
 import { buildDueMovement, dayBefore, monthEnd, toDateKey } from '../../lib/recurringDue'
 import type { BudgetActionTools } from './budgetActionTools'
 
@@ -52,6 +53,13 @@ export function createRecurringActions({
     setBudgetError('')
 
     try {
+      const previous = recurringPayments.find((payment) => payment.id === updatedPayment.id)
+      const yesterday = dayBefore(toDateKey(new Date()))
+      if (previous && !isMonthly(previous) && isMonthly(updatedPayment) && (previous.settledUntil ?? yesterday) < yesterday) {
+        // D'annuelle à mensuelle : les mois déjà écoulés ne sont pas à rattraper.
+        await settleRecurringPayment(previous.id, yesterday)
+      }
+
       const savedPayment = await editRecurringPayment(updatedPayment)
 
       setRecurringPayments((currentPayments) =>

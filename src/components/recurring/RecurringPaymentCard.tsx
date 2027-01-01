@@ -2,7 +2,8 @@ import { Pencil, ToggleLeft, ToggleRight, Trash2 } from 'lucide-react'
 import { getCategoryById } from '../../services/budgetStatsService'
 import type { RecurringPayment, Transaction } from '../../types/budget'
 import { formatCurrency } from '../../utils/formatCurrency'
-import { getNextPaymentLabel } from './recurringHelpers'
+import { describeAmount, isMonthly } from '../../lib/recurringFrequency'
+import { getNextPaymentLabel, getRhythmLabel } from './recurringHelpers'
 
 export function RecurringPaymentCard({
   payment,
@@ -58,7 +59,7 @@ export function RecurringPaymentCard({
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              {category.name} · {accountName} · Le {payment.dayOfMonth} du mois
+              {category.name} · {accountName} · {getRhythmLabel(payment)}
             </p>
           </div>
         </div>
@@ -72,6 +73,10 @@ export function RecurringPaymentCard({
             {isIncome ? '+' : '-'}
             {formatCurrency(payment.amount)}
           </p>
+
+          {!isMonthly(payment) && (
+            <p className="tabular mt-1 text-sm text-slate-600">{describeAmount(payment, formatCurrency)}</p>
+          )}
 
           <p className="mt-1 text-sm font-bold text-slate-500">
             {payment.isActive

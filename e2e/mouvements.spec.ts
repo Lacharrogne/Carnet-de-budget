@@ -923,3 +923,70 @@ test('le 31 décembre, le calendrier annonce janvier et nomme le remboursement',
   await page.goto('/statistiques')
   await expect(page.getByText('Plus grosse journée').locator('..')).toContainText('535,30')
 })
+
+test('une charge annuelle compte pour un douzième, et n’est prévue que son mois', async ({ page, account }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 12))
+  account.tables.recurring_payments = [{
+    id: '55555555-1111-4111-8111-111111111111', user_id: USER_ID, account_id: ACCOUNT_ID, title: 'Loyer', amount: 600, category: 'housing',
+    day_of_month: 5, is_active: true, type: 'expense', settled_until: '2026-12-31', frequency: 'monthly', first_due_date: null,
+  }]
+  await page.goto('/abonnements?action=new')
+  const form = page.getByRole('dialog')
+  await form.getByPlaceholder(/^Ex : Netflix/).fill('Assurance')
+  await form.getByRole('button', { name: 'Annuelle', exact: true }).click()
+  await form.getByLabel('Montant par an en euros').fill('480')
+  await expect(form.getByText(/480,00\s€ par an, soit 40,00\s€ par mois/)).toBeVisible()
+  await submit(page).click()
+  await expect(form.getByText('Choisissez la date de la prochaine échéance.')).toBeVisible()
+  await form.getByLabel('Prochaine échéance').fill('2027-01-05')
+  await submit(page).click()
+  await expect(form).toHaveCount(0)
+  const saved = account.rows('recurring_payments').find((row) => row.title === 'Assurance')!
+  expect(saved).toMatchObject({ amount: 480, frequency: 'yearly', first_due_date: '2027-01-05', day_of_month: 5 })
+  Object.assign(saved, { settled_until: '2026-12-09' })
+
+  const stat = (title: string) => page.getByText(title, { exact: true }).locator('../..')
+  await expect(stat('Charges /mois')).toContainText('640,00')
+  await expect(stat('Coût annuel')).toContainText(/7\s680,00/)
+
+  // Décembre : rien à prélever. Janvier : le loyer et les 480 € entiers.
+  await page.goto('/calendrier')
+  await expect(stat('Charges fixes')).toContainText('600,00')
+  await expect(page.getByRole('article').filter({ hasText: 'Assurance' })).toContainText('480,00')
+  await page.getByRole('button', { name: /suivant/i }).first().click()
+  await expect(stat('Charges fixes')).toContainText(/1\s080,00/)
+
+  // 26 jours avant, première ouverture : Chloé la rappelle avec sa date, une seule fois.
+  await page.addInitScript(() => window.localStorage.setItem('lescarnets-reminders', 'on'))
+  const reminder = page.getByText(/^Assurance : 480,00\s€ prélevé dans \d+ jours, le 5 janvier$/)
+  await page.goto('/')
+  await expect(reminder).toBeVisible()
+  await page.clock.setFixedTime(new Date(2026, 11, 11, 12))
+  await page.reload()
+  await expect(page.getByText('Charges fixes mensuelles')).toBeVisible()
+  await page.waitForTimeout(1800)
+  await expect(reminder).toHaveCount(0)
+})
+
+test('sans la colonne en base, une charge annuelle est refusée, jamais notée mensuelle', async ({ page, account }) => {
+  await page.route('**/rest/v1/recurring_payments*', (route) =>
+    route.request().method() === 'POST' && 'frequency' in route.request().postDataJSON()
+      ? route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ code: 'PGRST204', message: "Could not find the 'first_due_date' column of 'recurring_payments' in the schema cache" }) })
+      : route.fallback())
+  await page.goto('/abonnements?action=new')
+  const form = page.getByRole('dialog')
+  await form.getByPlaceholder(/^Ex : Netflix/).fill('Assurance')
+  await form.getByLabel('Montant mensuel en euros').fill('40')
+  await form.getByRole('button', { name: 'Semestrielle', exact: true }).click()
+  const next = new Date()
+  next.setMonth(next.getMonth() + 2, 5)
+  await form.getByLabel('Prochaine échéance').fill(next.toLocaleDateString('sv'))
+  await submit(page).click()
+  await expect(form.getByText(/Seules les charges mensuelles/)).toBeVisible()
+  expect(account.rows('recurring_payments')).toHaveLength(0)
+  await form.getByRole('button', { name: 'Mensuelle', exact: true }).click()
+  await submit(page).click()
+  await expect(form).toHaveCount(0)
+  expect(account.rows('recurring_payments')).toMatchObject([{ title: 'Assurance', amount: 40 }])
+})

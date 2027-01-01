@@ -38,6 +38,9 @@ import {
   getDaysBeforePayment,
   getNextPaymentLabel,
 } from '../components/recurring/recurringHelpers'
+import { isMonthly, sumMonthlyShares, sumYearlyCosts } from '../lib/recurringFrequency'
+import { readTiming } from '../lib/recurringForm'
+import { toDateKey } from '../lib/recurringDue'
 import { RecurringPaymentFormModal } from '../components/recurring/RecurringPaymentFormModal'
 import { DuePayments } from '../components/recurring/DuePayments'
 import { RecurringPaymentCard } from '../components/recurring/RecurringPaymentCard'
@@ -125,7 +128,8 @@ export default function RecurringPaymentsPage() {
     hasContent: recurringDraftHasContent,
     ready: hasAccounts,
     onRestore: (draft) => {
-      setFormValues(normalizeFormValues(draft, accounts, allRecurringPayments))
+      // Un brouillon d'avant les fréquences n'a ni fréquence ni date.
+      setFormValues(normalizeFormValues({ ...defaultRecurringPaymentFormValues, ...draft }, accounts, allRecurringPayments))
       setPaymentToEdit(null)
       setShowDraftNotice(true)
       setIsFormOpen(true)
@@ -176,15 +180,10 @@ export default function RecurringPaymentsPage() {
     (payment) => payment.type === 'income',
   )
 
-  const monthlyTotal = activeExpenses.reduce((total, payment) => {
-    return total + payment.amount
-  }, 0)
-
-  const monthlyIncomeTotal = activeIncomes.reduce((total, payment) => {
-    return total + payment.amount
-  }, 0)
-
-  const yearlyTotal = monthlyTotal * 12
+  const monthlyTotal = sumMonthlyShares(activeExpenses)
+  const monthlyIncomeTotal = sumMonthlyShares(activeIncomes)
+  const yearlyTotal = sumYearlyCosts(activeExpenses)
+  const hasSpreadCharge = activeExpenses.some((payment) => !isMonthly(payment))
 
   const nextPayment = [...activeExpenses].sort((firstPayment, secondPayment) => {
     return (
@@ -236,7 +235,7 @@ export default function RecurringPaymentsPage() {
     }
 
     setPaymentToEdit(payment)
-    setFormValues(getRecurringPaymentFormValues(payment))
+    setFormValues(getRecurringPaymentFormValues(payment, transactions))
     setFormError('')
     setIsFormOpen(true)
 
@@ -264,7 +263,6 @@ export default function RecurringPaymentsPage() {
     const currentFormValues = normalizeFormValues(formValues, formAccounts, allRecurringPayments)
     const title = currentFormValues.title.trim()
     const amount = parseAmount(currentFormValues.amount)
-    const dayOfMonth = Number(currentFormValues.dayOfMonth)
 
     if (!hasAccounts) {
       setFormError('Créez d’abord un compte avant d’ajouter une charge fixe.')
@@ -281,12 +279,16 @@ export default function RecurringPaymentsPage() {
       return
     }
 
-    if (
-      !Number.isInteger(dayOfMonth) ||
-      dayOfMonth < 1 ||
-      dayOfMonth > 31
-    ) {
-      setFormError('Le jour du mois doit être compris entre 1 et 31.')
+    const timing = readTiming({
+      frequency: currentFormValues.frequency,
+      dayOfMonth: Number(currentFormValues.dayOfMonth),
+      nextDueDate: currentFormValues.nextDueDate,
+      previous: paymentToEdit,
+      shownDate: paymentToEdit ? getRecurringPaymentFormValues(paymentToEdit, transactions).nextDueDate : '',
+      today: toDateKey(new Date()),
+    })
+    if (typeof timing === 'string') {
+      setFormError(timing)
       return
     }
 
@@ -299,7 +301,7 @@ export default function RecurringPaymentsPage() {
       id: paymentToEdit?.id ?? createRecurringPaymentId(),
       title,
       amount,
-      dayOfMonth,
+      ...timing,
       category: currentFormValues.category,
       accountId: currentFormValues.accountId,
       isActive: paymentToEdit?.isActive ?? true,
@@ -346,8 +348,8 @@ export default function RecurringPaymentsPage() {
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-                Suivez vos abonnements, loyers, assurances et prélèvements
-                mensuels. Le jour venu, le carnet vous demande si c’est passé et
+                Suivez vos abonnements, loyers, assurances et impôts, payés chaque
+                mois ou une fois par an. Le jour venu, le carnet vous demande si c’est passé et
                 note le mouvement pour vous.
               </p>
             </div>
@@ -382,7 +384,7 @@ export default function RecurringPaymentsPage() {
         <StatCard
           title="Charges /mois"
           value={formatCurrency(monthlyTotal)}
-          description="Total mensuel à anticiper"
+          description={hasSpreadCharge ? 'Tout ramené à un mois' : 'Total mensuel à anticiper'}
           icon={<Repeat2 className="h-5 w-5" />}
           variant="rose"
         />
@@ -398,7 +400,7 @@ export default function RecurringPaymentsPage() {
         <StatCard
           title="Coût annuel"
           value={formatCurrency(yearlyTotal)}
-          description="Charges projetées sur 12 mois"
+          description="Total prélevé sur 12 mois"
           icon={<CalendarDays className="h-5 w-5" />}
           variant="amber"
         />
@@ -492,14 +494,16 @@ export default function RecurringPaymentsPage() {
           </div>
 
           <p className="mt-6 text-sm leading-6 text-slate-600">
-            Elles reviennent tous les mois : c’est la première somme à garder de
-            côté. Le jour venu, confirmez le prélèvement et le mouvement est noté
+            {hasSpreadCharge
+              ? 'C’est la somme à garder de côté chaque mois, charges annuelles, semestrielles et trimestrielles comprises.'
+              : 'Elles reviennent tous les mois : c’est la première somme à garder de côté.'}{' '}
+            Le jour venu, confirmez le prélèvement et le mouvement est noté
             sur votre compte.
           </p>
 
           <div className="mt-5 rounded-2xl bg-rose-50 p-5">
             <p className="text-sm font-semibold text-rose-700">
-              Total à anticiper
+              À prévoir chaque mois
             </p>
 
             <p className="tabular mt-2 text-3xl font-black text-rose-950">
@@ -549,7 +553,7 @@ export default function RecurringPaymentsPage() {
           {sortedRecurringPayments.length > 0 ? (
             sortedRecurringPayments.map((payment) => (
               <RecurringPaymentCard
-                key={`${payment.id}-${payment.title}-${payment.amount}-${payment.dayOfMonth}-${payment.category}-${payment.accountId}-${payment.isActive}`}
+                key={`${payment.id}-${payment.title}-${payment.amount}-${payment.dayOfMonth}-${payment.frequency}-${payment.firstDueDate}-${payment.category}-${payment.accountId}-${payment.isActive}`}
                 payment={payment}
                 transactions={transactions}
                 accountName={getAccountName(payment.accountId)}
@@ -574,7 +578,7 @@ export default function RecurringPaymentsPage() {
 
               <p className="mt-2 text-sm text-slate-500">
                 {hasAccounts
-                  ? 'Loyer, assurance, téléphone : tout ce qui revient chaque mois a sa place ici.'
+                  ? 'Loyer, assurance, téléphone : tout ce qui revient chaque mois ou chaque année a sa place ici.'
                   : 'Créez votre premier compte pour pouvoir enregistrer des abonnements et prélèvements.'}
               </p>
             </div>

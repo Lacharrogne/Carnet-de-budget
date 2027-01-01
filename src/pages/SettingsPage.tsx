@@ -186,7 +186,7 @@ export default function SettingsPage() {
           db={supabase}
           carnet="budget"
           userId={user.id}
-          description="Le jour d’une charge ou d’un revenu fixe, une notification vous le rappelle, même carnet fermé. Les montants n’y sont jamais écrits."
+          description="Le jour d’une charge ou d’un revenu fixe, une notification vous le rappelle, même carnet fermé. Une charge trimestrielle, semestrielle ou annuelle est aussi annoncée 30 jours puis 7 jours avant. Les montants n’y sont jamais écrits."
           defaultHour={9}
         />
       )}
