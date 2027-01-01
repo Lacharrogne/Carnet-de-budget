@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Nouvelle version des conditions envoyée à l'inscription (#119)
+
+- **Ce qui change** : un nouveau compte accepte la version du 1er janvier 2027 (`TERMS_VERSION`).
+- **Pourquoi** : la politique de confidentialité cite maintenant la formule de calcul des calories, facultative, du Carnet de sport (vitrine-carnet #82).
+- **À savoir** : rien à faire pour les comptes existants. `src/lib/terms.ts` est identique dans les 4 dépôts.
+
 ### Charges fixes trimestrielles, semestrielles et annuelles (#118)
 
 - **Ce qui change** : le formulaire propose une fréquence (mensuelle par défaut) et, au-delà du mensuel, demande la prochaine échéance. Le montant réel s'affiche avec son équivalent : « 480,00 € par an, soit 40,00 € par mois ». « Charges /mois » additionne les équivalents, « Coût annuel » les montants réels sur 12 mois. La fin de mois, le calendrier et l'argent à répartir ne prennent le montant que le mois du prélèvement. Une charge non mensuelle est rappelée 30 jours puis 7 jours avant.
