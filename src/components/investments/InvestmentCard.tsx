@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import type { Investment } from '../../types/investment'
 import { formatCurrency } from '../../utils/formatCurrency'
 import {
+  formatReturn,
   getInvestmentGain,
   getInvestmentReturn,
   getInvestmentTypeClasses,
@@ -27,7 +28,6 @@ export function InvestmentCard({
   )
 
   const gain = getInvestmentGain(investment)
-  const returnPercentage = getInvestmentReturn(investment)
   const isPositive = gain >= 0
   const classes = getInvestmentTypeClasses(investment.type)
 
@@ -102,8 +102,7 @@ export function InvestmentCard({
               isPositive ? 'text-emerald-700' : 'text-rose-700'
             }`}
           >
-            {isPositive ? '+' : ''}
-            {returnPercentage}&nbsp;%
+            {formatReturn(getInvestmentReturn(investment))}
           </p>
         </div>
       </div>
@@ -151,8 +150,7 @@ export function InvestmentCard({
               isPositive ? 'text-emerald-700' : 'text-rose-700'
             }`}
           >
-            {isPositive ? '+' : ''}
-            {returnPercentage}&nbsp;%
+            {formatReturn(getInvestmentReturn(investment))}
           </p>
         </div>
       </div>
