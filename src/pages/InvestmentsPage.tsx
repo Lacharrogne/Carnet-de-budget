@@ -23,7 +23,9 @@ import {
   defaultInvestmentFormValues,
   INVESTMENT_DRAFT_KEY,
   investmentDraftHasContent,
+  formatReturn,
   getInvestmentReturn,
+  getReturnRate,
   getInvestmentTypeLabel,
   getInvestmentTypeColor,
   getInvestmentFormValues,
@@ -89,8 +91,7 @@ export default function InvestmentsPage() {
 
   const totalGain = totalCurrentValue - totalInvested
 
-  const totalReturn =
-    totalInvested > 0 ? Math.round((totalGain / totalInvested) * 100) : 0
+  const totalReturn = getReturnRate(totalInvested, totalCurrentValue)
 
   const bestInvestment = [...investments].sort((first, second) => {
     return getInvestmentReturn(second) - getInvestmentReturn(first)
@@ -278,7 +279,7 @@ export default function InvestmentsPage() {
 
         <StatCard
           title="Rendement"
-          value={`${totalReturn >= 0 ? '+' : ''}${totalReturn}\u00a0%`}
+          value={formatReturn(totalReturn)}
           description="Performance globale"
           icon={<Percent className="h-5 w-5" />}
           variant={totalReturn >= 0 ? 'amber' : 'rose'}
@@ -336,8 +337,7 @@ export default function InvestmentsPage() {
                     : 'text-rose-700'
                 }`}
               >
-                {getInvestmentReturn(bestInvestment) >= 0 ? '+' : ''}
-                {getInvestmentReturn(bestInvestment)}&nbsp;%
+                {formatReturn(getInvestmentReturn(bestInvestment))}
               </span>
             </div>
           )}

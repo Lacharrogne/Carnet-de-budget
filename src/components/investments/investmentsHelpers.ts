@@ -139,14 +139,17 @@ export function getInvestmentGain(investment: Investment) {
   return investment.currentValue - investment.investedAmount
 }
 
-export function getInvestmentReturn(investment: Investment) {
-  if (investment.investedAmount <= 0) {
-    return 0
-  }
-
-  return Math.round(
-    ((investment.currentValue - investment.investedAmount) /
-      investment.investedAmount) *
-      100,
-  )
+/** Gain ou perte en pourcentage du montant investi, à une décimale. */
+export function getReturnRate(investedAmount: number, currentValue: number) {
+  if (investedAmount <= 0) return 0
+  // `|| 0` : jamais « -0 % ».
+  return Math.round(((currentValue - investedAmount) / investedAmount) * 1000) / 10 || 0
 }
+
+export function getInvestmentReturn(investment: Investment) {
+  return getReturnRate(investment.investedAmount, investment.currentValue)
+}
+
+/** « +4,2 % », « -9,8 % », « 0 % ». */
+export const formatReturn = (rate: number) =>
+  `${rate > 0 ? '+' : ''}${String(rate).replace('.', ',')}\u00a0%`

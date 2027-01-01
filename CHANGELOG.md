@@ -12,6 +12,11 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### La performance d'un placement garde une décimale (#121)
+
+- **Ce qui change** : un placement passé de 300 € à 270,50 € affiche -9,8 %, sur sa carte comme dans le rendement global et le meilleur placement.
+- **Pourquoi** : l'arrondi à l'entier affichait -10 %.
+
 ### Les centimes s'écrivent « 45,30 » dans les champs (#121)
 
 - **Ce qui change** : en modifiant une dépense, un placement, un compte, une dette, un objectif, une charge fixe ou un budget, le montant s'affiche « 45,30 » et « 270,50 ». Un montant rond reste « 300 ».
