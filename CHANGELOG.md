@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### « Grosses dépenses à prévoir » remplace « Fonds d'amortissement » (#122)
+
+- **Ce qui change** : dans les objectifs, le patrimoine, l'accueil et les transactions, un fonds s'appelle maintenant « dépense à prévoir », et leur liste « Grosses dépenses à prévoir ».
+- **Pourquoi** : « fonds d'amortissement » est un terme comptable que peu de gens comprennent.
+- **À savoir** : seul l'affichage change : mêmes données, même table. Les notes des anciens mouvements gardent « fonds », les nouvelles disent « dépense à prévoir ».
+
 ### Le nom du carnet reste entier à côté du filtre « Titulaire » (#121)
 
 - **Ce qui change** : de 1024 à 1280 px de large, le filtre perd son icône et le menu se resserre : « Carnet de budget » s'affiche en entier. Entre 430 et 460 px, l'en-tête écrit « Budget » plutôt qu'un nom coupé.

@@ -89,7 +89,7 @@ export function TransactionCard({
 
               {hasLinkedSinkingFund && (
                 <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
-                  Fonds lié
+                  Dépense à prévoir
                 </span>
               )}
 

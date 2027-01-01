@@ -495,7 +495,7 @@ export default function GoalsPage() {
     const monthlyContribution = parseAmount(fundFormValues.monthlyContribution)
 
     if (!title) {
-      setFundFormError('Ajoutez un titre à votre fonds.')
+      setFundFormError('Ajoutez un titre à cette dépense.')
       return
     }
 
@@ -562,8 +562,7 @@ export default function GoalsPage() {
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-                Suivez vos projets, vos fonds d’amortissement et votre
-                progression. Quand vous mettez de côté, l’argent sort
+                Suivez vos projets et vos grosses dépenses à prévoir. Quand vous mettez de côté, l’argent sort
                 d’un vrai compte et crée une transaction d’épargne.
               </p>
             </div>
@@ -577,7 +576,7 @@ export default function GoalsPage() {
             <StatCard
               title="Total mis de côté"
               value={formatCurrency(globalSaved)}
-              description="Objectifs + fonds d’amortissement"
+              description="Objectifs et dépenses à prévoir"
               icon={<WalletCards className="h-5 w-5" />}
               variant="emerald"
             />
@@ -601,7 +600,7 @@ export default function GoalsPage() {
             <StatCard
               title="Mensualités prévues"
               value={formatCurrency(monthlyPlan)}
-              description="Fonds et objectifs avec une date"
+              description="Dépenses à prévoir et objectifs avec une date"
               icon={<Coins className="h-5 w-5" />}
               variant="amber"
             />
@@ -703,11 +702,11 @@ export default function GoalsPage() {
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="pop-eyebrow">
-              Fonds d’amortissement
+              Mettre un peu de côté chaque mois
             </p>
 
             <h2 className="mt-1 text-slate-950 text-2xl">
-              Prévoir les grosses dépenses
+              Grosses dépenses à prévoir
             </h2>
           </div>
 
@@ -717,7 +716,7 @@ export default function GoalsPage() {
             className="pop-btn pop-btn-primary"
           >
             <Plus className="h-4 w-4" />
-            Nouveau fonds
+            Prévoir une dépense
           </button>
         </div>
 
@@ -738,11 +737,12 @@ export default function GoalsPage() {
               <p className="text-3xl">🐖</p>
 
               <h3 className="mt-4 text-xl text-slate-950">
-                Aucun fonds d’amortissement
+                Aucune dépense à prévoir
               </h3>
 
               <p className="mt-2 text-sm text-slate-500">
-                Ajoutez un fonds pour anticiper une grosse dépense future.
+                Entretien de la voiture, impôts, vacances&nbsp;: ajoutez une grosse
+                dépense pour la préparer mois après mois.
               </p>
             </div>
           )}

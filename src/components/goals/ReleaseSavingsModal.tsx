@@ -51,8 +51,8 @@ export function ReleaseSavingsModal({
   const title = getSaveMoneyTargetTitle(target)
   const amount = totalOf(sources)
   const typed = Math.max(0, getSaveMoneyTargetCurrentAmount(target) - amount)
-  const kind = target.type === 'goal' ? 'objectif' : 'fonds'
-  const those = target.type === 'goal' ? 'cet objectif' : 'ce fonds'
+  const savings = target.type === 'goal' ? 'L’objectif' : 'L’épargne de cette dépense'
+  const those = target.type === 'goal' ? 'cet objectif' : 'cette dépense à prévoir'
   const mainAccount = accountOf(mainAccountId)
   const origin = sources
     .map((source) => `${formatCurrency(source.amount)} sur ${accountOf(source.accountId)?.name ?? 'Compte inconnu'}`)
@@ -170,7 +170,7 @@ export function ReleaseSavingsModal({
                         ? 'Un « Retour d’épargne » par compte est noté'
                         : 'Un « Retour d’épargne » est noté'
                     } dans vos transactions.`}
-                {!isDeleting && ` L’${kind === 'objectif' ? 'objectif' : 'épargne du fonds'} repart de ${formatCurrency(typed)}.`}
+                {!isDeleting && ` ${savings} repart de ${formatCurrency(typed)}.`}
               </p>
             </>
           ) : (
@@ -207,7 +207,7 @@ export function ReleaseSavingsModal({
                 {isSaving
                   ? 'Enregistrement…'
                   : isDeleting
-                    ? `Supprimer ${target.type === 'goal' ? 'l’objectif' : 'le fonds'}`
+                    ? `Supprimer ${target.type === 'goal' ? 'l’objectif' : 'cette dépense'}`
                     : to === 'spent'
                       ? 'Noter l’achat'
                       : 'Remettre cet argent'}
