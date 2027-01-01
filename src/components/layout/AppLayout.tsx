@@ -196,8 +196,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
       <BrandLogo className="pop-brand-logo" fallbackTextClassName="rounded-2xl text-base" />
       <span className="min-w-0">
         <span className="pop-brand-name block">
-          <span className="hidden min-[430px]:inline">Carnet de budget</span>
-          <span className="min-[430px]:hidden">Budget</span>
+          <span className="hidden min-[460px]:inline">Carnet de budget</span>
+          <span className="min-[460px]:hidden">Budget</span>
         </span>
         <span className="pop-brand-tagline hidden sm:block">Votre argent, au clair</span>
       </span>
@@ -279,7 +279,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 key={item.path}
                 to={item.path}
                 end={item.path === '/'}
-                className={({ isActive }) => `pop-nav-item ${isActive ? 'is-active' : ''}`}
+                className={({ isActive }) => `pop-nav-item lg:max-xl:px-2 ${isActive ? 'is-active' : ''}`}
               >
                 {item.label}
               </NavLink>
@@ -297,7 +297,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                     <Link
                       to={menu.hubPath}
                       aria-expanded={isOpen}
-                      className={`pop-nav-item ${isActive ? 'is-active' : ''} ${isOpen ? 'is-open' : ''}`}
+                      className={`pop-nav-item lg:max-xl:px-2 ${isActive ? 'is-active' : ''} ${isOpen ? 'is-open' : ''}`}
                     >
                       {menu.label}
                       <Chevron />

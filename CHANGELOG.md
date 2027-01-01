@@ -12,6 +12,12 @@ Ordre antéchronologique (le plus récent en haut).
 
 ## 2027-01-01
 
+### Le nom du carnet reste entier à côté du filtre « Titulaire » (#121)
+
+- **Ce qui change** : de 1024 à 1280 px de large, le filtre perd son icône et le menu se resserre : « Carnet de budget » s'affiche en entier. Entre 430 et 460 px, l'en-tête écrit « Budget » plutôt qu'un nom coupé.
+- **Pourquoi** : vers 1040 px, avec le filtre visible, il ne restait que « C… ».
+- **À savoir** : un élément ajouté à l'en-tête doit tenir à 1024 px : le test « le nom du carnet n'est jamais coupé » essaie dix largeurs.
+
 ### La durée d'une dette compte les intérêts (#121)
 
 - **Ce qui change** : une dette de 400 € à 3,2 %, remboursée 100 € par mois, affiche « 5 mois, dont 2,69 € d'intérêts ». Le formulaire et la fenêtre de remboursement comptent pareil. Si la mensualité ne couvre pas les intérêts, la carte le dit.
